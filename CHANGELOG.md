@@ -13,6 +13,10 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 - **Claude** · `website/kontakt.py`: Server-Zähler der erfolgreichen Kontaktanfragen (`import/besucher/kontaktanfragen.jsonl`, nur Zeit und Sprache, nur öffentliche Website); Weiterleitung `?gesendet=<zeit>.<signatur>` statt `?gesendet=1`.
 - **Claude** · `betrieb/besucher.py`: Verbindungstest zur GA4 Data API (`google-auth` 2.62.2, REST, nur lesend), verständliche Fehlermeldungen, Schlüssel nie in der Ausgabe; Einspiel-Skript prüft den Zugriff in Schritt 5 (nur Hinweis). `docker-compose.yml`: `geheim/` nur lesend in `soccer-import`, `import/besucher` schreibbar in `soccer-website`; `.gitignore` mit `geheim/`. Doku `01` (Abschnitt 0, 4, 6.8, 8), `08` (Abschnitt 13), `09` (Abschnitt 6).
 - **Claude** · Tests V1–V6 (`tests/test_besucher_032.py`) mit Browser-Test `tests/browser/ereignisse.js`; `test_betrieb_023.py` an das Kennzeichen angepasst. Bereinigungsliste (`01`, 8.1) geprüft: keine offenen Punkte.
+## 26.11.2026 – Version 0.31 eingespielt, Repository öffentlich
+
+- **Carsten** · Version 0.31 eingespielt (`685338b`, Pull Request #36); Prüfung im Browser und Testmails in Ordnung. Showcase-Foto und beide Vorschaubilder auf dem Server. Repository auf GitHub öffentlich geschaltet, README mit vier Screenshots (`docs/*.png`).
+- **Claude** · Prüfung des öffentlichen Repositorys (79 Commits, 3 Zweige): keine Schlüssel, Tokens, Passwörter oder Hashes, `.env` nie committet, keine private E-Mail-Adresse. Offen: Datenrechte der Datenbank-Kopien und API-Rohdaten (`tests/referenz/`, frühere `data/` in der Historie), Schutz von `main`, Secret scanning; Vorschläge zu README, Topics und Social Preview an Carsten.
 
 ## 26.11.2026 – Version 0.31: Showcase Englisch, kompakter Hero, Archiv, „Wie lese ich das?“ (Release_20, Design 582)
 
