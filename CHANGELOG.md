@@ -5,6 +5,12 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 28.11.2026 – Version 0.32 eingespielt und geprüft
+
+- **Carsten** · Version 0.32 eingespielt (`e496019`, Pull Request #37), 881 Tests bestanden. Die Prüfung von GA4 lief noch nicht mit (beim Einspielen gilt die bisherige Fassung von `einspielen.sh`); von Hand: zuerst „Data API nicht aktiviert“, nach dem Aktivieren im Cloud-Projekt „GA4-Zugriff in Ordnung“ (letzte 7 Tage: 15 Besucher, 42 Sitzungen, 169 Seitenaufrufe).
+- **Carsten** · Im Browser geprüft: `cta_click`, `methodik_read_half` und `contact_form_success` in der Echtzeit-Ansicht, je einmal; Neuladen der Bestätigung und falsche Rechenaufgabe zählen nicht; Zähler mit genau einer Zeile (Zeit, Sprache).
+- **Claude** · Stand nachgetragen (`01`, Abschnitt 0 und 6.8): Hinweis, dass die GA4-Prüfung beim Einspielen erst ab 0.33 erscheint.
+
 ## 28.11.2026 – Version 0.32: Besuchermonitoring, Teil 1 Messung (Release_21)
 
 - **Carsten** · Paket Release_21 des Design-Chats (Entwurf Besuchermonitoring) und Briefing „Visitor Intelligence Dashboard“ übergeben. Entscheide V1–V8 (`docs/08_Website.md`, Abschnitt 13.1): Reihe des Entwurfs mit Conversion-Rate statt Absprungrate; nur Schnellwahl 30/90 Tage/12 Monate ohne Datumsfelder; Server zählt die Kontaktanfragen; Conversion-Rate aus dem GA4-Ereignis (Option 2); Adresse `/showcase/ki-automation/visitors`; Mobil nach Release_21 §11; eigene Besuche vorerst nicht ausgeschlossen; eigener Chat. Texte für geringe Fallzahl, Vorzeitraum, Leerzustand und Einwilligung freigegeben.
