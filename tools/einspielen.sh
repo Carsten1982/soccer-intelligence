@@ -186,6 +186,17 @@ if [ "$MAILS" -eq 3 ]; then
 else
   info "Hinweis: nur $MAILS von 3 Testmails gesendet (Mailversand eingerichtet? 01, Abschnitt 6.6). Der neue Stand läuft trotzdem."
 fi
+# Seit 0.32 (Besuchermonitoring): Zugriff auf Google Analytics prüfen. Nur Hinweis, der neue Stand läuft auch ohne.
+info "Zugriff auf Google Analytics 4 (Data API):"
+set +e
+docker exec soccer-import python -m betrieb.besucher pruefen 2>&1 | sed 's/^/   /'
+GA4=${PIPESTATUS[0]}
+set -e
+if [ "$GA4" -eq 0 ]; then
+  ok "Google Analytics 4 lesbar."
+else
+  info "Hinweis: Google Analytics 4 nicht lesbar (Meldung oben, 01, Abschnitt 6.8). Der neue Stand läuft trotzdem."
+fi
 
 # ── 6 Abschluss ───────────────────────────────────────────────────────────────────────────────
 schritt "6/6: Prüfung im Browser und Abschluss"

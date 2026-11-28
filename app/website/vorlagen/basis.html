@@ -65,7 +65,7 @@
       <nav aria-label="{{ t('kopf.navigation') }}">
         <a href="{{ link('spieltag', liga=standard_liga) }}"{% if aktiv == 'spieltag' %} aria-current="page"{% endif %}>{{ t('kopf.spieltag') }}</a>
         <a href="{{ link('methodik') }}"{% if aktiv == 'methodik' %} aria-current="page"{% endif %}>{{ t('kopf.methodik') }}</a>
-        <a href="{{ link('kontakt') }}"{% if aktiv == 'kontakt' %} aria-current="page"{% endif %}>{{ t('kopf.kontakt') }}</a>
+        <a href="{{ link('kontakt') }}" data-cta="kontakt_kopf"{% if aktiv == 'kontakt' %} aria-current="page"{% endif %}>{{ t('kopf.kontakt') }}</a>
       </nav>
       {% endblock %}
       <details class="sprachmenue" data-sprachmenue>
@@ -97,7 +97,7 @@
         <a href="{{ link('datenschutz') }}">{{ t('fuss.datenschutz') }}</a>
         <a href="{{ link('methodik') }}">{{ t('fuss.methodik') }}</a>
         <a href="{{ link('glossar') }}">{{ t('fuss.glossar') }}</a>
-        <a href="{{ link('kontakt') }}">{{ t('fuss.kontakt') }}</a>
+        <a href="{{ link('kontakt') }}" data-cta="kontakt_fuss">{{ t('fuss.kontakt') }}</a>
       </nav>
     </div>
   </div>

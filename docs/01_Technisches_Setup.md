@@ -1,6 +1,6 @@
 # Soccer Intelligence – Technisches Setup und Betrieb
 
-**Stand:** 26.11.2026 · **Verantwortlich:** Carsten Thiele · **Mitwirkende:** ChatGPT (Server-Setup, Review), Claude (Daten, Architektur, Code)
+**Stand:** 28.11.2026 · **Verantwortlich:** Carsten Thiele · **Mitwirkende:** ChatGPT (Server-Setup, Review), Claude (Daten, Architektur, Code)
 
 Diese Datei ist die **einzige Stelle** für Projektstand, Versionen, Server, Abläufe und Architektur. Fachliche Regeln stehen in `02`–`06`, Änderungen im `CHANGELOG.md`, das aktuelle Release in `RELEASE.md`.
 
@@ -10,7 +10,7 @@ Diese Datei ist die **einzige Stelle** für Projektstand, Versionen, Server, Abl
 
 **In Betrieb:** Version 0.30.1 (seit 26.11.2026, `fa4221c`) – **Showcase** unter `/showcase…` (noindex, Dashboard „Datenmonitoring“ mit Live-Werten in Schweizer Zeit; Server läuft in UTC, geprüft 26.11.2026); englische Texte nach Release_14 (0.29); **Website öffentlich** unter `https://soccer-intelligence.com/` (`www` leitet dauerhaft weiter; Cookie-Hinweis, Google Analytics 4 erst nach Zustimmung, Echtzeit-Bericht bestätigt) (Container `soccer-website`, Deutsch und Englisch, Archiv je Spieltag, Methodik mit Excel-Download, Glossar, Kontakt mit Versand, Impressum, Datenschutz; im Index ab 26.11.2026, Archiv der laufenden Saison, Sitemap; PageSpeed mobil 100/100/100/100); Vorschau mit Zeitreise unter `/vorschau` (Passwort); Platzhalterseite läuft ungenutzt als Rückweg; Auswertung nach dem Spiel, frühere Spieltage; Seitenspeicher, Komprimierung (zstd) und HSTS geprüft; E-Mail-Alarme, Statusmail mit Sitemap-Zeile, Server-Überwachung; Dashboard mit vier Ligen (Bundesliga, Premier League, Serie A, LaLiga), KPI 01–09 mit Auffälligkeit und Signalqualität stark / mittel / gering (23 Schwellen), Top Anomalien, Datenqualität, Sensitivitätsanalyse, Datenimport über API-Football mit Schnappschuss je Spiel; Vorschau weiterer Spieltage ab heute + 5.
 
-**Als Nächstes:** 0.31 prüfen und einspielen (Showcase Englisch mit Sprachauswahl, kompakter Hero, Archiv ohne Legende, Texte „Wie lese ich das?“); Showcase-Foto und beide Vorschaubilder hochladen (`showcase-vorschau.jpg`, neu `showcase-vorschau-en.jpg`; Carsten); Rückmeldung 0.31 an den Design-Chat; Kriterien für 1.0 festlegen (Vorschlag Claude 26.11.2026, wartet auf Freigabe); Search Console beobachten; am Sonntag: Platzhalterseite stoppen, Server-Neustart, SPF-Eintrag prüfen, dann Container ohne root.
+**Als Nächstes:** 0.31 prüfen und einspielen (Showcase Englisch mit Sprachauswahl, kompakter Hero, Archiv ohne Legende, Texte „Wie lese ich das?“); danach **0.32 Besuchermonitoring, Teil 1 Messung** (GA4-Ereignisse, Server-Zähler, Zugriff auf die Data API; Google-Einrichtung durch Carsten am 28.11.2026 erledigt, Abschnitt 6.8; vor dem Einspielen `geheim/` in `.git/info/exclude`), dann Teil 2 (Abruf und Dashboard, `08_Website.md`, Abschnitt 13); Showcase-Foto und beide Vorschaubilder hochladen (`showcase-vorschau.jpg`, neu `showcase-vorschau-en.jpg`; Carsten); Rückmeldung 0.31 an den Design-Chat; Kriterien für 1.0 festlegen (Vorschlag Claude 26.11.2026, wartet auf Freigabe); Search Console beobachten; am Sonntag: Platzhalterseite stoppen, Server-Neustart, SPF-Eintrag prüfen, dann Container ohne root.
 
 **Als Nächstes – Releaseplan bis zum Livegang (Freigabe Carsten 19.11.2026):**
 
@@ -31,6 +31,7 @@ Danach: **Prognose gegen Ergebnis** auf der Spielseite (je Kennzahl Wert vor dem
 | 0.23 | E-Mail und Überwachung | Mailversand über Hostinger (alert@, info@), Daten-Alarme (Import, Kontingent, Schnappschuss, Datei-Prüfung, Freigabe, Entscheid, Statistik, Laufzeiten), höchstens 3 Mails je Alarm, Statusmail Montag 06:00, Server-Prüfskript (cron, jede Minute), Laufzeiten VPS/Domain/Postfach, Kontaktformular aktiv, Testmails nach jedem Release, Läufe heute mit Partien | 24.11.2026 | `efcc976` | grün (GitHub), Server bestanden |
 | 0.24 | Qualität und Sicherheit | Reviews Front-/Backend (Prüfprotokoll `docs/tests/pruefprotokoll_0.24_reviews.md`): Seitenspeicher je Minute, HTTP-Zeitlimit und Längenprüfung, Permissions-Policy, Dashboard-Adresse nicht fälschbar, Kontakt-Bremse atomar, kein gemischter Datenstand, ZIP-Weg entfernt, no-new-privileges, Speichergrenzen, Komprimierung und HSTS (Traefik-Label), requests 2.32.5; Manifest und Icons, theme-color, 44 px, Index ab 6 von 8 Kennzahlen, ohne SportsEvent; zwei Hinweistexte (Design 508) | 25.11.2026 | `acf1c60` | grün (GitHub), Server bestanden |
 | 0.25 | Auswertung nach dem Spiel | Spielseite zeigt nach dem Endstand die Auswertung (Entwurf Auswertung_D): Ligadurchschnitt · Erwartungswert · Tatsächlich, „Bestätigt/Nicht bestätigt/Bewertung folgt“ nach Regelwerk 11.1 (Vergleich mit dem Ligadurchschnitt, `core/auswertung.py`), Halbzeit, Box „Statistisch auffällig ab“; neue gespielte Kachel mit Toren und Bilanz; Statistik-Korrektur erkannt (`*.ist.json`); Texte 25.11. (Spielseite vor dem Spiel, Startseite, Methodik, Glossar, Legende), „Beide Teams treffen“ ohne Nachkommastellen, Liga im Satz | 25.11.2026 | `9b84183` | grün (GitHub), Server bestanden (zweiter Anlauf nach Befund A7) |
+| 0.32 | Besuchermonitoring, Teil 1 Messung | GA4-Ereignisse `contact_form_success` (nur nach erfolgreichem Versand, signiertes Kennzeichen), `cta_click`, `methodik_read_half`; Server-Zähler der Kontaktanfragen (nur Zeit und Sprache); Zugriff auf die GA4 Data API mit Dienstkonto (Schlüssel nur in `geheim/`), Prüfung beim Einspielen; Entscheide V1–V8 (`08`, Abschnitt 13) | – | – | – |
 | 0.31 | Showcase Englisch | Showcase auf Englisch (`/en/showcase…`, Texte Release_16/18) mit Sprachauswahl im Kopf, kompakter Hero (Design 582), englisches Vorschaubild; Archiv ohne Legende und Zählung, wenn alle Partien gespielt sind (Release_17); „Wie lese ich das?“ nach dem Spiel mit fünf Einträgen (Release_19 mit Korrekturen) | – | – | – |
 | 0.30.1 | Showcase Zeitzonen | Datenstand und Server-Werte im Showcase-Dashboard in Schweizer Zeit (Änderungszeit statt Feld „zeit“), Website-Symbol PNG 192 px | 26.11.2026 | `fa4221c` | grün (GitHub), Server bestanden |
 | 0.30 | Showcase | Vier Showcase-Seiten nach Design 575 (noindex, nur Deutsch, nicht von der Plattform verlinkt), Dashboard „Datenmonitoring“ mit Live-Werten; Backend: Tagesverlauf der Datenprüfung, Verfügbarkeit je Tag, release.json; enthält 0.29 (englische Texte nach Release_14, D1/D2) | 26.11.2026 | `a38a0fb` | grün (GitHub), Server bestanden |
@@ -203,8 +204,9 @@ Besucher → https://soccer-intelligence.com/vorschau…   → Traefik (Passwort
 ├── placeholder/                Platzhalterseite unter / (index.html, robots.txt)
 ├── tools/                      einspielen.sh (Release), zurueck.sh (Rückweg), dashboard_passwort.sh (Zugang), vorschau_passwort.sh (Vorschau, seit 0.17)
 ├── data/                       nicht in Git: Database-Soccer-Intelligence.xlsx, Spielplan.xlsx (GÜLTIG)
-├── import/                     nicht in Git: Datenimport (laeufe/ mit Berichten und neuen Fassungen, roh/ mit API-Antworten, anfragen/, zustand.json)
+├── import/                     nicht in Git: Datenimport (laeufe/ mit Berichten und neuen Fassungen, roh/ mit API-Antworten, anfragen/, zustand.json); seit 0.32 besucher/ (Zähler der Kontaktanfragen)
 ├── website-bilder/             nicht in Git: Foto der Startseite portrait.jpg (seit 0.18, nur lesend in soccer-vorschau)
+├── geheim/                     nicht in Git (seit 0.32): ga4-dienstkonto.json, Schlüssel des GA4-Dienstkontos (nur lesend in soccer-import, Abschnitt 6.8)
 ├── backup/                     Sicherungen, nicht in Git (auch die vor einem Import ersetzten Fassungen, die letzten 30)
 ├── docs/                       Dokumentation, massgebliche Quelle (md)
 ├── word/                       Archiv der Word-Dokumente (nicht mehr gepflegt)
@@ -221,7 +223,7 @@ Besucher → https://soccer-intelligence.com/vorschau…   → Traefik (Passwort
   - Kopfzeile `X-Robots-Tag: noindex, nofollow`.
   - `./import:/import:ro` und `./import/anfragen` (schreibbar, nur für Freigabe-Anfragen) seit Version 0.14.
 - **`soccer-placeholder`:** nginx 1.27, nur lesend.
-- **`soccer-import`** (seit 0.14): gleiches Image, Befehl `python -m importer.dienst`; schreibt `./data` (nur beim Tausch nach Freigabe), `./import`, `./backup`; keine Labels, kein Port; Schlüssel aus `.env` (`API_FOOTBALL_KEY`, fehlt er, meldet der Reiter „API-Schlüssel fehlt“).
+- **`soccer-import`** (seit 0.14): gleiches Image, Befehl `python -m importer.dienst`; schreibt `./data` (nur beim Tausch nach Freigabe), `./import`, `./backup`; keine Labels, kein Port; Schlüssel aus `.env` (`API_FOOTBALL_KEY`, fehlt er, meldet der Reiter „API-Schlüssel fehlt“). Seit 0.32 `./geheim:/geheim:ro` (Schlüssel des GA4-Dienstkontos, `SI_GA4_SCHLUESSEL`).
 - **`soccer-vorschau`** (seit 0.17): gleiches Image, Befehl `python -m website.vorschau`; liest `./data`, `./import` und `./website-bilder` (Foto, seit 0.18) nur; kein Port nach aussen (Traefik intern auf 8080); Traefik-Labels: Pfad `/vorschau`, Passwortabfrage (`SOCCER_VORSCHAU_AUTH` aus `.env`), Anfragebremse, `noindex`; seit 0.21 Betreiberangaben aus `.env` (`SI_IMPRESSUM_NAME`, `SI_IMPRESSUM_ADRESSE` mit „|“ zwischen Strasse, PLZ Ort und Land, `SI_KONTAKT_EMAIL`; fehlen sie, zeigen Impressum und Datenschutz einen Platzhalter).
 
 Die Tests in `tests/test_deploy.py` prüfen diese Punkte automatisch.
@@ -234,6 +236,7 @@ Die Tests in `tests/test_deploy.py` prüfen diese Punkte automatisch.
 | streamlit | 1.66.1 |
 | pandas | 3.1.0 |
 | openpyxl | 3.1.5 |
+| google-auth | 2.62.2 (seit 0.32, Anmeldung bei der GA4 Data API) |
 
 Seit Etappe A (31.10.2026) legt `requirements.txt` genau diese Versionen fest (`streamlit==1.66.1`, `pandas==3.1.0`, `openpyxl==3.1.5`).
 
@@ -526,6 +529,38 @@ cd /docker/football-dashboard && docker compose stop soccer-placeholder
 ```
 Danach gibt es keinen Rückweg auf die Platzhalterseite mehr ohne sie wieder zu starten (`docker compose up -d soccer-placeholder`).
 
+### 6.8 Google Analytics: Zugang zur Data API (seit Version 0.32)
+
+Für das Besuchermonitoring (`08_Website.md`, Abschnitt 13) liest der Import-Dienst die zusammengefassten Zahlen aus
+GA4. Eingerichtet von Carsten am 28.11.2026:
+
+| | |
+|---|---|
+| GA4-Property | Property-ID `565372051` (in `app/config/website.toml`, `ga4_property`); Mess-ID `G-9XH0LGQLQ7` |
+| Google-Cloud-Projekt | `soccer-intelligence-ga`, „Google Analytics Data API“ aktiviert, kein Zahlungskonto |
+| Dienstkonto | `ga4-leser@soccer-intelligence-ga.iam.gserviceaccount.com`, ohne Rollen in Google Cloud; in GA4 unter Property-Zugriffsverwaltung als **Betrachter** |
+| Schlüssel | JSON-Datei nur auf dem Server: `/docker/football-dashboard/geheim/ga4-dienstkonto.json` (mit WinSCP hochgeladen), nie in Git, nie per Mail oder Chat |
+| GA4-Einstellungen | Aufbewahrung der Ereignisdaten 14 Monate, Google-Signale aus, User-ID aus |
+| Benutzerdefinierte Dimension | `cta` (Bereich Ereignis, Parameter `cta`) – nach dem Einspielen von 0.32 anlegen (Verwaltung → Datenanzeige → Benutzerdefinierte Definitionen → „Benutzerdefinierte Dimension erstellen“). Ohne sie zählt GA4 die Klicks nur gesamt, nicht je Schaltfläche; sie wirkt nicht rückwirkend |
+
+**Einmalig vor dem Einspielen von 0.32:** Das Einspiel-Skript bricht ab, wenn im Projektordner Dateien liegen, die Git
+nicht kennt. Bis 0.32 auf dem Server ist (ab dann steht `geheim/` in `.gitignore`), in WinSCP die Datei
+`/docker/football-dashboard/.git/info/exclude` öffnen (versteckte Dateien mit Strg + Alt + H einblenden) und unten die
+Zeile `geheim/` anfügen.
+
+**Zugriff prüfen** (läuft auch beim Einspielen in Schritt 5 mit; nur lesend):
+```bash
+docker exec soccer-import python -m betrieb.besucher pruefen
+```
+Erwartet: „GA4-Zugriff in Ordnung: Property 565372051, …“ mit den Summen der letzten 7 Tage und den gemessenen
+Ereignissen. Sonst nennt die Zeile „FEHLER: …“ die Ursache (Schlüsseldatei fehlt, API nicht aktiviert, Dienstkonto
+nicht in GA4 eingetragen, Property-ID falsch). Der Schlüssel wird nie ausgegeben.
+
+**Schlüssel erneuern** (verloren, vermutlich bekannt geworden oder jährlich): In der Google Cloud Console unter IAM &
+Verwaltung → Dienstkonten → `ga4-leser` → Schlüssel einen neuen JSON-Schlüssel erstellen, mit WinSCP als
+`geheim/ga4-dienstkonto.json` ersetzen, Zugriff prüfen (oben), dann den alten Schlüssel in der Console löschen.
+Neustart nicht nötig (die Datei wird bei jedem Abruf gelesen).
+
 ---
 
 ## 7. Architektur
@@ -603,6 +638,11 @@ CHANGELOG.md              Änderungsprotokoll
   Root-Dateisystem schreibgeschützt laufen kann (`read_only` mit `tmpfs` für Zwischendateien).
 - [ ] **Showcase Englisch** (0.30): Texte des Design-Chats (an Release_14 angepasst) prüfen lassen, dann in `app/website/showcase.py` `SPRACHEN_FREI = ("de", "en")` setzen und eine Sprachauswahl in den Kopf. Entscheid Carsten 26.11.2026.
 - [ ] **Showcase-Zahlen nachführen**: Codezeilen (7’524 / 4’621) und „> 800 Testfälle“ stehen fest in den Texten (Entscheid Carsten 26.11.2026); bei grösseren Releases prüfen. Version, Spiele und Kombinationen kommen live.
+- [ ] **Besuchermonitoring: eigene Besuche** zählen in GA4 vorerst mit (Entscheid Carsten 28.11.2026). Ausschliessen
+  mit „Ablehnen“ in den Cookie-Einstellungen auf allen eigenen Geräten (nicht rückwirkend) oder mit einem IP-Filter in
+  GA4 (nur bei fester IP). Vor dem Livegang des Dashboards entscheiden (`08_Website.md`, Abschnitt 13).
+- [ ] **Container ohne root** betrifft seit 0.32 auch `geheim/ga4-dienstkonto.json`: Der neue Benutzer muss die Datei
+  lesen können (Besitzer ändern, Rechte 600 bzw. Ordner 700).
 - [ ] Wo läuft der Chatbot? (nur zur Dokumentation)
 - [ ] Aufräumen in `backup/` nach einigen Wochen stabilen Betriebs
 - [ ] Offene KPI-Punkte im Regelwerk, Abschnitt 8 (nicht blockierend)

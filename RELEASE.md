@@ -1,30 +1,30 @@
-# Release: Version 0.31 – Showcase Englisch
+# Release: Version 0.32 – Besuchermonitoring, Teil 1 Messung
 
-**Stand:** 26.11.2026 · Version 0.31 · Paket Release_20 des Design-Chats (Design 582), Entscheide Carsten 26.11.2026
+**Stand:** 28.11.2026 · Version 0.32 · Paket Release_21 des Design-Chats, Entscheide Carsten 28.11.2026
+(`docs/08_Website.md`, Abschnitt 13)
 
-**Commit:** Version 0.31: Showcase Englisch mit Sprachauswahl, kompakter Hero, Archiv, Wie lese ich das?
+**Commit:** Version 0.32: Besuchermonitoring Teil 1 – GA4-Ereignisse, Zähler der Kontaktanfragen, Zugriff auf die Data API
 
 ## Was ändert sich?
 
-- **Showcase auf Englisch:** `/en/showcase`, `/en/showcase/project`, `/en/showcase/ai-automation`,
-  `/en/showcase/ai-automation/data`. Wie die deutschen Seiten noindex, nicht in der Sitemap und nicht von der
-  Plattform verlinkt. Die Texte folgen Release_16 (Spalte Englisch) mit den Entscheiden aus Release_18.
-- **Sprachauswahl** im Kopf aller acht Seiten (Globus, „Deutsch / English“, zwischen „KI & Automatisierung“ und
-  „Kontakt“). Der Wechsel bleibt auf derselben Seite.
-- **Kompakter Hero** nach den Vorlagen des Design-Chats: Auf der Startseite stehen Kopf, Hero und die drei Kacheln
-  ohne Scrollen auf einem Full-HD-Bildschirm. Projekt- und KI-Seite haben denselben Hero, das Dashboard bleibt gleich.
-- **Englisches Linkvorschau-Bild** `showcase-vorschau-en.jpg`. Es liegt wie das deutsche nur auf dem Server, nicht in Git.
-- **Archiv-Spieltag:** Sind alle Partien gespielt, entfallen die Legende, „Wie lese ich das?“ und „· n auffällig“.
-  Die aktuelle Spieltag-Seite bleibt unverändert.
-- **Spielseite nach dem Spiel:** „Wie lese ich das?“ hat fünf Einträge (Ligadurchschnitt / Vergleichswert,
-  Erwartungswert, Tatsächlich, Signalqualität, Bestätigt) und einen Schlusssatz, auf Deutsch und Englisch. Die Regel
-  „Bestätigt“ ändert sich nicht.
+Für Besucher sieht die Website gleich aus. Neu wird gemessen, damit das Besuchermonitoring (Teil 2) ab jetzt Daten hat:
 
-## Vor dem Einspielen: englisches Vorschaubild hochladen
+- **Drei eigene GA4-Ereignisse**, nur nach Zustimmung im Cookie-Hinweis:
+  - `contact_form_success`: nur direkt nach einem **erfolgreich** gesendeten Kontaktformular. Fehler, Bremse oder
+    gescheiterter Versand zählen nie, Neuladen der Bestätigung auch nicht.
+  - `cta_click`: Klick auf „Kontakt“ im Kopf oder im Footer, Excel-Download der Methodik, E-Mail im Impressum.
+  - `methodik_read_half`: jemand hat auf der Methodik mindestens die halbe Seite gelesen (gescrollt).
+- **Der Server zählt jede erfolgreiche Kontaktanfrage**, auch ohne Zustimmung: eine Zeile mit Zeit und Sprache in
+  `import/besucher/kontaktanfragen.jsonl`. Kein Name, keine Adresse, kein Inhalt.
+- **Zugriff auf Google Analytics** über das Dienstkonto `ga4-leser`. Das Einspiel-Skript prüft ihn in Schritt 5.
+- Nach dem Senden des Kontaktformulars steht in der Adresse kurz `?gesendet=<Zahl>.<Zeichen>` statt `?gesendet=1`;
+  das Skript kürzt sie sofort wieder auf `?gesendet=1`.
 
-Die Datei `showcase-vorschau-en.jpg` (1200 × 630) bekommst du von Claude zum Download. Lade sie wie das deutsche Bild
-nach `/docker/football-dashboard/website-bilder/`. Fehlt sie, haben die englischen Seiten kein Vorschaubild; sonst
-funktioniert alles.
+## Vor dem Einspielen (einmalig)
+
+In WinSCP die Datei `/docker/football-dashboard/.git/info/exclude` öffnen (versteckte Dateien mit **Strg + Alt + H**
+einblenden, Datei markieren, **F4**) und ganz unten die Zeile `geheim/` anfügen, speichern. Sonst bricht das Skript in
+Schritt 1 mit `?? geheim/` ab. Ab 0.32 steht der Ordner in `.gitignore`.
 
 ## Einspielen
 
@@ -32,21 +32,40 @@ funktioniert alles.
 bash /docker/football-dashboard/tools/einspielen.sh github
 ```
 
+Der Container `soccer-import` bekommt dabei das Paket `google-auth`; der Neubau dauert etwas länger als sonst.
+
 ## Erwartungswerte
 
-- Rund **872 Tests bestanden** (18 übersprungen), keine Fehler. Dashboard-Fusszeile: „Version 0.31 – Showcase Englisch“.
-- `https://soccer-intelligence.com/en/showcase` liefert 200, mit Kopfzeile `X-Robots-Tag: noindex, nofollow`.
-- Die Sitemap enthält weiterhin keine Showcase-Adresse.
+- Rund **875 Tests bestanden** (rund 20 übersprungen), keine Fehler. Dashboard-Fusszeile: „Version 0.32 – Besuchermonitoring Messung“.
+- Schritt 5 zeigt nach den Testmails:
+  - `GA4-Zugriff in Ordnung: Property 565372051, Dienstkonto ga4-leser@soccer-intelligence-ga.iam.gserviceaccount.com.`
+  - eine Zeile mit Besuchern, Sitzungen und Seitenaufrufen der letzten 7 Tage (kleine Zahlen sind richtig),
+  - eine Zeile mit den Ereignissen (mindestens `page_view`, `session_start`, `first_visit`) und die drei eigenen
+    Ereignisse als „noch nicht erfasst“ (normal direkt nach dem Einspielen).
+  - Danach `✓ Google Analytics 4 lesbar.`
+- Steht dort `FEHLER: …`, läuft die Website trotzdem. Die Zeile nennt die Ursache; bitte mir schicken.
+
+## Nach dem Einspielen: eine Einstellung in GA4 (2 Minuten)
+
+Damit GA4 die Klicks je Schaltfläche unterscheidet (wirkt nicht rückwirkend, darum gleich machen):
+
+1. GA4 → **Verwaltung** → Spalte Property → **Datenanzeige** → **Benutzerdefinierte Definitionen**.
+2. **Benutzerdefinierte Dimension erstellen**: Name `CTA`, Bereich **Ereignis**, Ereignisparameter `cta` → Speichern.
 
 ## Im Browser prüfen
 
-1. `https://soccer-intelligence.com/showcase`: kompakter Hero; Kopf, Hero und die drei Kacheln ohne Scrollen sichtbar.
-2. Sprachauswahl öffnen und „English“ wählen: `/en/showcase`, alle Texte auf Englisch, Navigation „Project · Platform
-   · AI & Automation“. Auf jeder der vier Seiten zurück auf „Deutsch“ wechseln: Es bleibt dieselbe Seite.
-3. `/en/showcase/ai-automation/data`: „System status: all systems operational“, in der Tabelle „Control run“ bzw.
-   „After the match“ und „Imported“, „Next scheduled run: today at …“.
-4. Ein abgeschlossener Spieltag im Archiv, z. B. `https://soccer-intelligence.com/de/spieltag/bundesliga/2026-27/10/`:
-   ohne Legende, ohne „Wie lese ich das?“, die Zeile darunter ohne „· n auffällig“. Die aktuelle Spieltag-Seite zeigt
-   beides weiterhin.
-5. Eine Spielseite nach dem Spiel: „Wie lese ich das?“ öffnen. Es erscheinen fünf Einträge und der Schlusssatz zu
-   „Über 2,5 Tore“ und „Beide Teams treffen“; auf Englisch unter `/en/match/…` ebenso.
+Dafür auf deinem Gerät in den Cookie-Einstellungen kurz **Zustimmen** (nachher wieder so lassen, wie du willst).
+
+1. GA4 → **Berichte → Echtzeit** öffnen (zweites Fenster).
+2. `https://soccer-intelligence.com/de/` → oben auf **Kontakt** klicken. In der Echtzeit-Ansicht erscheint unter
+   „Ereignisanzahl nach Ereignisname“ nach etwa 10–30 Sekunden **`cta_click`**.
+3. Die Methodik öffnen und bis über die Hälfte scrollen: **`methodik_read_half`** erscheint.
+4. Das Kontaktformular einmal absenden (z. B. „Test Besuchermonitoring“): Die Bestätigung erscheint, die Adresse endet
+   auf `?gesendet=1`, in der Echtzeit erscheint **`contact_form_success`**. Seite neu laden: Die Bestätigung bleibt, es
+   kommt **kein** zweites `contact_form_success` dazu.
+5. Formular mit falscher Rechenaufgabe absenden: Fehlermeldung, **kein** `contact_form_success`.
+6. Zähler auf dem Server (nur lesend; erwartet eine Zeile je erfolgreichem Test aus Punkt 4, nur Zeit und Sprache):
+   ```bash
+   cat /docker/football-dashboard/import/besucher/kontaktanfragen.jsonl
+   ```
+7. In den Cookie-Einstellungen **Ablehnen** wählen und noch einmal auf **Kontakt** klicken: kein neues Ereignis.

@@ -405,7 +405,8 @@ def test_b7_page_post_and_redirect(monkeypatch, tmp_path):
     from urllib.parse import urlencode
     body = urlencode({k: v[0] for k, v in form.items()}).encode()
     ok = V.beantworten_post("/vorschau/de/kontakt/", body, "1.1.1.1", senden=lambda b, t, a: (True, "gesendet"))
-    assert ok.status == 303 and ok.kopf["Location"] == "/vorschau/de/kontakt/?gesendet=1"
+    # seit 0.32: signiertes Kennzeichen statt „1“ (Besuchermonitoring, tests/test_besucher_032.py)
+    assert ok.status == 303 and re.fullmatch(r"/vorschau/de/kontakt/\?gesendet=\d+\.[0-9a-f]{20}", ok.kopf["Location"])
     assert "Danke, deine Nachricht ist angekommen." in V.beantworten("/vorschau/de/kontakt/", "gesendet=1").inhalt.decode()
     kaputt = V.beantworten_post("/vorschau/de/kontakt/", body, "2.2.2.2", senden=lambda b, t, a: (False, "SMTPException: x"))
     assert "konnte gerade nicht gesendet werden" in kaputt.inhalt.decode()

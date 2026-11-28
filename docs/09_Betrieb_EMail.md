@@ -161,6 +161,8 @@ Dateien nach `import/` (die Website liest sie nur):
 - **Versand:** von `info@` an `info@`, „Antwort an“ = Adresse des Absenders; Betreff
   `Kontaktformular: <erste 60 Zeichen der Nachricht>`; Inhalt: Name, E-Mail, Sprache der Seite, Zeitpunkt, Nachricht.
   Keine Speicherung, kein Protokoll des Inhalts (nur „Nachricht gesendet“ / „Versand fehlgeschlagen“ ohne Inhalt).
+  Seit 0.32 zählt die öffentliche Website jeden erfolgreichen Versand (nur Zeit und Sprache, für das
+  Besuchermonitoring; Regeln in `08_Website.md`, Abschnitt 13).
 - **Nach dem Senden:** Weiterleitung auf die Seite mit „Danke, deine Nachricht ist angekommen.“ (kein doppeltes Senden
   beim Neuladen). Scheitert der Versand: „Die Nachricht konnte gerade nicht gesendet werden. Bitte versuche es später
   noch einmal oder schreib an info@soccer-intelligence.com.“ und ein Daten-Alarm „Kontaktformular: Versand gescheitert“.

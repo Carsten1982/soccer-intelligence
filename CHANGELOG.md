@@ -5,6 +5,15 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 28.11.2026 – Version 0.32: Besuchermonitoring, Teil 1 Messung (Release_21)
+
+- **Carsten** · Paket Release_21 des Design-Chats (Entwurf Besuchermonitoring) und Briefing „Visitor Intelligence Dashboard“ übergeben. Entscheide V1–V8 (`docs/08_Website.md`, Abschnitt 13.1): Reihe des Entwurfs mit Conversion-Rate statt Absprungrate; nur Schnellwahl 30/90 Tage/12 Monate ohne Datumsfelder; Server zählt die Kontaktanfragen; Conversion-Rate aus dem GA4-Ereignis (Option 2); Adresse `/showcase/ki-automation/visitors`; Mobil nach Release_21 §11; eigene Besuche vorerst nicht ausgeschlossen; eigener Chat. Texte für geringe Fallzahl, Vorzeitraum, Leerzustand und Einwilligung freigegeben.
+- **Carsten** · Google eingerichtet: Cloud-Projekt `soccer-intelligence-ga` mit Data API, Dienstkonto `ga4-leser` als Betrachter in der Property `565372051`, Schlüssel in `geheim/` auf dem Server, Aufbewahrung 14 Monate, Google-Signale aus.
+- **Claude** · `site.js`: drei Ereignisse nur nach Zustimmung – `contact_form_success` (nur mit frischem, signiertem Kennzeichen aus der Weiterleitung nach einem erfolgreichen Versand; Adresse danach gekürzt, Neuladen zählt nicht), `cta_click` mit `cta` (Kontakt im Kopf/Footer, Excel-Download, E-Mail im Impressum), `methodik_read_half`. Vorlagen mit `data-cta` und `data-ereignis`.
+- **Claude** · `website/kontakt.py`: Server-Zähler der erfolgreichen Kontaktanfragen (`import/besucher/kontaktanfragen.jsonl`, nur Zeit und Sprache, nur öffentliche Website); Weiterleitung `?gesendet=<zeit>.<signatur>` statt `?gesendet=1`.
+- **Claude** · `betrieb/besucher.py`: Verbindungstest zur GA4 Data API (`google-auth` 2.62.2, REST, nur lesend), verständliche Fehlermeldungen, Schlüssel nie in der Ausgabe; Einspiel-Skript prüft den Zugriff in Schritt 5 (nur Hinweis). `docker-compose.yml`: `geheim/` nur lesend in `soccer-import`, `import/besucher` schreibbar in `soccer-website`; `.gitignore` mit `geheim/`. Doku `01` (Abschnitt 0, 4, 6.8, 8), `08` (Abschnitt 13), `09` (Abschnitt 6).
+- **Claude** · Tests V1–V6 (`tests/test_besucher_032.py`) mit Browser-Test `tests/browser/ereignisse.js`; `test_betrieb_023.py` an das Kennzeichen angepasst. Bereinigungsliste (`01`, 8.1) geprüft: keine offenen Punkte.
+
 ## 26.11.2026 – Version 0.31: Showcase Englisch, kompakter Hero, Archiv, „Wie lese ich das?“ (Release_20, Design 582)
 
 - **Carsten** · Version 0.30.1 eingespielt (`fa4221c`, Pull Request #35); Server läuft in UTC, `server.json` aktuell.

@@ -9,6 +9,12 @@
   Protokoll kommt nur „gesendet“ bzw. „gescheitert“, nie der Inhalt. Scheitert der Versand, legt die Website eine
   kurze Meldung für den Alarm ab (/meldungen, ohne Inhalt).
 - Verstecktes Feld ausgefüllt (Bot): Antwort wie bei Erfolg, aber nichts wird gesendet.
+- Seit 0.32 (Besuchermonitoring, docs/08_Website.md, Abschnitt 13): Jeder erfolgreiche Versand wird gezählt – eine Zeile
+  mit Zeit und Sprache in SI_KONTAKT_ZAEHLER (nur die öffentliche Website setzt die Variable; ohne sie wird nicht
+  gezählt). Kein Name, keine Adresse, kein Inhalt, keine IP. Bots, Fehler, Bremse und gescheiterter Versand zählen nie.
+  Die Weiterleitung nach dem Erfolg trägt ein kurzlebiges, signiertes Kennzeichen (?gesendet=<zeit>.<signatur>); nur
+  damit setzt die Seite das Merkmal für das GA4-Ereignis contact_form_success (2 Minuten gültig, kein Zählen beim
+  erneuten Öffnen eines alten Links).
 """
 
 from __future__ import annotations
@@ -35,7 +41,10 @@ MAX_JE_STUNDE = 3
 NAME_MAX, TEXT_MIN, TEXT_MAX, MAIL_MAX = 100, 10, 5000, 254
 MAIL_RE = re.compile(r"^[^@\s<>,;]+@[^@\s<>,;]+\.[^@\s<>,;]{2,}$")
 MELDUNGEN = Path(os.environ.get("SI_MELDUNGEN_DIR", "/meldungen"))
+ZAEHLER_VAR = "SI_KONTAKT_ZAEHLER"                    # Datei für den Zähler (seit 0.32); leer = nicht zählen
+ERFOLG_GUELTIG_S = 120                               # so lange gilt das Kennzeichen nach der Weiterleitung
 _GEHEIM = os.urandom(32)
+_ZAEHLER_LOCK = threading.Lock()
 
 
 @dataclass
@@ -46,6 +55,7 @@ class Formular:
     token: str = ""
     status: str = ""                                  # "", "gesendet", "versand_fehler", "zu_viele"
     aktiv: bool = False                               # Versand eingerichtet?
+    ereignis: bool = False                            # seit 0.32: frischer Erfolg -> Merkmal für contact_form_success
 
 
 def _signatur(idx: int, ts: int) -> str:
@@ -71,9 +81,43 @@ def aufgabe_aus(token: str, jetzt: float | None = None) -> int | None:
     return idx
 
 
-def leer(gesendet: bool = False, env=None) -> Formular:
+def leer(gesendet: bool = False, env=None, ereignis: bool = False) -> Formular:
     frage, token = neue_aufgabe()
-    return Formular(frage=frage, token=token, status="gesendet" if gesendet else "", aktiv=mail.eingerichtet("info", env))
+    return Formular(frage=frage, token=token, status="gesendet" if gesendet else "", aktiv=mail.eingerichtet("info", env),
+                    ereignis=ereignis and gesendet)
+
+
+def erfolg_kennzeichen(jetzt: float | None = None) -> str:
+    """Kennzeichen für die Weiterleitung nach dem Erfolg (seit 0.32): Zeit und Signatur, nicht fälschbar."""
+    ts = int(jetzt if jetzt is not None else time.time())
+    return f"{ts}.{_signatur(-1, ts)}"
+
+
+def erfolg_frisch(kennzeichen: str, jetzt: float | None = None) -> bool:
+    """Stammt das Kennzeichen von dieser Website und ist es höchstens ERFOLG_GUELTIG_S Sekunden alt?"""
+    try:
+        ts_s, sig = str(kennzeichen).split(".")
+        ts = int(ts_s)
+    except ValueError:
+        return False
+    jetzt = jetzt if jetzt is not None else time.time()
+    return hmac.compare_digest(sig, _signatur(-1, ts)) and 0 <= jetzt - ts <= ERFOLG_GUELTIG_S
+
+
+def zaehlen(zeit: datetime, lang: str, env=None) -> None:
+    """Erfolgreichen Versand zählen (seit 0.32): eine JSON-Zeile mit Zeit und Sprache, sonst nichts. Fehler beim
+    Schreiben stören das Formular nie (der Besucher hat seine Nachricht ja gesendet)."""
+    ziel = (env if env is not None else os.environ).get(ZAEHLER_VAR, "").strip()
+    if not ziel:
+        return
+    zeile = json.dumps({"zeit": zeit.isoformat(timespec="seconds"), "sprache": lang if lang in ("de", "en") else ""})
+    try:
+        pfad = Path(ziel)
+        pfad.parent.mkdir(parents=True, exist_ok=True)
+        with _ZAEHLER_LOCK, pfad.open("a", encoding="utf-8") as datei:
+            datei.write(zeile + "\n")
+    except OSError as e:
+        print(f"Kontaktformular: Zähler nicht geschrieben ({type(e).__name__})", flush=True)
 
 
 class Bremse:
@@ -185,6 +229,7 @@ def bearbeiten(form: dict, ip: str, lang: str, env=None, senden=None, jetzt: flo
     ok, meldung = senden(betreff, text, werte["email"])
     print(f"Kontaktformular: {'gesendet' if ok else 'Versand gescheitert'}", flush=True)
     if ok:
+        zaehlen(zeit, lang, env)
         return None
     BREMSE.freigeben(ip, jetzt)                         # nicht gesendet: zählt nicht gegen die Grenze
     _meldung(meldung, zeit)
