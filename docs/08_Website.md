@@ -686,7 +686,7 @@ je Stil – die Sicherheitsrichtlinie erlaubt keine eingebetteten Stile).
 ## 13. Besuchermonitoring (seit 0.32)
 
 Grundlage: Release_21 des Design-Chats (Briefing Besuchermonitoring, Entwurf `Showcase_G_Besuchermonitoring`, Stand
-28.11.2026) und das Briefing „Visitor Intelligence Dashboard“; Entscheide Carsten 28.11.2026. Ein weiteres
+28.11.2026) und das Briefing „Visitor Intelligence Dashboard“; Entscheide Carsten 28.11.2026 (V1–V9). Ein weiteres
 Showcase-Dashboard (Karte 02 auf der KI-Seite), das die Nutzung der Website mit echten Zahlen aus Google Analytics 4
 zeigt. Umsetzung in zwei Teilen: **Teil 1 (0.32) Messung**, **Teil 2 Abruf und Dashboard**.
 
@@ -702,6 +702,7 @@ zeigt. Umsetzung in zwei Teilen: **Teil 1 (0.32) Messung**, **Teil 2 Abruf und D
 | V6 | Mobil | Umsetzung nach Release_21 §11 (7 → 4 → 2 KPI-Karten, Dreierreihen untereinander, Touch-Ziele ≥ 44 px); Carsten prüft auf dem Gerät |
 | V7 | Eigene Besuche | Vorerst **nicht** ausgeschlossen (offener Punkt, `01`, Abschnitt 8) |
 | V8 | Chat | Das Besuchermonitoring läuft in einem eigenen Chat; es ist immer nur ein Release gleichzeitig offen |
+| V9 | Methodik im Dashboard | Nur „Methodik gelesen (mindestens halbe Seite)“ aus `methodik_read_half`; keine zusätzliche Zahl „bis zum Ende“ aus dem GA4-Ereignis `scroll` (90 %) |
 
 **Texte (freigegeben 28.11.2026, Website mit ß):**
 

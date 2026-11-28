@@ -9,7 +9,8 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 - **Carsten** · Version 0.32 eingespielt (`e496019`, Pull Request #37), 881 Tests bestanden. Die Prüfung von GA4 lief noch nicht mit (beim Einspielen gilt die bisherige Fassung von `einspielen.sh`); von Hand: zuerst „Data API nicht aktiviert“, nach dem Aktivieren im Cloud-Projekt „GA4-Zugriff in Ordnung“ (letzte 7 Tage: 15 Besucher, 42 Sitzungen, 169 Seitenaufrufe).
 - **Carsten** · Im Browser geprüft: `cta_click`, `methodik_read_half` und `contact_form_success` in der Echtzeit-Ansicht, je einmal; Neuladen der Bestätigung und falsche Rechenaufgabe zählen nicht; Zähler mit genau einer Zeile (Zeit, Sprache).
-- **Claude** · Stand nachgetragen (`01`, Abschnitt 0 und 6.8): Hinweis, dass die GA4-Prüfung beim Einspielen erst ab 0.33 erscheint.
+- **Carsten** · 0.31 wurde am Donnerstag, 26.11.2026, eingespielt. Entscheid V9: Methodik im Dashboard nur „mindestens halbe Seite“.
+- **Claude** · Stand nachgetragen (`01`, Abschnitt 0 und 6.8; 0.31 in der Versionstabelle; `08`, V9): Hinweis, dass die GA4-Prüfung beim Einspielen erst ab 0.33 erscheint.
 
 ## 28.11.2026 – Version 0.32: Besuchermonitoring, Teil 1 Messung (Release_21)
 
