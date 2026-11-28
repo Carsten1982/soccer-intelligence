@@ -6,7 +6,7 @@
 {% macro formular_fehler(f, feld, id) %}{% if f.fehler.get(feld) %} aria-invalid="true" aria-describedby="{{ id }}"{% endif %}{% endmacro %}
 {% macro fehler_text(f, feld, id) %}{% if f.fehler.get(feld) %}<p class="feld-fehler" id="{{ id }}">{{ t('formular.fehler.' ~ f.fehler.get(feld)) }}</p>{% endif %}{% endmacro %}
 {% macro formular_meldung(f) -%}
-{% if f.status == 'gesendet' %}<p class="formular-meldung ok" role="status">{{ t('formular.gesendet') }}</p>
+{% if f.status == 'gesendet' %}<p class="formular-meldung ok" role="status"{% if f.ereignis %} data-ereignis="contact_form_success"{% endif %}>{{ t('formular.gesendet') }}</p>
 {% elif f.status == 'versand_fehler' %}<p class="formular-meldung fehler" role="alert">{{ t('formular.versand_fehler') }}</p>
 {% elif f.status == 'zu_viele' %}<p class="formular-meldung fehler" role="alert">{{ t('formular.zu_viele') }}</p>
 {% elif f.fehler %}<p class="formular-meldung fehler" role="alert">{{ t('formular.fehler_hinweis') }}</p>{% endif %}

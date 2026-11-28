@@ -169,4 +169,36 @@ document.querySelectorAll('form[data-ein-klick]').forEach(function (form) {
   }
 
   if (wahl() === 'zugestimmt') { messen(); }
+
+  // Seit 0.32 (Besuchermonitoring, docs/08_Website.md, Abschnitt 13): drei eigene Ereignisse für GA4. Gesendet wird nur,
+  // wenn Google Analytics nach der Zustimmung geladen ist (sonst passiert nichts). Keine Inhalte, keine Eingaben.
+  function ereignis(name, werte) {
+    if (!ga || !geladen || wahl() !== 'zugestimmt' || window['ga-disable-' + ga]) { return false; }
+    window.gtag('event', name, werte || {});
+    return true;
+  }
+  // a) contact_form_success: Das Merkmal setzt der Server nur direkt nach einem erfolgreichen Versand (signiertes,
+  //    2 Minuten gültiges Kennzeichen in der Adresse). Danach wird die Adresse auf ?gesendet=1 gekürzt: Neuladen zeigt
+  //    die Bestätigung weiter an, zählt aber nicht noch einmal. Gezählt wird ausserdem auf dem Server (vollständig).
+  var erfolg = document.querySelector('[data-ereignis="contact_form_success"]');
+  if (erfolg) {
+    ereignis('contact_form_success');
+    if (history.replaceState) { history.replaceState(null, '', location.pathname + '?gesendet=1' + location.hash); }
+  }
+  // b) cta_click: Klick auf ein Element mit data-cta (Kontakt im Kopf und im Footer, Excel-Download der Methodik,
+  //    E-Mail im Impressum); Parameter cta = Name des Elements.
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-cta]') : null;
+    if (el) { ereignis('cta_click', { cta: el.getAttribute('data-cta') }); }
+  });
+  // c) methodik_read_half: auf der Methodik (erkennbar an der Tiefenwahl data-tiefe) einmal je Seitenaufruf, sobald
+  //    der untere Fensterrand die Hälfte der Seitenhöhe erreicht. Nur beim Scrollen geprüft, nicht beim Laden.
+  if (document.querySelector('[data-tiefe]')) {
+    var gelesen = false;
+    window.addEventListener('scroll', function () {
+      var hoehe = document.documentElement.scrollHeight;
+      if (gelesen || !hoehe || (window.scrollY + window.innerHeight) / hoehe < 0.5) { return; }
+      gelesen = ereignis('methodik_read_half');                  // ohne Zustimmung: später erneut versuchen
+    }, { passive: true });
+  }
 })();

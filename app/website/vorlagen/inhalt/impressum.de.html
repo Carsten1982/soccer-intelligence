@@ -11,7 +11,7 @@
 
       <section>
         <h2>Kontakt</h2>
-        <p>{{ t('inhalt.email') }}: {% if betreiber.email %}<a href="mailto:{{ betreiber.email }}">{{ betreiber.email }}</a>{% else %}<span class="platzhalter">{{ t('inhalt.email_folgt') }}</span>{% endif %}</p>
+        <p>{{ t('inhalt.email') }}: {% if betreiber.email %}<a href="mailto:{{ betreiber.email }}" data-cta="email">{{ betreiber.email }}</a>{% else %}<span class="platzhalter">{{ t('inhalt.email_folgt') }}</span>{% endif %}</p>
       </section>
 
       <section>

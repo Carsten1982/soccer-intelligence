@@ -243,7 +243,8 @@ def beantworten(pfad: str, query: str, daten: Daten = DATEN, cookies: str | None
         return Antwort(200, cookie_html(k, stand, cookie_wahl(cookies)).encode("utf-8"), **{"Cache-Control": "no-store"})
 
     if z.art == "kontakt":                                   # seit 0.23: Formular mit Sicherheitsfrage, nie zwischenspeichern
-        f = KT.leer(gesendet="gesendet" in werte)
+        # seit 0.32: Merkmal für das GA4-Ereignis nur mit frischem, signiertem Kennzeichen aus der Weiterleitung
+        f = KT.leer(gesendet="gesendet" in werte, ereignis=KT.erfolg_frisch((werte.get("gesendet") or [""])[0]))
         return Antwort(200, inhalt_html(z.art, k, stand, f=f).encode("utf-8"), **{"Cache-Control": "no-store"})
 
     # Seit 0.24 (Frontend- und Backend-Review, Messung 24.11.2026): fertige Seite je Adresse, Datenstand und Minute
@@ -275,7 +276,8 @@ def beantworten(pfad: str, query: str, daten: Daten = DATEN, cookies: str | None
 def beantworten_post(pfad: str, inhalt: bytes, ip: str, daten: Daten = DATEN, senden=None,
                      cookies: str | None = None) -> Antwort:
     """POST: Kontaktformular (seit 0.23) und Cookie-Einstellungen ohne Skript (seit 0.28). Kontakt: Erfolg -> 303 auf
-    die Seite mit ?gesendet=1 (kein doppeltes Senden beim Neuladen); Fehler -> Seite mit Eingaben und Fehlern je Feld."""
+    die Seite mit ?gesendet=<Kennzeichen> (kein doppeltes Senden beim Neuladen; seit 0.32 signiert, für das
+    GA4-Ereignis); Fehler -> Seite mit Eingaben und Fehlern je Feld."""
     prefix = W.PREFIX.rstrip("/")
     rest = pfad[len(prefix):] if pfad.startswith(prefix + "/") else None
     erk = AD.erkennen(rest) if rest else None
@@ -289,7 +291,7 @@ def beantworten_post(pfad: str, inhalt: bytes, ip: str, daten: Daten = DATEN, se
     k = Kontext(vorschau=W.VORSCHAU).mit(lang=erk.ziel.lang)
     f = KT.bearbeiten(form, ip, erk.ziel.lang, senden=senden)
     if f is None:
-        return _weiter(pfad, 303, "gesendet=1")
+        return _weiter(pfad, 303, "gesendet=" + KT.erfolg_kennzeichen())
     zp = daten.zeitpunkt()
     k = k.mit(jetzt=zp.jetzt)
     stand = zp.stand.isoformat(timespec="minutes") if zp.stand else None

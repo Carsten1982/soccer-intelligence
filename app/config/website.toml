@@ -15,3 +15,8 @@ index_min_kennzahlen = 6
 # Seite). Gemessen wird nur auf der öffentlichen Website, nie in der Vorschau, und erst nach Zustimmung im Cookie-Hinweis.
 # Leer = keine Messung.
 ga4_mess_id = "G-9XH0LGQLQ7"
+
+# Besuchermonitoring (seit 0.32, docs/08_Website.md, Abschnitt 13): Property-ID der GA4-Property (reine Zahl, nicht die
+# Mess-ID G-…; nicht geheim). Der Import-Dienst liest damit über die GA4 Data API die zusammengefassten Besucherzahlen.
+# Der Schlüssel des Dienstkontos liegt nur auf dem Server (geheim/ga4-dienstkonto.json), nie hier.
+ga4_property = "565372051"

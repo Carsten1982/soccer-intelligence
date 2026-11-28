@@ -18,3 +18,6 @@ import/
 
 # Website (seit 0.18): Foto für die Startseite, nur auf dem Server (Entscheidung Carsten 17.11.2026)
 website-bilder/
+
+# Besuchermonitoring (seit 0.32): Schlüssel des GA4-Dienstkontos, nur auf dem Server – niemals versionieren
+geheim/

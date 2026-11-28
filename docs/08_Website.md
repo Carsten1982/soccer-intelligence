@@ -224,7 +224,7 @@ Umsetzung genau nach den Entwürfen.
 - **Google Analytics 4:** Mess-ID in `app/config/website.toml` (`ga4_mess_id`). Nur die öffentliche Website trägt sie
   (`data-ga` am `<body>`), die Vorschau nie. Nach Zustimmung lädt `site.js` `gtag.js` und sendet den Seitenaufruf.
   Ablehnen oder Widerruf: Messung sofort beendet (`ga-disable-…`), Cookies `_ga` und `_ga_*` gelöscht (im Browser und,
-  ohne Skript, vom Server).
+  ohne Skript, vom Server). Seit 0.32 drei eigene Ereignisse für das Besuchermonitoring (Abschnitt 13.2).
 - **Sicherheitsrichtlinie (CSP):** nur mit Mess-ID zusätzlich `https://*.googletagmanager.com` (Skript, Bild) sowie
   `https://*.google-analytics.com` und `https://*.analytics.google.com` (Verbindung, Bild), wie von Google für GA4
   angegeben; kein `unsafe-inline`. Die Vorschau bleibt streng.
@@ -613,7 +613,8 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
 | 0.30 | **Showcase** (Abschnitt 12): vier Seiten unter `/showcase…`, Dashboard „Datenmonitoring“ mit Live-Werten aus dem Backend |
 | 0.30.1 | Showcase-Dashboard in Schweizer Zeit, Website-Symbol 192 px für Google |
 | 0.31 | Showcase auf Englisch mit Sprachauswahl, kompakter Hero (Design 582); Archiv ohne Legende, wenn alle Partien gespielt sind; neue Texte „Wie lese ich das?“ nach dem Spiel |
-| später | Auswertung der Besucherzahlen (GA4), Rückblick für Fans |
+| 0.32 | Besuchermonitoring, Teil 1 Messung (Abschnitt 13): drei eigene GA4-Ereignisse, Server-Zähler der Kontaktanfragen, Zugriff auf die GA4 Data API |
+| später | Besuchermonitoring Teil 2 (Abruf und Dashboard), Rückblick für Fans |
 
 ## 12. Showcase-Seiten (seit 0.30)
 
@@ -681,3 +682,75 @@ je Stil – die Sicherheitsrichtlinie erlaubt keine eingebetteten Stile).
   mit Kontrast, Best Practices) auf allen acht Seiten (DE und EN) bei 1280 und 1680 px ohne Befund; kein Querscrollen ab
   1280 px; keine Meldung der Sicherheitsrichtlinie.
 
+
+## 13. Besuchermonitoring (seit 0.32)
+
+Grundlage: Release_21 des Design-Chats (Briefing Besuchermonitoring, Entwurf `Showcase_G_Besuchermonitoring`, Stand
+28.11.2026) und das Briefing „Visitor Intelligence Dashboard“; Entscheide Carsten 28.11.2026. Ein weiteres
+Showcase-Dashboard (Karte 02 auf der KI-Seite), das die Nutzung der Website mit echten Zahlen aus Google Analytics 4
+zeigt. Umsetzung in zwei Teilen: **Teil 1 (0.32) Messung**, **Teil 2 Abruf und Dashboard**.
+
+### 13.1 Entscheide (Carsten 28.11.2026)
+
+| Nr. | Frage | Entscheid |
+|---|---|---|
+| V1 | KPI-Reihe | Reihe des Entwurfs, **Absprungrate ersetzt durch Conversion-Rate**: Besucher, Sitzungen, Seitenaufrufe, Ø Verweildauer, Interaktionsrate, Conversion-Rate, Wiederkehrende. Kontaktanfragen im Block „Nutzung der Plattform“ |
+| V2 | Zeitraum | Nur die Schnellwahl **30 Tage / 90 Tage / 12 Monate** (bis gestern), jeweils mit Vorzeitraum; **keine Datumsfelder** (aus dem Entwurf entfernt, ohne neuen Entwurf). Begründung: Besucher und Wiederkehrende lassen sich nicht aus Tageswerten summieren; die festen Zeiträume werden täglich exakt bei GA4 abgefragt |
+| V3 | Kontaktanfragen | **Der Server zählt** jeden erfolgreichen Versand (vollständig, auch ohne Zustimmung) |
+| V4 | Conversion-Rate | **Option 2:** Rate aus dem GA4-Ereignis `contact_form_success` ÷ Sitzungen (beides nur Besucher mit Zustimmung, methodisch sauber); die Kachel „Kontaktanfragen“ zeigt die Server-Zählung. Der Unterschied wird in „Was wird gemessen?“ erklärt |
+| V5 | Adresse | `/showcase/ki-automation/visitors`, englisch `/en/showcase/ai-automation/visitors` |
+| V6 | Mobil | Umsetzung nach Release_21 §11 (7 → 4 → 2 KPI-Karten, Dreierreihen untereinander, Touch-Ziele ≥ 44 px); Carsten prüft auf dem Gerät |
+| V7 | Eigene Besuche | Vorerst **nicht** ausgeschlossen (offener Punkt, `01`, Abschnitt 8) |
+| V8 | Chat | Das Besuchermonitoring läuft in einem eigenen Chat; es ist immer nur ein Release gleichzeitig offen |
+
+**Texte (freigegeben 28.11.2026, Website mit ß):**
+
+| Fall | Deutsch | Englisch |
+|---|---|---|
+| Geringe Fallzahl (Basis unter 50) | Geringe Fallzahl – Veränderung als absolute Zahl. | Small sample – change shown as an absolute number. |
+| Vorzeitraum unvollständig | Kein Vergleich: Für den Vorzeitraum liegen nicht genügend Daten vor. | No comparison: not enough data for the previous period. |
+| Leerzustand | Für diesen Zeitraum liegen noch keine Daten vor. Die Messung läuft seit dem 26.11.2026. | No data available for this period yet. Measurement started on 26 Nov 2026. |
+| Einwilligung (unter den KPIs) | Gezählt werden nur Besuche mit Zustimmung zur Analyse. Kontaktanfragen zählt der Server vollständig. | Only visits with analytics consent are counted. Contact requests are counted in full by the server. |
+
+Regel geringe Fallzahl: Prozentveränderung nur, wenn die Basis im Vorzeitraum mindestens 50 beträgt; sonst absolute
+Veränderung mit dem Text oben. Anteile (Herkunft, Geräte …) bei einer Gesamtbasis unter 50 als absolute Zahlen.
+
+### 13.2 Messung (Teil 1, 0.32)
+
+Gemessen wird weiterhin **nur nach Zustimmung** und nur auf der öffentlichen Website (Abschnitt 4.3). `site.js` sendet
+zusätzlich zum Seitenaufruf drei eigene Ereignisse über `ereignis()`; ohne geladenes GA (keine Zustimmung, Widerruf,
+Vorschau, Showcase) passiert nichts. Keine Eingaben, keine Inhalte.
+
+| Ereignis | Wann | Parameter |
+|---|---|---|
+| `contact_form_success` | Bestätigungsseite direkt nach einem **erfolgreichen** Versand. Der Server leitet mit einem signierten Kennzeichen weiter (`?gesendet=<zeit>.<signatur>`, 2 Minuten gültig); nur dann trägt die Bestätigung das Merkmal `data-ereignis`. `site.js` kürzt die Adresse danach auf `?gesendet=1`: Neuladen zeigt die Bestätigung weiter, zählt aber nicht noch einmal. Eingabefehler, Bremse und gescheiterter Versand erreichen die Seite nie | – |
+| `cta_click` | Klick auf ein Element mit `data-cta` | `cta`: `kontakt_kopf`, `kontakt_fuss`, `excel_download` (Methodik), `email` (Impressum); in GA4 als benutzerdefinierte Dimension `cta` angelegt (`01`, Abschnitt 6.8) |
+| `methodik_read_half` | Methodik: einmal je Seitenaufruf, sobald beim Scrollen der untere Fensterrand die halbe Seitenhöhe erreicht (die automatische Scroll-Messung von GA4 zählt erst ab 90 %) | – |
+
+Ohne eigenes Ereignis, aus Standarddaten von GA4: Spielseiten geöffnet und beliebteste Ligen aus `pagePath`
+(`/de/spiel/<liga>/…`, `/en/match/<liga>/…`), Glossar-Besuche aus der Methodik über `pageReferrer`.
+
+Bekannte Grenze: Das versteckte Feld gegen Bots antwortet absichtlich wie ein Erfolg (auch mit Kennzeichen). Ein Bot,
+der Skripte ausführt und der Analyse zustimmt, könnte `contact_form_success` auslösen; vom Server wird er nicht gezählt.
+
+**Server-Zähler:** Die öffentliche Website (`soccer-website`, Variable `SI_KONTAKT_ZAEHLER`) hängt bei jedem
+erfolgreichen Versand eine Zeile an `import/besucher/kontaktanfragen.jsonl` an: `{"zeit": "JJJJ-MM-TTTHH:MM:SS",
+"sprache": "de"}`. Nie Name, Adresse, Inhalt oder IP. Bots, Fehler, Bremse, gescheiterter Versand und die Vorschau
+zählen nicht. Ein Schreibfehler stört das Formular nicht (Protokollzeile „Zähler nicht geschrieben“).
+
+**Zugriff auf GA4 (Data API):** Dienstkonto `ga4-leser@soccer-intelligence-ga.iam.gserviceaccount.com` mit der Rolle
+„Betrachter“ in der Property `565372051` (`app/config/website.toml`, `ga4_property`). Schlüssel nur auf dem Server
+(`geheim/`, nur lesend im Container `soccer-import`). Einrichtung, Prüfung und Schlüsselwechsel: `01`, Abschnitt 6.8.
+Code: `app/betrieb/besucher.py` (in 0.32 nur der Verbindungstest; Anmeldung mit `google-auth`, Abfrage über REST mit
+`requests`, nur lesender Bereich `analytics.readonly`).
+
+### 13.3 Abruf und Dashboard (Teil 2, geplant)
+
+- **Täglicher Abruf** im Import-Dienst für die drei Zeiträume und ihre Vorzeiträume (exakte Besucherzahlen je Zeitraum)
+  sowie Tageswerte für das Verlaufsdiagramm; Speicherung als `import/besucher/besucher.json` (nur zusammengefasste
+  Werte). Das Dashboard liest nur diese Datei, nie direkt GA4; bei einem Ausfall gilt der letzte Stand mit „Stand: …“.
+- **Kennzahlen (GA4):** `activeUsers`, `sessions`, `screenPageViews`, `userEngagementDuration` ÷ `activeUsers`
+  (Ø Verweildauer), `engagementRate`, `newVsReturning`, `sessionDefaultChannelGroup`, `pagePath`, `deviceCategory`,
+  `country`, `language`; Ereignisse aus 13.2.
+- **Demo-Ansicht** mit den Beispielwerten des Entwurfs nur klar gekennzeichnet; live nur echte Werte.
+- Seite noindex, nicht von der Plattform verlinkt; Karte 02 erst ab Livegang verlinkt.
