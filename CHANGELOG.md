@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 29.11.2026 – Besuchermonitoring: Entscheide vor Teil 2
+
+- **Carsten** · Benutzerdefinierte Dimension `cta` in GA4 angelegt. Entscheide: Karte 02 mit dem Release des Dashboards klickbar (V5); vorerst nur Desktop (V6 geändert); keine Demo-Ansicht, Start mit echten Zahlen (V10). Idee „Zahlen × 3“ für später festgehalten, nicht entschieden (`docs/08_Website.md`, 13.4).
+- **Claude** · `08`, Abschnitt 13 nachgeführt; Rückmeldung an den Design-Chat zu Release_21 erstellt (nicht im Repository); Einwand zur Idee „× 3“ und Alternative Hochrechnung mit Zustimmungsquote festgehalten.
+
 ## 28.11.2026 – Version 0.32 eingespielt und geprüft
 
 - **Carsten** · Version 0.32 eingespielt (`e496019`, Pull Request #37), 881 Tests bestanden. Die Prüfung von GA4 lief noch nicht mit (beim Einspielen gilt die bisherige Fassung von `einspielen.sh`); von Hand: zuerst „Data API nicht aktiviert“, nach dem Aktivieren im Cloud-Projekt „GA4-Zugriff in Ordnung“ (letzte 7 Tage: 15 Besucher, 42 Sitzungen, 169 Seitenaufrufe).

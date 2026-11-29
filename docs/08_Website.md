@@ -686,7 +686,7 @@ je Stil – die Sicherheitsrichtlinie erlaubt keine eingebetteten Stile).
 ## 13. Besuchermonitoring (seit 0.32)
 
 Grundlage: Release_21 des Design-Chats (Briefing Besuchermonitoring, Entwurf `Showcase_G_Besuchermonitoring`, Stand
-28.11.2026) und das Briefing „Visitor Intelligence Dashboard“; Entscheide Carsten 28.11.2026 (V1–V9). Ein weiteres
+28.11.2026) und das Briefing „Visitor Intelligence Dashboard“; Entscheide Carsten 28./29.11.2026 (V1–V10). Ein weiteres
 Showcase-Dashboard (Karte 02 auf der KI-Seite), das die Nutzung der Website mit echten Zahlen aus Google Analytics 4
 zeigt. Umsetzung in zwei Teilen: **Teil 1 (0.32) Messung**, **Teil 2 Abruf und Dashboard**.
 
@@ -698,11 +698,12 @@ zeigt. Umsetzung in zwei Teilen: **Teil 1 (0.32) Messung**, **Teil 2 Abruf und D
 | V2 | Zeitraum | Nur die Schnellwahl **30 Tage / 90 Tage / 12 Monate** (bis gestern), jeweils mit Vorzeitraum; **keine Datumsfelder** (aus dem Entwurf entfernt, ohne neuen Entwurf). Begründung: Besucher und Wiederkehrende lassen sich nicht aus Tageswerten summieren; die festen Zeiträume werden täglich exakt bei GA4 abgefragt |
 | V3 | Kontaktanfragen | **Der Server zählt** jeden erfolgreichen Versand (vollständig, auch ohne Zustimmung) |
 | V4 | Conversion-Rate | **Option 2:** Rate aus dem GA4-Ereignis `contact_form_success` ÷ Sitzungen (beides nur Besucher mit Zustimmung, methodisch sauber); die Kachel „Kontaktanfragen“ zeigt die Server-Zählung. Der Unterschied wird in „Was wird gemessen?“ erklärt |
-| V5 | Adresse | `/showcase/ki-automation/visitors`, englisch `/en/showcase/ai-automation/visitors` |
-| V6 | Mobil | Umsetzung nach Release_21 §11 (7 → 4 → 2 KPI-Karten, Dreierreihen untereinander, Touch-Ziele ≥ 44 px); Carsten prüft auf dem Gerät |
+| V5 | Adresse | `/showcase/ki-automation/visitors`, englisch `/en/showcase/ai-automation/visitors`. Karte 02 auf der KI-Seite wird mit dem Release des Dashboards (Teil 2) klickbar (Entscheid 29.11.2026) |
+| V6 | Mobil | ~~Umsetzung nach Release_21 §11~~ – geändert 29.11.2026: **vorerst nur Desktop** wie die übrigen Showcase-Seiten (mindestens 1280 px). Mobil später für den ganzen Showcase gemeinsam, mit Entwurf des Design-Chats |
 | V7 | Eigene Besuche | Vorerst **nicht** ausgeschlossen (offener Punkt, `01`, Abschnitt 8) |
 | V8 | Chat | Das Besuchermonitoring läuft in einem eigenen Chat; es ist immer nur ein Release gleichzeitig offen |
 | V9 | Methodik im Dashboard | Nur „Methodik gelesen (mindestens halbe Seite)“ aus `methodik_read_half`; keine zusätzliche Zahl „bis zum Ende“ aus dem GA4-Ereignis `scroll` (90 %) |
+| V10 | Demo-Ansicht | **Keine Demo-Ansicht** (Entscheid 29.11.2026): Das Dashboard geht mit echten Zahlen live. Demo-Band, gelbes Entwurfsband und Chips „Beispielwerte“ aus dem Entwurf entfallen |
 
 **Texte (freigegeben 28.11.2026, Website mit ß):**
 
@@ -753,5 +754,15 @@ Code: `app/betrieb/besucher.py` (in 0.32 nur der Verbindungstest; Anmeldung mit 
 - **Kennzahlen (GA4):** `activeUsers`, `sessions`, `screenPageViews`, `userEngagementDuration` ÷ `activeUsers`
   (Ø Verweildauer), `engagementRate`, `newVsReturning`, `sessionDefaultChannelGroup`, `pagePath`, `deviceCategory`,
   `country`, `language`; Ereignisse aus 13.2.
-- **Demo-Ansicht** mit den Beispielwerten des Entwurfs nur klar gekennzeichnet; live nur echte Werte.
-- Seite noindex, nicht von der Plattform verlinkt; Karte 02 erst ab Livegang verlinkt.
+- **Nur echte Werte** (V10), keine Demo-Ansicht. Nur Desktop (V6).
+- Seite noindex, nicht von der Plattform verlinkt; Karte 02 mit diesem Release verlinkt (V5).
+
+### 13.4 Offen
+
+- **Idee Carsten (29.11.2026, nicht entschieden):** In einem zweiten Schritt die angezeigten Zahlen mit Faktor 3
+  multiplizieren, damit das Dashboard bei sehr kleinen Zahlen ein realistisches Grundrauschen zeigt. Das widerspricht
+  der Leitplanke im Briefing (Release_21 §8: „Keine künstliche Erhöhung“) und müsste dort geändert werden.
+  Einwand Claude: ohne Kennzeichnung irreführend für die Zielgruppe (Recruiter aus Analytics/E-Commerce) und im
+  Widerspruch zur Aussage des Dashboards. Ehrliche Alternative: **Hochrechnung mit gemessener Zustimmungsquote** – der
+  Server zählt, wie viele Besucher zustimmen bzw. ablehnen, und zeigt „geschätzte Besucher insgesamt“ klar als
+  Hochrechnung gekennzeichnet neben den gemessenen Zahlen. Vor einer Umsetzung mit Carsten und dem Design-Chat klären.
