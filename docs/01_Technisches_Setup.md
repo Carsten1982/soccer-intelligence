@@ -640,7 +640,7 @@ CHANGELOG.md              Änderungsprotokoll
 - [ ] Spielplan Premier League, Spieltag 1 (16.–20.08. statt gespielt 21.–24.08.): prüft Carsten
 - [ ] Name des bisherigen Datenanbieters dokumentieren (`02_Datenbasis.md`, Regelwerk Abschnitt 8, Punkt 7)
 - [x] Öffentliche Website: Impressum und Datenschutz – juristische Prüfung erledigt (Carsten 24.11.2026); Impressum mit den Kontaktdaten von Carsten (aus `.env`)
-- [ ] Server: Meldung „1 updates could not be installed automatically“ (unattended-upgrades) prüfen. Kein Upgrade auf Ubuntu 26.04 vorerst. Seit 24.11.2026 zusätzlich „System restart required“: Neustart zu ruhiger Zeit (betrifft den ganzen Server), Entscheid Carsten.
+- [ ] Server: **Neustart erledigt 01.12.2026, 09:12** (alle Container wieder da, „kein Neustart mehr nötig“). Offen: Meldung „1 updates could not be installed automatically“ (unattended-upgrades) prüfen. Kein Upgrade auf Ubuntu 26.04 vorerst. Seit 24.11.2026 zusätzlich „System restart required“: Neustart zu ruhiger Zeit (betrifft den ganzen Server), Entscheid Carsten.
 - [ ] **Nach dem Livegang (0.27): Google Search Console** – Domain bestätigen (TXT-Eintrag im DNS bei Hostinger), Sitemap `https://soccer-intelligence.com/sitemap.xml` einreichen; danach **einmal pro Woche** robots.txt und Sitemap prüfen (Statusmail meldet die Sitemap seit 0.27; Wunsch Carsten 25.11.2026).
 - [x] **Nach dem Livegang: Container ohne root** (erledigt mit 0.35: Benutzer 10001, Einspiel-Skript ordnet die Ordner zu; `read_only` noch offen) (Backend-Review C, Entscheid Carsten 24.11.2026). Eigener Benutzer im
   `Dockerfile`; dafür auf dem Server einmalig die Besitzer von `data/`, `import/`, `backup/` (und `website-bilder/`) ändern.

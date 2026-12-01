@@ -13,6 +13,7 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 - **Carsten** · Version 0.35 eingespielt (`b81fb31`, Pull Request #40). Zwei Abbrüche: Verbindung zum Server; danach „/ antwortet mit 502“, weil die Website nach dem Neubau noch startete (Sekunden später 302). Dritter Lauf bestanden (955 Tests, Testmails, GA4 lesbar). Platzhalterseite vom Skript gestoppt.
 - **Claude** · `tools/einspielen.sh`: wartet seit 0.36 auch auf die Startadresse (301/302), bevor es prüft.
+- **Carsten** · Server neu gestartet (01.12.2026, ca. 09:12): alle Container nach 4 Minuten wieder da, Adressen 302/200/200/401, Hinweis „System restart required“ erledigt.
 
 ## 01.12.2026 – Version 0.35: Ganze Saison im Index, Betrieb
 
