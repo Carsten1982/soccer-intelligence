@@ -5,6 +5,12 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 01.12.2026 – Version 0.33: Besuchermonitoring, Teil 2 Dashboard (Release_21)
+
+- **Claude** · Täglicher Abruf aus GA4 im Import-Dienst (`betrieb/besucher.py`, ab 05:30, drei Zeiträume mit Vorzeitraum je direkt abgefragt, Verlauf ab Messbeginn 26.11.2026, nur zusammengefasste Werte in `import/besucher/besucher.json`; bei Fehlern bleibt der letzte Stand, neuer Versuch nach einer Stunde); Befehl `python -m betrieb.besucher abrufen`; Alarm „Besuchermonitoring: Abruf gescheitert“ (`docs/09`, 3.1).
+- **Claude** · Dashboard `/showcase/ki-automation/visitors` und `/en/showcase/ai-automation/visitors` nach dem Entwurf (Release_21), ohne Datumsfelder und Demo-Elemente, Conversion-Rate statt Absprungrate, Regeln geringe Fallzahl (Basis 50, Raten in Prozentpunkten), Leerzustände; Stile als Klassen (`showcase-besucher.css`); Karte 02 verlinkt und „Im Betrieb“. Neue Texte vorläufig (`docs/08`, 13.3).
+- **Claude** · Tests W1–W6 (`tests/test_besucher_033.py`) mit nachgebauter Data API (`tests/ga4_attrappe.py`); `test_showcase_030.py` und `test_release_031.py` angepasst. axe-core ohne Befund (1280 und 1680 px). Bereinigungsliste (`01`, 8.1) geprüft: keine offenen Punkte.
+
 ## 29.11.2026 – Besuchermonitoring: Entscheide vor Teil 2
 
 - **Carsten** · Benutzerdefinierte Dimension `cta` in GA4 angelegt. Entscheide: Karte 02 mit dem Release des Dashboards klickbar (V5); vorerst nur Desktop (V6 geändert); keine Demo-Ansicht, Start mit echten Zahlen (V10). Idee „Zahlen × 3“ für später festgehalten, nicht entschieden (`docs/08_Website.md`, 13.4).

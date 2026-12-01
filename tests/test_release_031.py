@@ -46,7 +46,8 @@ def _seite(d, pfad, query=""):
 
 @pytest.mark.parametrize("seite", list(EN))
 def test_a1_englische_seiten(dienst, seite):
-    assert SC.SPRACHEN_FREI == ("de", "en") and SC.PFADE["en"] == EN and SC.PFADE["de"] == DE
+    # seit 0.33 kommt das Besuchermonitoring dazu (tests/test_besucher_033.py)
+    assert SC.SPRACHEN_FREI == ("de", "en") and EN.items() <= SC.PFADE["en"].items() and DE.items() <= SC.PFADE["de"].items()
     for p in (EN[seite], EN[seite] + "/"):
         a = _seite(dienst, p)
         html = a.inhalt.decode()

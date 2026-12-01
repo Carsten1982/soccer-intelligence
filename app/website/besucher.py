@@ -190,11 +190,16 @@ def ansicht(import_dir: Path, lang: str, zr: str, jetzt_text) -> dict:
     zr = zr if zr in ZEITRAEUME else STANDARD
     daten = _json(Path(import_dir) / "besucher" / "besucher.json") or {}
     z = (daten.get("zeitraeume") or {}).get(zr)
+    if not daten.get("messbeginn"):                          # noch kein Abruf: Messbeginn aus website.toml
+        from betrieb.besucher import messbeginn
+        mb = messbeginn()
+        daten["messbeginn"] = mb.isoformat() if mb else None
     beginn = daten.get("messbeginn")
     m: dict = {"zr": zr, "stand": tx("stand", zeit=jetzt_text(daten["zeit"])) if daten.get("zeit") else tx("stand_fehlt"),
                "leer": tx("leer", datum=_datum(beginn, lang) if beginn else "–"), "hinweise": []}
-    if not z:
-        m.update(daten=False, kpis=[], zeile=None)
+    if not z:                                                # noch kein Abruf: überall der Leerzustand
+        m.update(daten=False, kpis=[], zeile=None, einwilligung=tx("einwilligung"), verlauf=None, herkunft=[],
+                 geraete=None, seiten=[], ligen=[], laender=[], sprachen=[], nutzung=None)
         return m
     a = z["summen"].get("a") or {}
     v = z["summen"].get("v") or {}
