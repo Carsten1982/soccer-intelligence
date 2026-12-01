@@ -8,7 +8,7 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 ## 01.12.2026 – Version 0.36 eingespielt, Server-Updates
 
 - **Carsten** · Version 0.36 eingespielt (`760a7d1`, Pull Request #41). Erster Lauf durch Verbindungsabbruch gestoppt; zweiter Lauf in `screen` setzte bei den Tests fort und bestand (960 Tests, Testmails, GA4 lesbar).
-- **Carsten** · Server-Updates (`apt upgrade`, 20 Pakete, u. a. Docker, containerd, systemd) und Neustart: alle Container nach 2 Minuten wieder da, Adressen 302 / 200 / 401 (`/dashboard` 307 auf `/dashboard/`), kein Neustart mehr nötig; 1 Paket zurückgehalten.
+- **Carsten** · Server-Updates (`apt upgrade`, 20 Pakete, u. a. Docker, containerd, systemd) und Neustart: alle Container nach 2 Minuten wieder da, Adressen 302 / 200 / 401 (`/dashboard` 307 auf `/dashboard/`), kein Neustart mehr nötig; zurückgehalten bleibt nur `cloud-init` (auf dem Server gesperrt, bewusst nicht installieren).
 
 ## 01.12.2026 – Version 0.36: Wetttyp-Mix der Top Anomalien
 
