@@ -43,9 +43,11 @@ read -rp "   Wirklich zurück? (j/n): " ANTWORT
 case "$ANTWORT" in j|J|ja|Ja) ;; *) echo "Abgebrochen, nichts geändert."; exit 0;; esac
 
 # Seit 0.27 (Livegang): Kennt der alte Stand die öffentliche Website noch nicht, wird sie vorher gestoppt – dann
-# beantwortet wieder die Platzhalterseite die Adresse / (sie läuft im Hintergrund weiter).
+# beantwortet wieder die Platzhalterseite die Adresse / (seit 0.35 wird sie dafür erst gestartet).
 if grep -q "^  soccer-website:" docker-compose.yml && ! git show "$VORHER:docker-compose.yml" 2>/dev/null | grep -q "^  soccer-website:"; then
   docker compose stop soccer-website >/dev/null 2>&1 && info "Öffentliche Website gestoppt – unter / erscheint wieder die Platzhalterseite."
+  # Seit 0.35 läuft die Platzhalterseite nicht mehr mit (Profil „rueckweg“): hier gezielt starten.
+  docker compose --profile rueckweg up -d soccer-placeholder >/dev/null 2>&1 || docker compose up -d soccer-placeholder >/dev/null 2>&1 || true
 fi
 
 if [ "$MODUS" = zuruecksetzen ]; then

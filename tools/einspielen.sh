@@ -121,6 +121,16 @@ ok "Tests bestanden: $(grep -Eo '[0-9]+ passed(, [0-9]+ skipped)?' "$BACKUP/test
 
 # ── 5 Neubau und Prüfung ──────────────────────────────────────────────────────────────────────
 schritt "5/6: Neubau (football-dashboard, soccer-import, soccer-vorschau, soccer-website) und Prüfung"
+# Seit 0.35: Die Container laufen ohne root als Benutzer 10001 (Dockerfile). Die Ordner, in die sie schreiben, gehören
+# deshalb diesem Benutzer; geheim/ darf nur er lesen, website-bilder/ alle lesen. Unbedenklich bei jedem Lauf.
+for ORDNER in data import backup geheim; do
+  [ -d "$ORDNER" ] && chown -R 10001:10001 "$ORDNER"
+done
+[ -d geheim ] && chmod 700 geheim && find geheim -type f -exec chmod 600 {} +
+[ -d website-bilder ] && chmod -R a+rX website-bilder
+ok "Ordner für den Benutzer der Container vorbereitet (ohne root, seit 0.35)"
+# Seit 0.35: Die Platzhalterseite läuft nicht mehr mit; nur der Rückweg startet sie bei Bedarf (Profil „rueckweg“).
+docker compose stop soccer-placeholder >/dev/null 2>&1 && info "Platzhalterseite gestoppt (seit 0.35 nur noch für den Rückweg)." || true
 docker compose up -d --build football-dashboard soccer-import soccer-vorschau soccer-website > "$BACKUP/neubau.log" 2>&1 || {
   tail -15 "$BACKUP/neubau.log" | sed 's/^/   /'; stopp "Neubau fehlgeschlagen."; }
 # Seit 0.27 (Livegang): / leitet auf /de/ weiter; seit 0.34 nach der Browsersprache vorübergehend (302, curl ohne
