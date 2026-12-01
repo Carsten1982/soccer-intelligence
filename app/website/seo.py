@@ -33,6 +33,7 @@ class Konfig:
     index_ab: datetime | None = None          # Livegang (Europe/Zurich, ohne Zeitzonenangabe); None = nichts im Index
     seiten_ab_saison: str = "2025/2026"       # ältere Saisons haben (noch) keine Seiten
     index_min_kennzahlen: int = 6             # seit 0.24: so viele der 8 Kennzahlen müssen bewertet sein
+    spiele_index_saison: str | None = None    # seit 0.35: Spielseiten dieser und späterer Saisons unabhängig von index_ab
 
 
 @lru_cache(maxsize=4)
@@ -47,7 +48,7 @@ def _konfig(pfad: str, schluessel: tuple) -> Konfig:  # noqa: ARG001 - Teil des 
     except ValueError:
         index_ab = None
     return Konfig(index_ab, str(daten.get("seiten_ab_saison", "2025/2026")),
-                  int(daten.get("index_min_kennzahlen", 6)))
+                  int(daten.get("index_min_kennzahlen", 6)), str(daten.get("spiele_index_saison", "") or "") or None)
 
 
 def konfig() -> Konfig:
@@ -62,13 +63,17 @@ def saison_hat_seiten(saison: str, k: Konfig | None = None) -> bool:
 
 def spiel_indexierbar(seite: dict, k: Konfig | None = None) -> bool:
     """Spielseite im Index und in der Sitemap, wenn alle drei Bedingungen gelten: im Index-Fenster (Anstoss ab dem
-    Livegang und in einem Tab der Spieltag-Seite oder schon gespielt), kein ausschliessender Status und
+    Livegang – seit 0.35 für die Saison spiele_index_saison und spätere unabhängig davon – und in einem Tab der
+    Spieltag-Seite oder schon gespielt), kein ausschliessender Status und
     genug bewertete Kennzahlen (seit 0.24 mindestens `index_min_kennzahlen` von 8, bis 0.23 eine; Entscheid Carsten
     24.11.2026). „Werte ab …“ ist nie indexierbar."""
     k = k or konfig()
     if k.index_ab is None or not saison_hat_seiten(seite["saison"], k):
         return False
-    if datetime.fromisoformat(seite["anstoss_zeit"]) < k.index_ab:
+    # Seit 0.35 (Entscheid Carsten 01.12.2026): Spiele der Saison spiele_index_saison (2026/27) und späterer Saisons
+    # auch vor dem Livegang; ältere Saisons nur mit Anstoss ab index_ab.
+    ganze_saison = k.spiele_index_saison is not None and seite["saison"] >= k.spiele_index_saison
+    if not ganze_saison and datetime.fromisoformat(seite["anstoss_zeit"]) < k.index_ab:
         return False
     if not (seite["zustand"] == "gespielt" or seite.get("im_fenster")):
         return False

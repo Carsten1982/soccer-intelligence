@@ -757,8 +757,8 @@
       "lead": "Soccer Intelligence nutzt historische Fussballdaten, um Auffälligkeiten zu erkennen und mögliche Spielverläufe besser einzuschätzen. Das Projekt zeigt, wie ich Datenanalyse, künstliche Intelligenz und Produktentwicklung in einer eigenen digitalen Plattform vereine.",
       "leagues": "Ligen",
       "loc": "Codezeilen",
-      "loc1": "7’524",
-      "loc2": "4’621",
+      "loc1": "9’771",
+      "loc2": "5’938",
       "mAnalysen": "Analysen",
       "mLigen": "Ligen",
       "mSpieltag": "Spieltag",
@@ -794,7 +794,7 @@
       "ver_l": "Aktuelle Version der Plattform",
       "title": "Projekt: Soccer Intelligence | Carsten Thiele",
       "description": "Das Projekt hinter Soccer Intelligence: Produkt, Daten, KI-gestützte Entwicklung, Technologie und Ergebnis in Zahlen.",
-      "tests_n": "> 800",
+      "tests_n": "> 950",
       "in_entwicklung": "In Entwicklung"
     },
     "ki": {

@@ -137,7 +137,7 @@ def test_s4_projekt_zahlen(dienst, monkeypatch):
     assert f">{SC.version()}</b>" in html                                         # Version aus einer Quelle
     assert html.count(">12’017<") == 2                                            # Produkt und „Projekt in Zahlen“
     assert html.count(">23<") == 2 and html.count(">4<") >= 2
-    assert ">7’524<" in html and ">4’621<" in html and html.count("&gt;\u00a0800<") == 2
+    assert ">9’771<" in html and ">5’938<" in html and html.count("&gt;\u00a0950<") == 2     # Stand 0.35
     assert "○ In Entwicklung" in html                                             # Wettbewerbsmonitoring
     assert t("showcase.projekt.lead") == t("showcase.start.lead")                 # gleicher Hero-Satz (Entscheid)
     assert "n8n" in html                                                          # bleibt (Entscheid Carsten)

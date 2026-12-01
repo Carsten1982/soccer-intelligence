@@ -645,8 +645,8 @@ CHANGELOG.md              Änderungsprotokoll
   `Dockerfile`; dafür auf dem Server einmalig die Besitzer von `data/`, `import/`, `backup/` (und `website-bilder/`) ändern.
   Bewusst nicht vor dem Livegang: ein Fehler bei den Schreibrechten würde den Import stoppen. Danach prüfen, ob das
   Root-Dateisystem schreibgeschützt laufen kann (`read_only` mit `tmpfs` für Zwischendateien).
-- [ ] **Showcase Englisch** (0.30): Texte des Design-Chats (an Release_14 angepasst) prüfen lassen, dann in `app/website/showcase.py` `SPRACHEN_FREI = ("de", "en")` setzen und eine Sprachauswahl in den Kopf. Entscheid Carsten 26.11.2026.
-- [ ] **Showcase-Zahlen nachführen**: Codezeilen (7’524 / 4’621) und „> 800 Testfälle“ stehen fest in den Texten (Entscheid Carsten 26.11.2026); bei grösseren Releases prüfen. Version, Spiele und Kombinationen kommen live.
+- [x] **Showcase Englisch** (0.30, erledigt mit 0.31): Texte des Design-Chats (an Release_14 angepasst) prüfen lassen, dann in `app/website/showcase.py` `SPRACHEN_FREI = ("de", "en")` setzen und eine Sprachauswahl in den Kopf. Entscheid Carsten 26.11.2026.
+- [ ] **Showcase-Zahlen nachführen**: Codezeilen (seit 0.35: 9’771 / 5’938, gezählt am 01.12.2026 ohne Leerzeilen und Kommentare; Backend = `app/` ohne Website und `tools/`, Frontend = `app/website/` ohne `showcase-entwurf.css`) und „> 950 Testfälle“ (986 gesammelt) stehen fest in den Texten (Entscheid Carsten 26.11.2026); bei grösseren Releases prüfen. Version, Spiele und Kombinationen kommen live.
 - [ ] **Besuchermonitoring: eigene Besuche** zählen in GA4 vorerst mit (Entscheid Carsten 28.11.2026). Ausschliessen
   mit „Ablehnen“ in den Cookie-Einstellungen auf allen eigenen Geräten (nicht rückwirkend) oder mit einem IP-Filter in
   GA4 (nur bei fester IP). Vor dem Livegang des Dashboards entscheiden (`08_Website.md`, Abschnitt 13).

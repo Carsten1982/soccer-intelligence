@@ -24,7 +24,7 @@
   <dl class="begriffe">
     {% call begriff("Auffälliges Spiel") %}Ein Spiel, bei dem mindestens eine Kennzahl über der Schwelle ihrer Liga liegt. Auf der Spieltag-Seite ist seine Kachel markiert.{% endcall %}
     {% call begriff("Statistische Auffälligkeit") %}Eine Kennzahl, deren Abweichung vom Ligadurchschnitt größer ist als die Schwelle ihrer Liga. Genau auf der Schwelle zählt nicht: Bei einer Schwelle von 15 % ist 15,00 % nicht auffällig, 15,01 % schon.{% endcall %}
-    {% call begriff("Erwartungswert") %}Der Wert, den wir für ein Spiel erwarten. Er stammt aus den letzten 10 Ligaspielen beider Teams aus laufender Saison und Vorsaison; berücksichtigt werden nur Spiele bis zwei Tage vor dem Anpfiff.{% endcall %}
+    {% call begriff("Erwartungswert") %}Der Wert, den wir für ein Spiel erwarten. Er stammt aus den letzten 10 Ligaspielen jeder Mannschaft aus laufender Saison und Vorsaison; berücksichtigt werden nur Spiele bis zwei Tage vor dem Anpfiff.{% endcall %}
     {% call begriff("Ligadurchschnitt") %}Der Durchschnitt der Liga aus den 20 Spieltagen vor dem Spiel. Er ist der Vergleichsmaßstab für jede Kennzahl. Bei „Über 2,5 Tore“ gilt stattdessen die feste Marke 2,5.{% endcall %}
     {% call begriff("Abweichung") %}Wie stark der Erwartungswert vom Ligadurchschnitt abweicht, in Prozent und auf zwei Stellen gerundet. Ein Plus heißt über dem Durchschnitt, ein Minus darunter.{% endcall %}
     {% call begriff("Schwelle") %}Die Grenze, ab der eine Abweichung auffällig ist. Jede Liga hat je Kennzahl und Richtung höchstens eine Schwelle. Wo keine festgelegt ist, ist die Kennzahl nie auffällig. Die Schwellen werden einmal pro Saison neu berechnet.{% endcall %}
@@ -41,7 +41,7 @@
 
 <section class="ebene" id="kennzahlen" aria-labelledby="kennzahlen-titel">
   <h2 class="ebene-titel" id="kennzahlen-titel">Kennzahlen</h2>
-  <p>Alle Kennzahlen stammen aus den letzten 10 Ligaspielen beider Teams und werden mit dem Ligadurchschnitt verglichen.</p>
+  <p>Alle Kennzahlen stammen aus den letzten 10 Ligaspielen jeder Mannschaft und werden mit dem Ligadurchschnitt verglichen.</p>
   <dl class="begriffe">
     {% call begriff(t('kennzahl.kpi02.name')) %}Die durchschnittliche Zahl der Tore beider Mannschaften in den Spielen der beiden Teams, als Mittelwert der beiden Teams. Kein xG-Modell und keine Vorhersage der Torzahl.{% endcall %}
     {% call begriff(t('kennzahl.kpi03.name')) %}Wie weit der durchschnittliche Torwert beider Teams über oder unter der festen Marke von 2,5 Toren liegt. Keine Wahrscheinlichkeit für „mehr als 2,5 Tore“.{% endcall %}
