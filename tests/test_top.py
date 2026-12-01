@@ -58,11 +58,18 @@ def test_p20_higher_level_beats_larger_deviation_in_one_match():
 
 
 def test_p23_league_mix_at_most_two_per_league():
-    top = select_top([cand("SA1", "Serie A", kpi02=(50.0, HIGH)), cand("SA2", "Serie A", kpi02=(45.0, HIGH)),
-                      cand("SA3", "Serie A", kpi02=(40.0, HIGH)), cand("LL", "LaLiga", kpi02=(30.0, HIGH)),
-                      cand("BL", "Bundesliga", kpi04=(60.0, MEDIUM))])
+    # Seit 0.36 (Entscheid Carsten 01.12.2026) mit verschiedenen Wetttypen, damit nur der Liga-Mix greift, und mit
+    # „Ersatz nur stark“: Der übersprungene dritte Serie-A-Eintrag (stark) kommt beim Auffüllen vor BL (mittel).
+    # Bis 0.35 lautete das Ergebnis ["SA1", "SA2", "LL", "BL"].
+    top = select_top([cand("SA1", "Serie A", kpi02=(50.0, HIGH)), cand("SA2", "Serie A", kpi04=(45.0, HIGH)),
+                      cand("SA3", "Serie A", kpi05=(40.0, HIGH)), cand("LL", "LaLiga", kpi06=(30.0, HIGH)),
+                      cand("BL", "Bundesliga", kpi07=(60.0, MEDIUM))])
     assert MAX_PER_LEAGUE == 2
-    assert names(top) == ["SA1", "SA2", "LL", "BL"]                       # dritter Serie-A-Kandidat übersprungen
+    assert names(top) == ["SA1", "SA2", "SA3", "LL"]                      # SA3 erst beim Auffüllen
+    top = select_top([cand("SA1", "Serie A", kpi02=(50.0, HIGH)), cand("SA2", "Serie A", kpi04=(45.0, HIGH)),
+                      cand("SA3", "Serie A", kpi05=(40.0, HIGH)), cand("LL", "LaLiga", kpi06=(30.0, HIGH)),
+                      cand("BL", "Bundesliga", kpi07=(20.0, HIGH))])
+    assert names(top) == ["SA1", "SA2", "LL", "BL"]                       # starker Ersatz vorhanden
 
 
 def test_p24_fill_with_same_league_when_others_lack():

@@ -186,7 +186,8 @@ def test_top_selection_text_and_navigation_order():
     titles = ["**Berücksichtigte Spiele**", "**Auswahl der Auffälligkeiten**", "**Verteilung der Spiele**"]
     assert [text.index(t) for t in titles] == sorted(text.index(t) for t in titles)
     for part in ("Je Liga zählt der nächste Spieltag, wenn er innerhalb der nächsten 14 Tage beginnt",
-                 "in der Regel höchstens zwei Spiele", "Maximale Anzahl: 4 Spiele", "zuerst stark, dann mittel"):
+                 "in der Regel höchstens zwei Spiele", "Maximale Anzahl: 4 Spiele", "zuerst stark, dann mittel",
+                 "höchstens zwei Spiele je Kennzahl (Wetttyp)", "nur noch Auffälligkeiten mit Signalqualität stark"):
         assert part in text, part
     app = (Path(__file__).resolve().parents[1] / "app" / "app.py").read_text(encoding="utf-8")
     nav = app[app.index("st.navigation(["):]

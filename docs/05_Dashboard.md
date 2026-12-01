@@ -280,13 +280,13 @@ Der Bereich Top Anomalien (/dashboard) zeigt die auffälligsten Anomalien der an
 
 5.  Pro Begegnung wird höchstens ein Eintrag angezeigt: der KPI mit der höchsten Signalqualität, dann der grössten Abweichung (bei Gleichstand der KPI mit der kleineren Nummer).
 
-6.  **Liga-Mix:** höchstens zwei Einträge je Liga; nur wenn die anderen Ligen nicht genug Auffälligkeiten haben, wird mit weiteren Spielen derselben Liga aufgefüllt.
+6.  **Liga-Mix und Wetttyp-Mix** (Wetttyp-Mix seit 0.36): höchstens zwei Einträge je Liga und höchstens zwei je KPI; ist der beste KPI einer Begegnung schon zweimal vergeben, tritt sie mit dem nächstbesten an; nach einem Übersprung kommen nur noch Einträge „stark“ dazu, sonst wird ohne Grenzen aufgefüllt (Regeln: KPI-Regelwerk 2.6, Punkt 5).
 
 7.  Angezeigt werden höchstens vier Einträge; mit „gering“ wird aufgefüllt. Gibt es weniger Auffälligkeiten, werden nur diese angezeigt mit dem Hinweis «Aktuell nur x auffällige Spiele.». Ist ein Eintrag „gering“ dabei: «Ergänzt mit Spielen geringer Verlässlichkeit.»
 
 8.  Gibt es keine Auffälligkeit, erscheint der Hinweis «Für die anstehenden Spiele liegen keine Auffälligkeiten vor.»
 
-9.  Text unter der Liste (Wortlaut Carsten 18.11.2026, seit 0.19.1) mit drei Zwischentiteln: **Berücksichtigte Spiele** (anstehende Spieltage aller Ligen samt Nachhol- und vorgezogenen Spielen, je Liga der nächste Spieltag, wenn er innerhalb der nächsten 14 Tage beginnt, Sonderspiele separat; nur Spiele mit vollständigen, nicht vorläufigen Werten; seit 0.20 Satz „Die Liste steht vor dem ersten Anpfiff fest: Gespielte Spiele bleiben ausgegraut an ihrem Platz, es rückt kein anderes Spiel nach.“) · **Auswahl der Auffälligkeiten** (über der Schwelle der Liga; nach Signalqualität stark, mittel, gering, innerhalb der Stufe grösste Abweichung) · **Verteilung der Spiele** (eine Auffälligkeit je Begegnung, in der Regel höchstens zwei Spiele je Liga mit Auffüllen, maximal 4 Spiele). Wortlaut in `app/views/top_anomalien.py` (`selection_text`). Die Karten zeigen den Signalqualität und die Herleitung.
+9.  Text unter der Liste (Wortlaut Carsten 18.11.2026, seit 0.19.1) mit drei Zwischentiteln: **Berücksichtigte Spiele** (anstehende Spieltage aller Ligen samt Nachhol- und vorgezogenen Spielen, je Liga der nächste Spieltag, wenn er innerhalb der nächsten 14 Tage beginnt, Sonderspiele separat; nur Spiele mit vollständigen, nicht vorläufigen Werten; seit 0.20 Satz „Die Liste steht vor dem ersten Anpfiff fest: Gespielte Spiele bleiben ausgegraut an ihrem Platz, es rückt kein anderes Spiel nach.“) · **Auswahl der Auffälligkeiten** (über der Schwelle der Liga; nach Signalqualität stark, mittel, gering, innerhalb der Stufe grösste Abweichung) · **Verteilung der Spiele** (eine Auffälligkeit je Begegnung, in der Regel höchstens zwei Spiele je Liga und je Kennzahl, Ersatz nur „stark“, sonst Auffüllen, maximal 4 Spiele; Absatz seit 0.36). Wortlaut in `app/views/top_anomalien.py` (`selection_text`). Die Karten zeigen den Signalqualität und die Herleitung.
 
 Die Auswahl-Logik wird zusätzlich im KPI-Regelwerk festgehalten (Abschnitt 2.6), da sie später auch für die öffentliche Startseite gilt.
 
@@ -709,7 +709,7 @@ Die Umsetzung gilt als erfolgreich, wenn folgende Punkte erfüllt sind:
 
 14. Die technische Grundlage ermöglicht eine spätere öffentliche Website mit derselben Berechnungslogik.
 
-15. Der Bereich Top Anomalien zeigt höchstens vier Einträge gemäss der Auswahl-Logik in Kapitel 5 (seit 0.19 nach Signalqualität mit Liga-Mix).
+15. Der Bereich Top Anomalien zeigt höchstens vier Einträge gemäss der Auswahl-Logik in Kapitel 5 (seit 0.19 nach Signalqualität mit Liga-Mix, seit 0.36 auch Wetttyp-Mix).
 
 16. Der Bereich Datenqualität zeigt die Prüfergebnisse von Datenbank und Spielplan, die Spieltagsübersicht mit dem aktuellen Spieltag und die Häufigkeit der Anomalien.
 
