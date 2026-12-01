@@ -9,6 +9,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 - **Carsten** · Version 0.34 eingespielt (`5f87688`, Pull Request #39), davor 0.33 (`295b3de`). Erster Lauf stoppte mit „/ antwortet mit 302 statt 301“: Das laufende Skript war noch die alte Fassung (liest sich vor dem Start ganz ein). Zweiter Lauf mit der neuen Fassung bestanden (952 Tests, `release.json` 0.34).
 
+## 01.12.2026 – Version 0.35 eingespielt
+
+- **Carsten** · Version 0.35 eingespielt (`b81fb31`, Pull Request #40). Zwei Abbrüche: Verbindung zum Server; danach „/ antwortet mit 502“, weil die Website nach dem Neubau noch startete (Sekunden später 302). Dritter Lauf bestanden (955 Tests, Testmails, GA4 lesbar). Platzhalterseite vom Skript gestoppt.
+- **Claude** · `tools/einspielen.sh`: wartet seit 0.36 auch auf die Startadresse (301/302), bevor es prüft.
+
 ## 01.12.2026 – Version 0.35: Ganze Saison im Index, Betrieb
 
 - **Carsten** · Entscheide: Spielseiten der ganzen Saison 2026/27 in den Index; Punkte 1 (Datenrechte), 2 (Server aufräumen), 4 (Rundum-Prüfung), 6 (Glossar), 7 (Showcase-Zahlen) jetzt, die übrigen für später notieren.

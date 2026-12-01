@@ -147,7 +147,8 @@ for _ in $(seq 1 15); do
   SEITE=$(curl -s -o /dev/null -w "%{http_code}" "$URL/de/" || true)
   DASHBOARD=$(curl -s -o /dev/null -w "%{http_code}" "$URL/dashboard/" || true)
   VORSCHAU=$(curl -s -o /dev/null -w "%{http_code}" "$URL/vorschau/" || true)
-  [ "$SEITE" = 200 ] && [ "$DASHBOARD" = 200 ] && break
+  # Seit 0.36: auch auf die Startadresse warten (0.35: kurz 502, solange die Website noch startete)
+  [ "$SEITE" = 200 ] && [ "$DASHBOARD" = 200 ] && case "$START" in 301|302) true;; *) false;; esac && break
 done
 docker ps --format "table {{.Names}}\t{{.Status}}" | sed 's/^/   /'
 docker logs football-dashboard --tail 4 2>&1 | sed 's/^/   /'
