@@ -160,7 +160,6 @@ def test_b_kacheln_und_fuss(dienst):
     ("projekt.k_sub", "A complete platform, built with Claude Code."),
     ("projekt.r_sub", "From an idea to a working product."),
     ("projekt.ana_s", "(Standout statistics & interpretation)"),
-    ("ki.gB_s", "Analyse changes and turn them into recommendations."),
     ("daten.m_o3", "Server utilisation"),
     ("daten.status_gruen", "System status: all systems operational"),
     ("daten.status_warnung", "System status: Warning"),

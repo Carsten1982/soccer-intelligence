@@ -123,7 +123,8 @@ ok "Tests bestanden: $(grep -Eo '[0-9]+ passed(, [0-9]+ skipped)?' "$BACKUP/test
 schritt "5/6: Neubau (football-dashboard, soccer-import, soccer-vorschau, soccer-website) und Prüfung"
 docker compose up -d --build football-dashboard soccer-import soccer-vorschau soccer-website > "$BACKUP/neubau.log" 2>&1 || {
   tail -15 "$BACKUP/neubau.log" | sed 's/^/   /'; stopp "Neubau fehlgeschlagen."; }
-# Seit 0.27 (Livegang): / leitet dauerhaft auf /de/ weiter (301), /de/ ist die Startseite der Website
+# Seit 0.27 (Livegang): / leitet auf /de/ weiter; seit 0.34 nach der Browsersprache vorübergehend (302, curl ohne
+# Accept-Language → /de/). /de/ ist die Startseite der Website.
 START="" SEITE="" DASHBOARD="" VORSCHAU=""
 for _ in $(seq 1 15); do
   sleep 2
@@ -143,7 +144,7 @@ WEBSEITE=$(docker inspect -f '{{.State.Running}}' soccer-vorschau 2>/dev/null ||
 [ "$WEBSEITE" = true ] || stopp "Container soccer-vorschau läuft nicht (Vorschau der Website, seit 0.17)."
 OEFFENTLICH=$(docker inspect -f '{{.State.Running}}' soccer-website 2>/dev/null || echo false)
 [ "$OEFFENTLICH" = true ] || stopp "Container soccer-website läuft nicht (öffentliche Website, seit 0.27)."
-case "$START" in 200|301) ;; *) stopp "Die Startadresse / antwortet mit $START statt 301 (Weiterleitung auf /de/).";; esac
+case "$START" in 200|301|302) ;; *) stopp "Die Startadresse / antwortet mit $START statt 302 (Weiterleitung nach Browsersprache).";; esac
 [ "$SEITE" = 200 ] || stopp "Die Website /de/ antwortet mit $SEITE statt 200."
 [ "$DASHBOARD" = 200 ] || stopp "Dashboard antwortet mit $DASHBOARD statt 200 (Anmeldemaske, seit 0.15.2)."
 ok "Container laufen (Dashboard, Import, Vorschau, Website) · / = $START · /de/ = 200 · /dashboard/ = 200 (Anmeldemaske)"

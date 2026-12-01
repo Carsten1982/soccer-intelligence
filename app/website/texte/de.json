@@ -811,10 +811,8 @@
       "eyebrow": "Soccer Intelligence",
       "gA": "Kategorie A",
       "gA_h": "Monitoring",
-      "gA_s": "Laufende Überwachung von Daten und Website-Nutzung.",
       "gB": "Kategorie B",
       "gB_h": "KI-Agenten",
-      "gB_s": "Analysieren Veränderungen und leiten Handlungsempfehlungen ab.",
       "h1": "KI-Agenten & Automatisierung",
       "lapLabel": "Ausschnitt aus der Plattform auf einem Tablet: Bundesliga, 24. Spieltag, VfB Stuttgart gegen FC Bayern München, Ecken plus 38,81 Prozent, Stufe Stark",
       "lead": "Im Hintergrund von Soccer Intelligence arbeiten automatisierte Monitoring-Prozesse und KI-Agenten. Sie überwachen Daten und Website-Aktivitäten, erkennen Veränderungen und analysieren mögliche Optimierungspotenziale. So werden aus laufenden Daten konkrete Erkenntnisse und Handlungsempfehlungen.",
@@ -1005,7 +1003,7 @@
       "einwilligung": "Gezählt werden nur Besuche mit Zustimmung zur Analyse. Kontaktanfragen zählt der Server vollständig.",
       "title": "Besuchermonitoring: Soccer Intelligence | Carsten Thiele",
       "description": "Besucher und Nutzung von Soccer Intelligence im Überblick – echte, zusammengefasste Werte aus Google Analytics.",
-      "k6": "Conversion-Rate",
+      "k6": "Kontaktformular-Conversion",
       "stand": "Stand: {zeit} · Werte bis gestern",
       "stand_fehlt": "Noch keine Werte abgerufen",
       "pp": "Pp.",
@@ -1017,7 +1015,12 @@
       "p1alt_w": "Besucher pro Woche",
       "p1alt_m": "Besucher pro Monat",
       "p3alt": "Anteil der Geräte",
-      "kw": "KW {n}"
+      "kw": "KW {n}",
+      "cmp_noch_nicht": "Vergleich mit Vorzeitraum: noch nicht möglich",
+      "mess_titel": "Analytics ist noch neu – Vergleiche folgen",
+      "mess_text": "Gemessen seit {datum} ({tage}). Vergleich mit dem Vorzeitraum ab {ab}.",
+      "mess_tag": "{n} Tag",
+      "mess_tage": "{n} Tage"
     }
   }
 }

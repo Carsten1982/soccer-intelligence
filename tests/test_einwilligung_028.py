@@ -184,7 +184,7 @@ def test_e7_browser_nichts_vor_der_zustimmung(dienst, monkeypatch):
     monkeypatch.setattr(W, "GA4_ID", "G-TEST12345")
     monkeypatch.setitem(vorschau.SICHERHEIT, "Content-Security-Policy", vorschau._csp("G-TEST12345"))   # wie öffentlich
     original = vorschau.beantworten
-    monkeypatch.setattr(vorschau, "beantworten", lambda p, q, daten=None, cookies=None: original(p, q, dienst, cookies))
+    monkeypatch.setattr(vorschau, "beantworten", lambda p, q, daten=None, cookies=None, **kw: original(p, q, dienst, cookies, **kw))
     vorschau.SEITEN.leeren()
     server = ThreadingHTTPServer(("127.0.0.1", 0), vorschau.Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()

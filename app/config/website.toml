@@ -23,3 +23,6 @@ ga4_property = "565372051"
 # Beginn der Messung mit GA4 (Livegang 0.28, Zustimmung im Cookie-Hinweis). Davor gibt es keine Werte: Zeiträume, die
 # früher beginnen, haben keinen vollständigen Vergleich, und der Verlauf beginnt erst hier (nie als 0 gezählt).
 ga4_messbeginn = "2026-11-26"
+# Bis zu diesem Datum zeigt das Besuchermonitoring den Hinweis „Analytics ist noch neu – Vergleiche folgen“ und keine
+# Veränderungen (seit 0.34, Release_21 Nachtrag 2, Entscheid Carsten 01.12.2026: 26.01.2027, zwei Monate nach Messbeginn).
+ga4_vergleich_ab = "2027-01-26"

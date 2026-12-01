@@ -375,7 +375,7 @@ def html(seite: str, lang: str, k, daten, jetzt: datetime, zeitraum: str = "") -
         def stand(iso: str) -> str:
             z = datetime.fromisoformat(iso)
             return f"{datum(z.date(), lang)} · {t('showcase.daten.uhr', lang, zeit=f'{z:%H:%M}')}"
-        werte["b"] = BM.ansicht(import_dir, lang, zr, stand)
+        werte["b"] = BM.ansicht(import_dir, lang, zr, stand, heute=jetzt.date())
         werte["zr_url"] = lambda n: url(k.prefix, "besucher", lang) + ("" if n == BM.STANDARD else f"?zeitraum={n}")
         werte["zeitraeume"] = BM.ZEITRAEUME
         werte["sprach_url"] = lambda sp: url(k.prefix, "besucher", sp) + ("" if zr == BM.STANDARD else f"?zeitraum={zr}")

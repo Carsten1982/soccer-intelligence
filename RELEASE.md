@@ -1,26 +1,30 @@
-# Release: Version 0.33 – Besuchermonitoring, Teil 2 Dashboard
+# Release: Version 0.34 – Startseite nach Browsersprache, Partien im Importprotokoll, Showcase-Anpassungen
 
-**Stand:** 01.12.2026 · Version 0.33 · Paket Release_21 des Design-Chats, Entscheide Carsten 28./29.11.2026
-(`docs/08_Website.md`, Abschnitt 13)
+**Stand:** 01.12.2026 · Version 0.34 · Befund und Entscheide Carsten 01.12.2026
 
-**Commit:** Version 0.33: Besuchermonitoring Teil 2 – täglicher Abruf aus GA4, Dashboard im Showcase, Karte 02 verlinkt
+**Commit:** Version 0.34: Startseite nach Browsersprache, Partien im Importprotokoll
 
 ## Was ändert sich?
 
-- **Neues Dashboard „Besuchermonitoring“** im Showcase:
-  - Deutsch: `https://soccer-intelligence.com/showcase/ki-automation/visitors`
-  - Englisch: `https://soccer-intelligence.com/en/showcase/ai-automation/visitors`
-  - Aufbau nach dem Entwurf des Design-Chats, mit echten Zahlen aus Google Analytics, nur Desktop.
-  - Zeitraum über die Knöpfe 30 Tage / 90 Tage / 12 Monate, ohne Datumsfelder und ohne Demo-Ansicht.
-- **Karte 02 „Besuchermonitoring“** auf der Seite KI & Automatisierung ist jetzt klickbar und steht auf „Im Betrieb“.
-- **Täglicher Abruf:** Jeden Morgen ab 05:30 holt der Import-Dienst die Zahlen bei Google und speichert sie in
-  `import/besucher/besucher.json`. Die Seite liest nur diese Datei.
-- **Neuer Alarm:** Eine Mail kommt, wenn der Abruf scheitert und die letzten Werte älter als ein Tag sind.
-- **Regeln bei kleinen Zahlen:**
-  - Veränderungen in Prozent erst ab 50 im Vorzeitraum, sonst als Anzahl.
-  - Raten (Interaktionsrate, Conversion-Rate) ändern sich in Prozentpunkten („Pp.“).
-  - Solange der Vorzeitraum vor dem 26.11.2026 liegt, steht „–“ und der Hinweis „Kein Vergleich …“. Das ist in den
-    ersten Wochen bei allen drei Zeiträumen so.
+- **`https://soccer-intelligence.com/`** leitet jetzt nach der Sprache des Browsers weiter:
+  - Deutsch steht im Browser vor Englisch → `/de/`
+  - Englisch steht vor Deutsch, oder der Browser hat weder Deutsch noch Englisch (z. B. Französisch) → `/en/`
+  - keine Sprachangabe (Suchmaschinen, Prüfskripte) → `/de/`
+- Die Weiterleitung ist vorübergehend (302) statt dauerhaft (301), weil das Ziel je Besucher verschieden ist.
+- **Dashboard, Reiter „Datenimport/API“:** Im „Protokoll der letzten 14 Tage“ steht beim Anlass jetzt auch die
+  Partie, z. B. „nach dem Spiel: Coventry – Ipswich“ (ebenso bei Wiederholungen und bei den gelaufenen Einträgen unter
+  „Läufe heute“). Gilt auch für die bereits gelaufenen Einträge.
+- **Showcase, Seite „KI-Agenten & Automatisierung“** (Release_22, Entwurf 588): Die beiden Untertitel rechts
+  neben „Monitoring“ und „KI-Agenten“ entfallen (Deutsch und Englisch); Überschriften und Karten bleiben.
+- **Showcase, Besuchermonitoring** (Release_21 Nachtrag 2, Entwurf v590):
+  - Kennzahl „Conversion-Rate“ heisst jetzt **„Kontaktformular-Conversion“**; alle Kennzahl-Beschriftungen sind gleich
+    hoch, die Zahlen stehen auf einer Linie.
+  - Neuer Hinweis unter der Zeitraum-Leiste: „Analytics ist noch neu – Vergleiche folgen“ mit Messtagen und
+    Fortschrittsbalken bis zum 26.01.2027. Bis dahin stehen bei allen Kennzahlen „–“ statt Veränderungen, und die Zeile
+    heisst „Vergleich mit Vorzeitraum: noch nicht möglich“. Der Hinweis verschwindet am 26.01.2027 von selbst.
+  - Datumsangaben im Dashboard mit führenden Nullen (01.11.2026).
+- Alle anderen Adressen sind unverändert. Die Wahl im Sprachmenü wird nicht gespeichert (kein neues Cookie).
+- Setzt Version 0.33 voraus (ist in diesem Stand enthalten).
 
 ## Einspielen
 
@@ -30,37 +34,23 @@ bash /docker/football-dashboard/tools/einspielen.sh github
 
 ## Erwartungswerte
 
-- Rund **915 Tests bestanden** (rund 20 übersprungen), keine Fehler. Dashboard-Fusszeile: „Version 0.33 – Besuchermonitoring Dashboard“.
-- Schritt 5 zeigt jetzt auch die Prüfung von Google Analytics: `GA4-Zugriff in Ordnung: Property 565372051, …` und
-  `✓ Google Analytics 4 lesbar.`
-
-## Nach dem Einspielen: einmal von Hand abrufen
-
-Sonst kämen die ersten Werte erst morgen um 05:30:
-
-```bash
-docker exec soccer-import python -m betrieb.besucher abrufen
-```
-
-Erwartet: `Abruf in Ordnung: Werte bis <gestern>.` Bei `FEHLER: …` die Zeile an Claude schicken.
+- Alle Tests bestanden, keine Fehler. Dashboard-Fusszeile: „Version 0.34 – Startseite nach Browsersprache“.
+- Im Einspiel-Skript: `/ = 302` (statt 301).
+- Prüfen auf dem Server (nur lesend):
+  ```bash
+  curl -sI -H "Accept-Language: en-GB,en;q=0.9" https://soccer-intelligence.com/ | grep -iE "^HTTP|^location|^vary"
+  ```
+  Erwartet: `HTTP/2 302`, `location: /en/`, `vary: Accept-Language`. Ohne `-H …` erwartet: `location: /de/`.
 
 ## Im Browser prüfen
 
-1. `https://soccer-intelligence.com/showcase/ki-automation`: Karte 02 „Besuchermonitoring“ steht auf **Im Betrieb**
-   und hat den Pfeil. Ein Klick öffnet das neue Dashboard.
-2. **Dashboard, 30 Tage:**
-   - Oben rechts im grünen Bereich steht „Stand: … · Werte bis gestern“.
-   - Die Karten zeigen echte, kleine Zahlen, darunter „–“ und der Hinweis „Kein Vergleich: …“.
-   - Herkunft, Geräte, Länder und Ligen zeigen Anzahlen statt Prozent, weil es weniger als 50 sind.
-3. **Knöpfe 90 Tage und 12 Monate:** Der gewählte Knopf ist dunkel, die Adresse endet auf `?zeitraum=90` bzw.
-   `?zeitraum=365`, und der Verlauf zeigt Wochen bzw. Monate.
-4. **Sprachwechsel auf English:** Die Seite erscheint auf Englisch, der gewählte Zeitraum bleibt.
-5. **„Nutzung der Plattform“:** „Kontaktanfragen“ zeigt die Zahl des Server-Zählers (deine Testnachricht vom 28.11.).
-6. **Neue Texte prüfen** (vorläufig, von mir formuliert):
-   - Titel der Seite im Browser-Tab
-   - „Stand: … · Werte bis gestern“
-   - „Pp.“ für Prozentpunkte
-   - „Besucher pro Woche.“ / „Besucher pro Monat.“
-   - Monatsbeschriftung wie „Nov 26“
-
-   Änderungen bitte an Claude melden.
+1. `https://soccer-intelligence.com/` mit deutschem Browser öffnen → deutsche Startseite `/de/`.
+2. In den Browser-Einstellungen Englisch an die erste Stelle setzen (oder ein privates Fenster eines englischen
+   Browsers) und `https://soccer-intelligence.com/` erneut öffnen → `/en/`. Danach die Einstellung zurücksetzen.
+3. `https://soccer-intelligence.com/de/` und `/en/` direkt aufrufen: bleiben unverändert in ihrer Sprache.
+4. `https://soccer-intelligence.com/showcase/ki-automation` und `/en/showcase/ai-automation`: neben „Monitoring“ und
+   „KI-Agenten“ steht rechts kein Satz mehr, die Karten darunter sind unverändert.
+5. `https://soccer-intelligence.com/showcase/ki-automation/visitors`: Streifen „Analytics ist noch neu – Vergleiche
+   folgen“ mit „Gemessen seit 26.11.2026 (X Tage)“ (X = Tage bis gestern) und Balken; bei allen Kennzahlen „–“;
+   „Kontaktformular-Conversion“ zweizeilig, Zahlen auf einer Linie. Englisch unter `/en/showcase/ai-automation/visitors`.
+6. Dashboard → „Datenimport/API“ → „Protokoll der letzten 14 Tage“: Bei „nach dem Spiel“ stehen die Partien.

@@ -82,11 +82,11 @@ for _ in $(seq 1 15); do
   sleep 2
   P=$(curl -s -o /dev/null -w "%{http_code}" "$URL/" || true)
   D=$(curl -s -o /dev/null -w "%{http_code}" "$URL/dashboard/" || true)
-  { [ "$P" = 200 ] || [ "$P" = 301 ]; } && { [ "$D" = 200 ] || [ "$D" = 401 ]; } && break
+  { [ "$P" = 200 ] || [ "$P" = 301 ] || [ "$P" = 302 ]; } && { [ "$D" = 200 ] || [ "$D" = 401 ]; } && break
 done
 # /dashboard/: 200 = Anmeldemaske (ab 0.15.2), 401 = Passwortabfrage des Browsers (bis 0.15.1)
-# / = 200 (Platzhalterseite) bzw. 301 (Website leitet dauerhaft auf /de/ weiter, seit 0.27)
-{ [ "$P" = 200 ] || [ "$P" = 301 ]; } && { [ "$D" = 200 ] || [ "$D" = 401 ]; } || stopp "Nach dem Rückweg: / = $P, /dashboard/ = $D (erwartet 200 bzw. 301 und 200 bzw. 401)."
+# / = 200 (Platzhalterseite) bzw. 301 (Website bis 0.33) bzw. 302 (seit 0.34: Weiterleitung nach Browsersprache)
+{ [ "$P" = 200 ] || [ "$P" = 301 ] || [ "$P" = 302 ]; } && { [ "$D" = 200 ] || [ "$D" = 401 ]; } || stopp "Nach dem Rückweg: / = $P, /dashboard/ = $D (erwartet 200, 301 oder 302 und 200 bzw. 401)."
 ok "Alter Stand läuft · / = $P · /dashboard/ = $D"
 exit 0
 }

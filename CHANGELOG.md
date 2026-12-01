@@ -5,6 +5,16 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 01.12.2026 – Version 0.34: Startseite nach Browsersprache, Partien im Importprotokoll
+
+- **Carsten** · Befund: `soccer-intelligence.com` öffnet immer Deutsch, auch mit englischem Browser. Entscheide: Browser ohne Deutsch und Englisch (z. B. Französisch) erhalten Englisch; die eigene Wahl im Sprachmenü wird nicht gespeichert (kein Cookie).
+- **Claude** · `website/adressen.py` (`browser_sprache`) und `website/vorschau.py`: `/` leitet nach `Accept-Language` auf `/de/` oder `/en/` weiter – vorübergehend (302, `Vary: Accept-Language`, kein Zwischenspeicher), weil das Ziel je Besucher verschieden ist; ohne Kopfzeile Deutsch (Suchmaschinen, Prüfskripte, x-default unverändert). `tools/einspielen.sh` und `tools/zurueck.sh` akzeptieren 302. Tests L1–L3 (`tests/test_release_034.py`), bestehende Tests von 301 auf 302 angepasst. Bereinigungsliste (`01`, 8.1) geprüft: keine offenen Punkte.
+- **Carsten** · Wunsch: Im Dashboard („Datenimport/API“) soll auch das „Protokoll der letzten 14 Tage“ beim Anlass die Partie nennen, wie „Läufe heute“.
+- **Claude** · `views/datenimport.py` (`partien_zum_lauf`, `anlass_text`): Partien aus dem Spielplan mit derselben Zuordnung wie „Läufe heute“ (spätester geplanter Lauf höchstens 6 Stunden vor dem Start), auch für Wiederholungen und ältere Einträge. Test P1.
+- **Carsten** · Design-Anpassung Release_22 (Entwurf 588): Auf der KI-Seite des Showcase entfallen die Untertitel der Gruppen A und B (Prüfformular K6, K13).
+- **Claude** · `vorlagen/showcase/ki.html`: beide Absätze entfernt, Textschlüssel `gA_s`/`gB_s` (DE/EN) und Stilklassen `sx-106`/`sx-117` gestrichen. Test K1; bei 1280 und 1920 px kein Querscrollen, Karten unverändert.
+- **Carsten** · Besuchermonitoring Nachtrag 2 (Release_21, Entwurf v590): Karte „Kontaktformular-Conversion“, Hinweis zur Messdauer bis 26.01.2027 (Carsten schrieb 26.01.2026, gemeint 2027).
+- **Claude** · `website/besucher.py` (`messdauer`), `vorlagen/showcase/besucher.html`, `statisch/showcase-besucher.css`, Texte DE/EN: Streifen mit Messtagen und Fortschritt, solange er steht alle Veränderungen „–“ (grau), Zeile „noch nicht möglich“, keine Hinweise „Geringe Fallzahl“ / „Kein Vergleich“; Datum `ga4_vergleich_ab` in `config/website.toml`; Beschriftungen zweizeilig gleich hoch; Datum DE mit führenden Nullen. Nach dem Zusammenführen mit 0.33: Test-Hilfen reichen `sprachen` weiter (`test_besucher_032`, `test_einwilligung_028`). Tests B1, B2; axe DE/EN bei 1280/1680 px ohne Befund.
 ## 01.12.2026 – Version 0.33: Besuchermonitoring, Teil 2 Dashboard (Release_21)
 
 - **Claude** · Täglicher Abruf aus GA4 im Import-Dienst (`betrieb/besucher.py`, ab 05:30, drei Zeiträume mit Vorzeitraum je direkt abgefragt, Verlauf ab Messbeginn 26.11.2026, nur zusammengefasste Werte in `import/besucher/besucher.json`; bei Fehlern bleibt der letzte Stand, neuer Versuch nach einer Stunde); Befehl `python -m betrieb.besucher abrufen`; Alarm „Besuchermonitoring: Abruf gescheitert“ (`docs/09`, 3.1).
@@ -31,6 +41,10 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 - **Claude** · `website/kontakt.py`: Server-Zähler der erfolgreichen Kontaktanfragen (`import/besucher/kontaktanfragen.jsonl`, nur Zeit und Sprache, nur öffentliche Website); Weiterleitung `?gesendet=<zeit>.<signatur>` statt `?gesendet=1`.
 - **Claude** · `betrieb/besucher.py`: Verbindungstest zur GA4 Data API (`google-auth` 2.62.2, REST, nur lesend), verständliche Fehlermeldungen, Schlüssel nie in der Ausgabe; Einspiel-Skript prüft den Zugriff in Schritt 5 (nur Hinweis). `docker-compose.yml`: `geheim/` nur lesend in `soccer-import`, `import/besucher` schreibbar in `soccer-website`; `.gitignore` mit `geheim/`. Doku `01` (Abschnitt 0, 4, 6.8, 8), `08` (Abschnitt 13), `09` (Abschnitt 6).
 - **Claude** · Tests V1–V6 (`tests/test_besucher_032.py`) mit Browser-Test `tests/browser/ereignisse.js`; `test_betrieb_023.py` an das Kennzeichen angepasst. Bereinigungsliste (`01`, 8.1) geprüft: keine offenen Punkte.
+## 26.11.2026 – Version 0.31 eingespielt, Repository öffentlich
+
+- **Carsten** · Version 0.31 eingespielt (`685338b`, Pull Request #36); Prüfung im Browser und Testmails in Ordnung. Showcase-Foto und beide Vorschaubilder auf dem Server. Repository auf GitHub öffentlich geschaltet, README mit vier Screenshots (`docs/*.png`).
+- **Claude** · Prüfung des öffentlichen Repositorys (79 Commits, 3 Zweige): keine Schlüssel, Tokens, Passwörter oder Hashes, `.env` nie committet, keine private E-Mail-Adresse. Offen: Datenrechte der Datenbank-Kopien und API-Rohdaten (`tests/referenz/`, frühere `data/` in der Historie), Schutz von `main`, Secret scanning; Vorschläge zu README, Topics und Social Preview an Carsten.
 
 ## 26.11.2026 – Version 0.31: Showcase Englisch, kompakter Hero, Archiv, „Wie lese ich das?“ (Release_20, Design 582)
 

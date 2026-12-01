@@ -145,11 +145,12 @@ STUFE = {30: "date", 90: "isoYearIsoWeek", 365: "yearMonth"}    # Verlauf: Tage,
 SEITEN_RE = "^/(de/spiel|en/match|de/glossar|en/glossary)/.*"     # Seiten, bei denen die Herkunftsseite zählt
 
 
-def messbeginn(konfig: Path | None = None) -> date | None:
-    """Beginn der Messung mit GA4 (website.toml, ga4_messbeginn). Davor gibt es keine Werte – nie als 0 zählen."""
+def messbeginn(konfig: Path | None = None, schluessel: str = "ga4_messbeginn") -> date | None:
+    """Beginn der Messung mit GA4 (website.toml, ga4_messbeginn). Davor gibt es keine Werte – nie als 0 zählen.
+    Mit schluessel="ga4_vergleich_ab" (seit 0.34): ab wann der Hinweis zur Messdauer verschwindet."""
     pfad = konfig or settings.CONFIG_DIR / "website.toml"
     try:
-        return date.fromisoformat(str(tomllib.loads(Path(pfad).read_text(encoding="utf-8")).get("ga4_messbeginn", "")))
+        return date.fromisoformat(str(tomllib.loads(Path(pfad).read_text(encoding="utf-8")).get(schluessel, "")))
     except (OSError, ValueError):
         return None
 

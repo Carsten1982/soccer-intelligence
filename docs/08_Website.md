@@ -78,7 +78,7 @@ Seit 0.21 gelten die Adressen aus Abschnitt 4.1 in beiden Sprachen; in der Vorsc
 
 | Adresse (ohne `/vorschau`) | Seite | Version |
 |---|---|---|
-| `/` | 301 auf `/de/` | 0.21 |
+| `/` | nach Browsersprache **302** auf `/de/` oder `/en/` (`Vary: Accept-Language`; bis 0.33: 301 auf `/de/`) | 0.21 / 0.34 |
 | `/de/`, `/en/` | Startseite | 0.18 / 0.21 |
 | `/de/spieltag/`, `/en/matchday/` | 302 auf die Standardliga (Bundesliga, F8) | 0.21 |
 | `/de/spieltag/<liga>/`, `/en/matchday/<liga>/` | Spieltag | 0.17 / 0.21 |
@@ -119,7 +119,10 @@ Regeln:
 - **Weicht eine Adresse mit gültiger ID ab** (andere Liga, alter Vereinsname, fehlender Schrägstrich am Ende,
   Grossbuchstaben): dauerhafte Weiterleitung **301** auf die richtige Adresse. Unbekannte ID: 404.
 - Jede Seite trägt ein `canonical`-Tag mit ihrer richtigen Adresse.
-- **`/de/` gilt ab dem Livegang für alle Seiten**; `/` leitet auf `/de/` weiter. Alte Adressen der Vorschau
+- **`/de/` gilt ab dem Livegang für alle Seiten**; `/` leitet seit 0.34 nach der Browsersprache weiter (Entscheid
+  Carsten 01.12.2026): Die erste von Deutsch oder Englisch in der Reihenfolge des Browsers gewinnt, steht keine der beiden
+  darin (z. B. Französisch), Englisch; ohne Kopfzeile `Accept-Language` (Suchmaschinen, Prüfskripte) Deutsch wie
+  x-default. Kein Cookie, die eigene Wahl im Sprachmenü wird nicht gespeichert. Unterseiten leiten nie nach Sprache um. Alte Adressen der Vorschau
   (`/spiel/<id>`, `/spieltag/<liga>`) leiten dauerhaft auf die neuen weiter.
 - Ein Vereinsname ändert sich → neue lesbare Adresse, alte leitet per 301 weiter; die ID bleibt.
 
@@ -612,6 +615,7 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
 | 0.29 | Englische Texte nach Release_14 (Design 571): «standout statistic(s)» statt «anomaly», Standard-Sätze S1–S3; Methodik DE: D1, D2 |
 | 0.30 | **Showcase** (Abschnitt 12): vier Seiten unter `/showcase…`, Dashboard „Datenmonitoring“ mit Live-Werten aus dem Backend |
 | 0.30.1 | Showcase-Dashboard in Schweizer Zeit, Website-Symbol 192 px für Google |
+| 0.34 | Startadresse `/` nach Browsersprache (302 auf `/de/` oder `/en/`) |
 | 0.31 | Showcase auf Englisch mit Sprachauswahl, kompakter Hero (Design 582); Archiv ohne Legende, wenn alle Partien gespielt sind; neue Texte „Wie lese ich das?“ nach dem Spiel |
 | 0.32 | Besuchermonitoring, Teil 1 Messung (Abschnitt 13): drei eigene GA4-Ereignisse, Server-Zähler der Kontaktanfragen, Zugriff auf die GA4 Data API |
 | 0.33 | Besuchermonitoring, Teil 2 (Abschnitt 13.3): täglicher Abruf aus GA4, Dashboard `/showcase/ki-automation/visitors` (DE/EN), Karte 02 verlinkt |
@@ -798,6 +802,19 @@ Zeitraum. Seite höchstens 1 Minute im Speicher, liest nur `besucher.json` und d
 - Karte 02 auf der KI-Seite verlinkt, Status „Im Betrieb“ (V5). Nur Desktop (V6), keine Demo-Ansicht (V10).
 - Tests `tests/test_besucher_033.py` (W1–W6) mit der nachgebauten Data API `tests/ga4_attrappe.py`. axe-core 4.10
   (WCAG 2 A/AA, Best Practices) bei 1280 und 1680 px ohne Befund, kein Querscrollen.
+
+**Seit 0.34 (Release_21 Nachtrag 2, Entwurf v590, Entscheide Carsten 01.12.2026):**
+- Kennzahl „Conversion-Rate“ heisst **„Kontaktformular-Conversion“** (EN „Contact form conversion“), Definition
+  unverändert; alle sieben Beschriftungen gleich hoch (zwei Zeilen, `min-height` 2.5em), die Zahlen stehen auf einer Linie.
+- **Hinweis zur Messdauer** unter der Zeitraum-Leiste bis zum Datum `ga4_vergleich_ab` in `app/config/website.toml`
+  (26.01.2027, Carsten schrieb 26.01.2026, gemeint 2027): „Analytics ist noch neu – Vergleiche folgen“, „Gemessen seit
+  {Messbeginn} ({X} Tage). Vergleich mit dem Vorzeitraum ab 26.01.2027.“ (X = Messtage bis gestern einschliesslich
+  Starttag, „1 Tag“ in der Einzahl), Fortschrittsbalken Messtage ÷ Tage bis zum Vergleichsdatum. Solange er steht: alle
+  Veränderungen „–“ (grau), Zeile „Vergleich mit Vorzeitraum: noch nicht möglich“, keine Hinweise „Geringe Fallzahl“ /
+  „Kein Vergleich“. Im Leerzustand kein Hinweis. Ab dem 26.01.2027 gelten wieder die Regeln oben (Vorzeitraum
+  unvollständig → „–“ und „Kein Vergleich“, bei 90 Tagen und 12 Monaten noch länger).
+- Datumsangaben im Dashboard Deutsch mit führenden Nullen (`01.11.2026`).
+- Tests B1, B2 in `tests/test_release_034.py`; axe-core DE/EN bei 1280 und 1680 px ohne Befund, kein Querscrollen.
 
 ### 13.4 Offen
 

@@ -263,7 +263,7 @@ def test_w22_cache_headers(dienst, monkeypatch):
         a = vorschau.beantworten(f"/vorschau/{datei}", "", dienst)
         assert a.status == 200 and a.inhalt and "max-age=2592000" in a.kopf["Cache-Control"], datei
     a = vorschau.beantworten("/vorschau/", "", dienst)
-    assert a.status == 301 and a.kopf["Cache-Control"] == "no-store"
+    assert a.status == 302 and a.kopf["Cache-Control"] == "no-store" and a.kopf["Vary"] == "Accept-Language"
     gesperrt = FakeDaten({"Bundesliga": plan(rnd(10, date(2026, 11, 20)))}, gesperrt=True)
     a = vorschau.beantworten("/vorschau/de/spieltag/bundesliga/", "", gesperrt)
     assert (a.status, a.kopf["Cache-Control"], a.kopf["Retry-After"]) == (503, "no-store", "600")
