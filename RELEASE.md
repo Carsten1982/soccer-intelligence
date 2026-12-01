@@ -14,6 +14,8 @@
 - **Dashboard, Reiter „Datenimport/API“:** Im „Protokoll der letzten 14 Tage“ steht beim Anlass jetzt auch die
   Partie, z. B. „nach dem Spiel: Coventry – Ipswich“ (ebenso bei Wiederholungen und bei den gelaufenen Einträgen unter
   „Läufe heute“). Gilt auch für die bereits gelaufenen Einträge.
+- **Showcase, Seite „KI-Agenten & Automatisierung“** (Release_22, Entwurf 588): Die beiden Untertitel rechts
+  neben „Monitoring“ und „KI-Agenten“ entfallen (Deutsch und Englisch); Überschriften und Karten bleiben.
 - Alle anderen Adressen sind unverändert. Die Wahl im Sprachmenü wird nicht gespeichert (kein neues Cookie).
 - **Reihenfolge:** zuerst Version 0.33 (Dashboard Besuchermonitoring) zusammenführen und einspielen, danach 0.34.
 
@@ -39,4 +41,6 @@ bash /docker/football-dashboard/tools/einspielen.sh github
 2. In den Browser-Einstellungen Englisch an die erste Stelle setzen (oder ein privates Fenster eines englischen
    Browsers) und `https://soccer-intelligence.com/` erneut öffnen → `/en/`. Danach die Einstellung zurücksetzen.
 3. `https://soccer-intelligence.com/de/` und `/en/` direkt aufrufen: bleiben unverändert in ihrer Sprache.
-4. Dashboard → „Datenimport/API“ → „Protokoll der letzten 14 Tage“: Bei „nach dem Spiel“ stehen die Partien.
+4. `https://soccer-intelligence.com/showcase/ki-automation` und `/en/showcase/ai-automation`: neben „Monitoring“ und
+   „KI-Agenten“ steht rechts kein Satz mehr, die Karten darunter sind unverändert.
+5. Dashboard → „Datenimport/API“ → „Protokoll der letzten 14 Tage“: Bei „nach dem Spiel“ stehen die Partien.

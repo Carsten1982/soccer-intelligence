@@ -74,3 +74,25 @@ def test_p1_protokoll_nennt_partien(tmp_path):
     assert DI.anlass_text({"anlass": "kontrolle", "start": "2026-11-22T04:00:00"}, fx) == "Kontrolllauf"
     assert DI.anlass_text(lauf, tmp_path / "fehlt.xlsx") == "nach dem Spiel"
     assert DI.anlass_text({"anlass": "spiel", "start": "kaputt"}, fx) == "nach dem Spiel"
+
+
+# --- K Showcase KI-Seite: Untertitel der Gruppen entfallen (Release_22, Entwurf 588) ----------------------------------
+
+@pytest.mark.parametrize("pfad, lang", [("/vorschau/showcase/ki-automation", "de"),
+                                        ("/vorschau/en/showcase/ai-automation", "en")])
+def test_k1_ki_seite_ohne_untertitel(dienst, pfad, lang):
+    import json
+    from pathlib import Path
+    vorschau.SEITEN.leeren()
+    html = vorschau.beantworten(pfad, "", dienst).inhalt.decode()
+    for satz in ("Laufende Überwachung von Daten und Website-Nutzung.",
+                 "Analysieren Veränderungen und leiten Handlungsempfehlungen ab.",
+                 "Ongoing monitoring of data and website usage.", "Analyse changes and turn them into recommendations."):
+        assert satz not in html
+    assert 'class="sx-106"' not in html and 'class="sx-117"' not in html and "<p></p>" not in html
+    kopf = "Monitoring" if lang == "en" else "Monitoring"
+    assert f">{kopf}</h2>" in html                                     # Gruppen-Überschriften bleiben
+    app = Path(__file__).resolve().parents[1] / "app" / "website"
+    ki = json.loads((app / "texte" / f"{lang}.json").read_text(encoding="utf-8"))["showcase"]["ki"]
+    assert "gA_s" not in ki and "gB_s" not in ki and {"gA", "gA_h", "gB", "gB_h"} <= ki.keys()
+    assert ".sx-106{" not in (app / "statisch" / "showcase-entwurf.css").read_text(encoding="utf-8")

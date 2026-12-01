@@ -11,6 +11,8 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 - **Claude** · `website/adressen.py` (`browser_sprache`) und `website/vorschau.py`: `/` leitet nach `Accept-Language` auf `/de/` oder `/en/` weiter – vorübergehend (302, `Vary: Accept-Language`, kein Zwischenspeicher), weil das Ziel je Besucher verschieden ist; ohne Kopfzeile Deutsch (Suchmaschinen, Prüfskripte, x-default unverändert). `tools/einspielen.sh` und `tools/zurueck.sh` akzeptieren 302. Tests L1–L3 (`tests/test_release_034.py`), bestehende Tests von 301 auf 302 angepasst. Bereinigungsliste (`01`, 8.1) geprüft: keine offenen Punkte.
 - **Carsten** · Wunsch: Im Dashboard („Datenimport/API“) soll auch das „Protokoll der letzten 14 Tage“ beim Anlass die Partie nennen, wie „Läufe heute“.
 - **Claude** · `views/datenimport.py` (`partien_zum_lauf`, `anlass_text`): Partien aus dem Spielplan mit derselben Zuordnung wie „Läufe heute“ (spätester geplanter Lauf höchstens 6 Stunden vor dem Start), auch für Wiederholungen und ältere Einträge. Test P1.
+- **Carsten** · Design-Anpassung Release_22 (Entwurf 588): Auf der KI-Seite des Showcase entfallen die Untertitel der Gruppen A und B (Prüfformular K6, K13).
+- **Claude** · `vorlagen/showcase/ki.html`: beide Absätze entfernt, Textschlüssel `gA_s`/`gB_s` (DE/EN) und Stilklassen `sx-106`/`sx-117` gestrichen. Test K1; bei 1280 und 1920 px kein Querscrollen, Karten unverändert.
 
 ## 28.11.2026 – Version 0.32: Besuchermonitoring, Teil 1 Messung (Release_21)
 
