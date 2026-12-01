@@ -1,8 +1,8 @@
-# Release: Version 0.34 – Startseite nach Browsersprache
+# Release: Version 0.34 – Startseite nach Browsersprache, Partien im Importprotokoll
 
 **Stand:** 01.12.2026 · Version 0.34 · Befund und Entscheide Carsten 01.12.2026
 
-**Commit:** Version 0.34: Startseite nach Browsersprache
+**Commit:** Version 0.34: Startseite nach Browsersprache, Partien im Importprotokoll
 
 ## Was ändert sich?
 
@@ -11,6 +11,9 @@
   - Englisch steht vor Deutsch, oder der Browser hat weder Deutsch noch Englisch (z. B. Französisch) → `/en/`
   - keine Sprachangabe (Suchmaschinen, Prüfskripte) → `/de/`
 - Die Weiterleitung ist vorübergehend (302) statt dauerhaft (301), weil das Ziel je Besucher verschieden ist.
+- **Dashboard, Reiter „Datenimport/API“:** Im „Protokoll der letzten 14 Tage“ steht beim Anlass jetzt auch die
+  Partie, z. B. „nach dem Spiel: Coventry – Ipswich“ (ebenso bei Wiederholungen und bei den gelaufenen Einträgen unter
+  „Läufe heute“). Gilt auch für die bereits gelaufenen Einträge.
 - Alle anderen Adressen sind unverändert. Die Wahl im Sprachmenü wird nicht gespeichert (kein neues Cookie).
 - **Reihenfolge:** zuerst Version 0.33 (Dashboard Besuchermonitoring) zusammenführen und einspielen, danach 0.34.
 
@@ -36,3 +39,4 @@ bash /docker/football-dashboard/tools/einspielen.sh github
 2. In den Browser-Einstellungen Englisch an die erste Stelle setzen (oder ein privates Fenster eines englischen
    Browsers) und `https://soccer-intelligence.com/` erneut öffnen → `/en/`. Danach die Einstellung zurücksetzen.
 3. `https://soccer-intelligence.com/de/` und `/en/` direkt aufrufen: bleiben unverändert in ihrer Sprache.
+4. Dashboard → „Datenimport/API“ → „Protokoll der letzten 14 Tage“: Bei „nach dem Spiel“ stehen die Partien.

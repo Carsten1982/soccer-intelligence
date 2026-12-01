@@ -1,4 +1,4 @@
-"""Version 0.34: Startadresse / nach Browsersprache (Entscheid Carsten 01.12.2026, docs/08_Website.md, Abschnitt 3).
+"""Version 0.34: Startadresse / nach Browsersprache; Partien im Protokoll des Datenimports (P1) (Entscheid Carsten 01.12.2026, docs/08_Website.md, Abschnitt 3).
 
 L1 Die erste von Deutsch oder Englisch in der Reihenfolge des Browsers gewinnt (Gewichte q beachtet); keine der beiden
    → Englisch; ohne Kopfzeile (Suchmaschinen, Prüfskripte) → Deutsch (wie x-default).
@@ -56,3 +56,21 @@ def test_l2_server_reicht_kopfzeile_weiter():
     import inspect
     quelle = inspect.getsource(vorschau.Handler._senden)
     assert 'sprachen=self.headers.get("Accept-Language")' in quelle
+
+
+# --- P Dashboard „Datenimport/API“: Partien im Protokoll der letzten 14 Tage (Wunsch Carsten 01.12.2026) -------------
+
+def test_p1_protokoll_nennt_partien(tmp_path):
+    from test_import_022 import SA, _spielplan
+    from views import datenimport as DI
+    fx = _spielplan(tmp_path / "Spielplan.xlsx", [(SA, "15:30", None, "bestätigt"), (SA, "15:30", None, "bestätigt"),
+                                                  (SA, "18:15", None, "bestätigt"), (SA, "18:30", None, "bestätigt")])
+    lauf = {"anlass": "spiel", "start": "2026-11-21T17:45:12+01:00"}
+    assert DI.anlass_text(lauf, fx) == "nach dem Spiel: H0 – G0, H1 – G1"
+    assert DI.anlass_text({"anlass": "spiel", "start": "2026-11-21T20:46:00"}, fx) == "nach dem Spiel: H2 – G2, H3 – G3"
+    # Wiederholung 1 Stunde danach: dieselben Partien
+    assert DI.anlass_text({"anlass": "wiederholung", "start": "2026-11-21T21:45:00"}, fx).endswith("H2 – G2, H3 – G3")
+    # Kontrolllauf, fehlender Spielplan, unlesbare Zeit: ohne Partien
+    assert DI.anlass_text({"anlass": "kontrolle", "start": "2026-11-22T04:00:00"}, fx) == "Kontrolllauf"
+    assert DI.anlass_text(lauf, tmp_path / "fehlt.xlsx") == "nach dem Spiel"
+    assert DI.anlass_text({"anlass": "spiel", "start": "kaputt"}, fx) == "nach dem Spiel"

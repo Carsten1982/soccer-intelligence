@@ -110,7 +110,7 @@ def plan_box(now: datetime, state: dict, reps: list[dict]) -> str:
     fx = settings.DATA_DIR / settings.FIXTURES_FILENAME
     local = now.replace(tzinfo=None)
     heute = local.strftime("%Y-%m-%d")
-    rows = [[_when(r.get("start")), escape(ANLASS.get(r.get("anlass", "kontrolle"), "–")),
+    rows = [[_when(r.get("start")), anlass_text(r, fx),
              f'<span class="di-tag {TAG.get(r.get("status", ""), "t-g")}">{escape(r.get("status", "–"))}</span>']
             for r in reversed(reps) if (r.get("start") or "")[:10] == heute]
     done = set(state.get("spiel_laeufe") or [])
@@ -459,11 +459,41 @@ def pending_box(rep: dict, base: Path) -> None:
                 'Fassung kommt mit Datum ins Backup. Bei Fehlern ist „Übernehmen“ gesperrt.</p>', unsafe_allow_html=True)
 
 
+def partien_zum_lauf(r: dict, fx: Path, cache: dict | None = None) -> list[str]:
+    """Partien, deren Ergebnis ein Lauf nach dem Spiel bzw. eine Wiederholung geholt hat (seit 0.34, Wunsch Carsten
+    01.12.2026): der späteste geplante Lauf dieses oder des Vortags, der höchstens 6 Stunden vor dem Start lag – dieselbe
+    Zuordnung wie bei „Läufe heute“. Aus dem Spielplan rekonstruiert, darum auch für ältere Einträge des Protokolls."""
+    from importer import laufplan
+    if r.get("anlass") not in ("spiel", "wiederholung") or not r.get("start"):
+        return []
+    try:
+        start = datetime.fromisoformat(r["start"]).replace(tzinfo=None)
+    except ValueError:
+        return []
+    cache = {} if cache is None else cache
+    kandidaten = []
+    for tag in (start.date(), start.date() - timedelta(days=1)):
+        if tag not in cache:
+            cache[tag] = laufplan.plan_mit_partien(fx, tag)
+        kandidaten += [(z, ps) for z, ps in cache[tag] if z <= start + timedelta(minutes=5)
+                       and start - z <= laufplan.VERFALL]
+    return max(kandidaten)[1] if kandidaten else []
+
+
+def anlass_text(r: dict, fx: Path, cache: dict | None = None) -> str:
+    """„nach dem Spiel: Heim – Gast, …“ bzw. „Wiederholung: …“; Kontrolllauf ohne Partien."""
+    text = ANLASS.get(r.get("anlass", "kontrolle"), "–")
+    partien = partien_zum_lauf(r, fx, cache)
+    return escape(text + (": " + ", ".join(partien) if partien else ""))
+
+
 def history(reps: list[dict]) -> None:
     st.markdown("#### Protokoll der letzten 14 Tage")
     if not reps:
         st.caption("Noch keine Läufe.")
         return
+    fx_pfad = settings.DATA_DIR / settings.FIXTURES_FILENAME
+    cache: dict = {}
     rows = []
     for r in reps:
         db = ((r.get("pruefung") or {}).get("datenbank") or {}).get("neu") or {}
@@ -472,7 +502,7 @@ def history(reps: list[dict]) -> None:
         st_txt = r.get("status", "–")
         note = r.get("meldung", "")
         tag = f'<span class="di-tag {TAG.get(st_txt, "t-g")}">{escape(st_txt)}{(": " + escape(note)) if note else ""}</span>'
-        rows.append([_when(r.get("start")), escape(ANLASS.get(r.get("anlass", "kontrolle"), "–")),
+        rows.append([_when(r.get("start")), anlass_text(r, fx_pfad, cache),
                      num((r.get("anfragen") or {}).get("verbraucht")),
                      num(sum(len(v) for v in (r.get("neue_spiele") or {}).values())) if "neue_spiele" in r else "–",
                      num(len(r.get("korrekturen") or [])) if "korrekturen" in r else "–",

@@ -5,10 +5,12 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
-## 01.12.2026 – Version 0.34: Startseite nach Browsersprache
+## 01.12.2026 – Version 0.34: Startseite nach Browsersprache, Partien im Importprotokoll
 
 - **Carsten** · Befund: `soccer-intelligence.com` öffnet immer Deutsch, auch mit englischem Browser. Entscheide: Browser ohne Deutsch und Englisch (z. B. Französisch) erhalten Englisch; die eigene Wahl im Sprachmenü wird nicht gespeichert (kein Cookie).
-- **Claude** · `website/adressen.py` (`browser_sprache`) und `website/vorschau.py`: `/` leitet nach `Accept-Language` auf `/de/` oder `/en/` weiter – vorübergehend (302, `Vary: Accept-Language`, kein Zwischenspeicher), weil das Ziel je Besucher verschieden ist; ohne Kopfzeile Deutsch (Suchmaschinen, Prüfskripte, x-default unverändert). `tools/einspielen.sh` und `tools/zurueck.sh` akzeptieren 302. Tests L1–L3 (`tests/test_sprache_034.py`), bestehende Tests von 301 auf 302 angepasst. Bereinigungsliste (`01`, 8.1) geprüft: keine offenen Punkte.
+- **Claude** · `website/adressen.py` (`browser_sprache`) und `website/vorschau.py`: `/` leitet nach `Accept-Language` auf `/de/` oder `/en/` weiter – vorübergehend (302, `Vary: Accept-Language`, kein Zwischenspeicher), weil das Ziel je Besucher verschieden ist; ohne Kopfzeile Deutsch (Suchmaschinen, Prüfskripte, x-default unverändert). `tools/einspielen.sh` und `tools/zurueck.sh` akzeptieren 302. Tests L1–L3 (`tests/test_release_034.py`), bestehende Tests von 301 auf 302 angepasst. Bereinigungsliste (`01`, 8.1) geprüft: keine offenen Punkte.
+- **Carsten** · Wunsch: Im Dashboard („Datenimport/API“) soll auch das „Protokoll der letzten 14 Tage“ beim Anlass die Partie nennen, wie „Läufe heute“.
+- **Claude** · `views/datenimport.py` (`partien_zum_lauf`, `anlass_text`): Partien aus dem Spielplan mit derselben Zuordnung wie „Läufe heute“ (spätester geplanter Lauf höchstens 6 Stunden vor dem Start), auch für Wiederholungen und ältere Einträge. Test P1.
 
 ## 28.11.2026 – Version 0.32: Besuchermonitoring, Teil 1 Messung (Release_21)
 
