@@ -78,7 +78,7 @@ Seit 0.21 gelten die Adressen aus Abschnitt 4.1 in beiden Sprachen; in der Vorsc
 
 | Adresse (ohne `/vorschau`) | Seite | Version |
 |---|---|---|
-| `/` | nach Browsersprache **302** auf `/de/` oder `/en/` (`Vary: Accept-Language`; bis 0.32: 301 auf `/de/`) | 0.21 / 0.32.1 |
+| `/` | nach Browsersprache **302** auf `/de/` oder `/en/` (`Vary: Accept-Language`; bis 0.33: 301 auf `/de/`) | 0.21 / 0.34 |
 | `/de/`, `/en/` | Startseite | 0.18 / 0.21 |
 | `/de/spieltag/`, `/en/matchday/` | 302 auf die Standardliga (Bundesliga, F8) | 0.21 |
 | `/de/spieltag/<liga>/`, `/en/matchday/<liga>/` | Spieltag | 0.17 / 0.21 |
@@ -119,7 +119,7 @@ Regeln:
 - **Weicht eine Adresse mit gültiger ID ab** (andere Liga, alter Vereinsname, fehlender Schrägstrich am Ende,
   Grossbuchstaben): dauerhafte Weiterleitung **301** auf die richtige Adresse. Unbekannte ID: 404.
 - Jede Seite trägt ein `canonical`-Tag mit ihrer richtigen Adresse.
-- **`/de/` gilt ab dem Livegang für alle Seiten**; `/` leitet seit 0.32.1 nach der Browsersprache weiter (Entscheid
+- **`/de/` gilt ab dem Livegang für alle Seiten**; `/` leitet seit 0.34 nach der Browsersprache weiter (Entscheid
   Carsten 01.12.2026): Die erste von Deutsch oder Englisch in der Reihenfolge des Browsers gewinnt, steht keine der beiden
   darin (z. B. Französisch), Englisch; ohne Kopfzeile `Accept-Language` (Suchmaschinen, Prüfskripte) Deutsch wie
   x-default. Kein Cookie, die eigene Wahl im Sprachmenü wird nicht gespeichert. Unterseiten leiten nie nach Sprache um. Alte Adressen der Vorschau
@@ -615,7 +615,7 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
 | 0.29 | Englische Texte nach Release_14 (Design 571): «standout statistic(s)» statt «anomaly», Standard-Sätze S1–S3; Methodik DE: D1, D2 |
 | 0.30 | **Showcase** (Abschnitt 12): vier Seiten unter `/showcase…`, Dashboard „Datenmonitoring“ mit Live-Werten aus dem Backend |
 | 0.30.1 | Showcase-Dashboard in Schweizer Zeit, Website-Symbol 192 px für Google |
-| 0.32.1 | Startadresse `/` nach Browsersprache (302 auf `/de/` oder `/en/`) |
+| 0.34 | Startadresse `/` nach Browsersprache (302 auf `/de/` oder `/en/`) |
 | 0.31 | Showcase auf Englisch mit Sprachauswahl, kompakter Hero (Design 582); Archiv ohne Legende, wenn alle Partien gespielt sind; neue Texte „Wie lese ich das?“ nach dem Spiel |
 | 0.32 | Besuchermonitoring, Teil 1 Messung (Abschnitt 13): drei eigene GA4-Ereignisse, Server-Zähler der Kontaktanfragen, Zugriff auf die GA4 Data API |
 | später | Besuchermonitoring Teil 2 (Abruf und Dashboard), Rückblick für Fans |

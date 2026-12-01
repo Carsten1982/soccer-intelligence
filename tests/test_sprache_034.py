@@ -1,4 +1,4 @@
-"""Version 0.32.1: Startadresse / nach Browsersprache (Entscheid Carsten 01.12.2026, docs/08_Website.md, Abschnitt 3).
+"""Version 0.34: Startadresse / nach Browsersprache (Entscheid Carsten 01.12.2026, docs/08_Website.md, Abschnitt 3).
 
 L1 Die erste von Deutsch oder Englisch in der Reihenfolge des Browsers gewinnt (Gewichte q beachtet); keine der beiden
    → Englisch; ohne Kopfzeile (Suchmaschinen, Prüfskripte) → Deutsch (wie x-default).

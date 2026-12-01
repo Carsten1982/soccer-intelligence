@@ -335,7 +335,7 @@ def dienst():
 
 def test_w11_routes(dienst):
     """Seit 0.21 Adressen /de/ und /en/ (adressen.py): Weiterleitungen in einem Schritt, Zeitreise bleibt erhalten."""
-    a = vorschau.beantworten("/vorschau/", "", dienst)                              # / → /de/ (seit 0.32.1: 302)
+    a = vorschau.beantworten("/vorschau/", "", dienst)                              # / → /de/ (seit 0.34: 302)
     assert a.status == 302 and a.kopf["Location"] == "/vorschau/de/"
     a = vorschau.beantworten("/vorschau", "datum=2026-10-03", dienst)
     assert a.status == 302 and a.kopf["Location"] == "/vorschau/de/?datum=2026-10-03"

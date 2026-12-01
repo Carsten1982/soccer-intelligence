@@ -1,8 +1,8 @@
-# Release: Version 0.32.1 – Startseite nach Browsersprache
+# Release: Version 0.34 – Startseite nach Browsersprache
 
-**Stand:** 01.12.2026 · Version 0.32.1 · Befund und Entscheide Carsten 01.12.2026
+**Stand:** 01.12.2026 · Version 0.34 · Befund und Entscheide Carsten 01.12.2026
 
-**Commit:** Version 0.32.1: Startseite nach Browsersprache
+**Commit:** Version 0.34: Startseite nach Browsersprache
 
 ## Was ändert sich?
 
@@ -12,8 +12,7 @@
   - keine Sprachangabe (Suchmaschinen, Prüfskripte) → `/de/`
 - Die Weiterleitung ist vorübergehend (302) statt dauerhaft (301), weil das Ziel je Besucher verschieden ist.
 - Alle anderen Adressen sind unverändert. Die Wahl im Sprachmenü wird nicht gespeichert (kein neues Cookie).
-- Enthält Version 0.32 (Besuchermonitoring, Teil 1), falls diese noch nicht eingespielt ist; deren Hinweise gelten weiter
-  (vor dem Einspielen `geheim/` in `.git/info/exclude`, siehe `01`, Abschnitt 6.8).
+- **Reihenfolge:** zuerst Version 0.33 (Dashboard Besuchermonitoring) zusammenführen und einspielen, danach 0.34.
 
 ## Einspielen
 
@@ -23,7 +22,7 @@ bash /docker/football-dashboard/tools/einspielen.sh github
 
 ## Erwartungswerte
 
-- Alle Tests bestanden, keine Fehler. Dashboard-Fusszeile: „Version 0.32.1 – Startseite nach Browsersprache“.
+- Alle Tests bestanden, keine Fehler. Dashboard-Fusszeile: „Version 0.34 – Startseite nach Browsersprache“.
 - Im Einspiel-Skript: `/ = 302` (statt 301).
 - Prüfen auf dem Server (nur lesend):
   ```bash

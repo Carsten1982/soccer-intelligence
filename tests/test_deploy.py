@@ -205,7 +205,7 @@ def test_skripte_erwarten_die_weiterleitung_der_website(monkeypatch):
     monkeypatch.setattr(W, "PREFIX", "")
     monkeypatch.setattr(W, "VORSCHAU", False)
     code = str(vorschau.beantworten("/", "").status)
-    assert code == "302"                         # seit 0.32.1: nach der Browsersprache, darum vorübergehend
+    assert code == "302"                         # seit 0.34: nach der Browsersprache, darum vorübergehend
     assert f'[ "$P" = {code} ]' in (ROOT / "tools" / "zurueck.sh").read_text(encoding="utf-8")
     assert f"|{code})" in (ROOT / "tools" / "einspielen.sh").read_text(encoding="utf-8")
 

@@ -104,7 +104,7 @@ def _art_zum_wort(lang: str, wort: str) -> str | None:
 
 
 def browser_sprache(kopf: str | None) -> str:
-    """Sprache für die Startadresse / aus der Kopfzeile Accept-Language (seit 0.32.1, Entscheid Carsten 01.12.2026).
+    """Sprache für die Startadresse / aus der Kopfzeile Accept-Language (seit 0.34, Entscheid Carsten 01.12.2026).
 
     Die erste von Deutsch oder Englisch in der Reihenfolge des Browsers (Gewichte q beachtet) gewinnt; steht keine der
     beiden darin (z. B. nur Französisch), Englisch. Ohne Kopfzeile (Suchmaschinen, Prüfskripte) die Standardsprache

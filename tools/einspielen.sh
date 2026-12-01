@@ -123,7 +123,7 @@ ok "Tests bestanden: $(grep -Eo '[0-9]+ passed(, [0-9]+ skipped)?' "$BACKUP/test
 schritt "5/6: Neubau (football-dashboard, soccer-import, soccer-vorschau, soccer-website) und Prüfung"
 docker compose up -d --build football-dashboard soccer-import soccer-vorschau soccer-website > "$BACKUP/neubau.log" 2>&1 || {
   tail -15 "$BACKUP/neubau.log" | sed 's/^/   /'; stopp "Neubau fehlgeschlagen."; }
-# Seit 0.27 (Livegang): / leitet auf /de/ weiter; seit 0.32.1 nach der Browsersprache vorübergehend (302, curl ohne
+# Seit 0.27 (Livegang): / leitet auf /de/ weiter; seit 0.34 nach der Browsersprache vorübergehend (302, curl ohne
 # Accept-Language → /de/). /de/ ist die Startseite der Website.
 START="" SEITE="" DASHBOARD="" VORSCHAU=""
 for _ in $(seq 1 15); do

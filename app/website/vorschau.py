@@ -230,7 +230,7 @@ def beantworten(pfad: str, query: str, daten: Daten = DATEN, cookies: str | None
         return b
 
     if not [t for t in rest.split("/") if t]:
-        # Seit 0.32.1 (Entscheid Carsten 01.12.2026): / leitet nach der Browsersprache auf /de/ oder /en/ weiter –
+        # Seit 0.34 (Entscheid Carsten 01.12.2026): / leitet nach der Browsersprache auf /de/ oder /en/ weiter –
         # vorübergehend (302), weil das Ziel je Besucher verschieden ist (Vary: Accept-Language).
         a = _weiter(f"{prefix}/{AD.browser_sprache(sprachen)}/", 302, q)
         a.kopf["Vary"] = "Accept-Language"

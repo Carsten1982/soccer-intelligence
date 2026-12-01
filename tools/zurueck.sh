@@ -85,7 +85,7 @@ for _ in $(seq 1 15); do
   { [ "$P" = 200 ] || [ "$P" = 301 ] || [ "$P" = 302 ]; } && { [ "$D" = 200 ] || [ "$D" = 401 ]; } && break
 done
 # /dashboard/: 200 = Anmeldemaske (ab 0.15.2), 401 = Passwortabfrage des Browsers (bis 0.15.1)
-# / = 200 (Platzhalterseite) bzw. 301 (Website bis 0.32) bzw. 302 (seit 0.32.1: Weiterleitung nach Browsersprache)
+# / = 200 (Platzhalterseite) bzw. 301 (Website bis 0.33) bzw. 302 (seit 0.34: Weiterleitung nach Browsersprache)
 { [ "$P" = 200 ] || [ "$P" = 301 ] || [ "$P" = 302 ]; } && { [ "$D" = 200 ] || [ "$D" = 401 ]; } || stopp "Nach dem Rückweg: / = $P, /dashboard/ = $D (erwartet 200, 301 oder 302 und 200 bzw. 401)."
 ok "Alter Stand läuft · / = $P · /dashboard/ = $D"
 exit 0
