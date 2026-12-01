@@ -27,14 +27,14 @@ from core.issues import FEHLER, HINWEIS, WARNUNG
 from . import einstellungen as W
 from .texte import t
 
-SEITEN = ("start", "projekt", "ki", "daten")
+SEITEN = ("start", "projekt", "ki", "daten", "besucher")
 PFADE = {"de": {"start": "/showcase", "projekt": "/showcase/project", "ki": "/showcase/ki-automation",
-                "daten": "/showcase/ki-automation/data"},
+                "daten": "/showcase/ki-automation/data", "besucher": "/showcase/ki-automation/visitors"},
          "en": {"start": "/en/showcase", "projekt": "/en/showcase/project", "ki": "/en/showcase/ai-automation",
-                "daten": "/en/showcase/ai-automation/data"}}
+                "daten": "/en/showcase/ai-automation/data", "besucher": "/en/showcase/ai-automation/visitors"}}
 SPRACHEN_FREI = ("de", "en")        # Englisch seit 0.31 freigeschaltet (Release_15 §9.1, Entscheid Carsten 26.11.2026)
-REITER = {"start": "start", "projekt": "projekt", "ki": "ki", "daten": "ki"}
-STATUS = {"s1": "live", "s2": "dev", "s3": "dev", "s4": "dev"}   # nur das Datenmonitoring ist im Betrieb (26.11.2026)
+REITER = {"start": "start", "projekt": "projekt", "ki": "ki", "daten": "ki", "besucher": "ki"}
+STATUS = {"s1": "live", "s2": "live", "s3": "dev", "s4": "dev"}  # Datenmonitoring (0.30) und Besuchermonitoring (0.33) live
 FOTO = "showcase-portrait.webp"                                   # nur auf dem Server (website-bilder/), nie in Git
 VORSCHAU_BILD = {"de": "showcase-vorschau.jpg", "en": "showcase-vorschau-en.jpg"}   # Linkvorschau 1200 × 630, nur auf dem Server
 LIGEN = ("Bundesliga", "Premier League", "Serie A", "LaLiga")     # Reihenfolge wie im Entwurf
@@ -335,8 +335,9 @@ def monitoring(daten, jetzt: datetime, lang: str) -> dict:
 
 # --- Seiten erzeugen ------------------------------------------------------------------------------------------------
 
-def html(seite: str, lang: str, k, daten, jetzt: datetime) -> str:
-    """HTML einer Showcase-Seite. k: Kontext der Website (Präfix, Vorschau); daten: geladener Bestand."""
+def html(seite: str, lang: str, k, daten, jetzt: datetime, zeitraum: str = "") -> str:
+    """HTML einer Showcase-Seite. k: Kontext der Website (Präfix, Vorschau); daten: geladener Bestand; zeitraum: nur
+    Besuchermonitoring (?zeitraum=30|90|365, seit 0.33)."""
     from .seiten import ENV, _werte
     k = k.mit(lang=lang, ziel=None)
     foto = W.BILDER / FOTO
@@ -364,4 +365,18 @@ def html(seite: str, lang: str, k, daten, jetzt: datetime) -> str:
         werte["sp"] = projekt(daten, lang)
     if seite == "daten":
         werte["m"] = monitoring(daten, jetzt, lang)
+    if seite == "besucher":                                  # seit 0.33 (docs/08_Website.md, Abschnitt 13)
+        from importer.einstellungen import IMPORT_DIR
+
+        from . import besucher as BM
+        import_dir = Path(getattr(daten, "import_dir", None) or IMPORT_DIR)
+        zr = zeitraum if zeitraum in BM.ZEITRAEUME else BM.STANDARD
+
+        def stand(iso: str) -> str:
+            z = datetime.fromisoformat(iso)
+            return f"{datum(z.date(), lang)} · {t('showcase.daten.uhr', lang, zeit=f'{z:%H:%M}')}"
+        werte["b"] = BM.ansicht(import_dir, lang, zr, stand)
+        werte["zr_url"] = lambda n: url(k.prefix, "besucher", lang) + ("" if n == BM.STANDARD else f"?zeitraum={n}")
+        werte["zeitraeume"] = BM.ZEITRAEUME
+        werte["sprach_url"] = lambda sp: url(k.prefix, "besucher", sp) + ("" if zr == BM.STANDARD else f"?zeitraum={zr}")
     return ENV.get_template(f"showcase/{seite}.html").render(**werte)

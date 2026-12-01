@@ -20,3 +20,6 @@ ga4_mess_id = "G-9XH0LGQLQ7"
 # Mess-ID G-…; nicht geheim). Der Import-Dienst liest damit über die GA4 Data API die zusammengefassten Besucherzahlen.
 # Der Schlüssel des Dienstkontos liegt nur auf dem Server (geheim/ga4-dienstkonto.json), nie hier.
 ga4_property = "565372051"
+# Beginn der Messung mit GA4 (Livegang 0.28, Zustimmung im Cookie-Hinweis). Davor gibt es keine Werte: Zeiträume, die
+# früher beginnen, haben keinen vollständigen Vergleich, und der Verlauf beginnt erst hier (nie als 0 gezählt).
+ga4_messbeginn = "2026-11-26"
