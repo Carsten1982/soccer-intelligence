@@ -7,7 +7,7 @@ der Abfragen, Entscheide, Meldungen des Kontaktformulars) und liefert die gerade
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from importer import einstellungen as E
@@ -164,5 +164,15 @@ def befunde(base: Path, data_dir: Path, now: datetime) -> list[Befund]:
                               f"Am {zeit:%d.%m.%Y %H:%M} konnte eine Nachricht des Kontaktformulars nicht gesendet "
                               f"werden ({m.get('meldung', '–')}). Der Besucher hat einen Hinweis mit der Adresse "
                               "info@soccer-intelligence.com bekommen. Zugangsdaten in .env prüfen."))
+
+    # Besuchermonitoring (seit 0.33): Abruf aus GA4 scheitert, und die letzten gültigen Werte sind älter als ein Tag
+    b = _json(base / "besucher" / "besucher.json") or {}
+    if b.get("fehler"):
+        seit = date.fromisoformat(b["tag"]) if b.get("tag") else None
+        if seit is None or (now.date() - seit).days >= 2:
+            stand = f"Letzte gültige Werte: {seit:%d.%m.%Y}." if seit else "Es gibt noch keine gültigen Werte."
+            out.append(Befund("besucher", "warnung", "Besuchermonitoring: Abruf aus Google Analytics gescheitert",
+                              f"Der tägliche Abruf der Besucherzahlen scheitert ({b['fehler']}). {stand} Prüfen: "
+                              "docker exec soccer-import python -m betrieb.besucher pruefen (01, Abschnitt 6.8)."))
     return out
 

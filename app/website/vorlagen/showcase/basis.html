@@ -31,6 +31,7 @@
 <link rel="preload" href="{{ statisch('schriften/outfit-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ statisch('showcase-entwurf.css') }}">
 <link rel="stylesheet" href="{{ statisch('showcase.css') }}">
+{% if seite == 'besucher' %}<link rel="stylesheet" href="{{ statisch('showcase-besucher.css') }}">{% endif %}
 </head>
 <body>
 <a class="sprung" href="#inhalt">{{ t('allgemein.zum_inhalt') }}</a>

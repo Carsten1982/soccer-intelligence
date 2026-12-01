@@ -618,6 +618,7 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
 | 0.34 | Startadresse `/` nach Browsersprache (302 auf `/de/` oder `/en/`) |
 | 0.31 | Showcase auf Englisch mit Sprachauswahl, kompakter Hero (Design 582); Archiv ohne Legende, wenn alle Partien gespielt sind; neue Texte „Wie lese ich das?“ nach dem Spiel |
 | 0.32 | Besuchermonitoring, Teil 1 Messung (Abschnitt 13): drei eigene GA4-Ereignisse, Server-Zähler der Kontaktanfragen, Zugriff auf die GA4 Data API |
+| 0.33 | Besuchermonitoring, Teil 2 (Abschnitt 13.3): täglicher Abruf aus GA4, Dashboard `/showcase/ki-automation/visitors` (DE/EN), Karte 02 verlinkt |
 | später | Besuchermonitoring Teil 2 (Abruf und Dashboard), Rückblick für Fans |
 
 ## 12. Showcase-Seiten (seit 0.30)
@@ -635,6 +636,7 @@ je Stil – die Sicherheitsrichtlinie erlaubt keine eingebetteten Stile).
 | Projekt | `/showcase/project` | `/en/showcase/project` |
 | KI-Agenten & Automatisierung | `/showcase/ki-automation` | `/en/showcase/ai-automation` |
 | Datenmonitoring (Dashboard) | `/showcase/ki-automation/data` | `/en/showcase/ai-automation/data` |
+| Besuchermonitoring (Dashboard, seit 0.33, Abschnitt 13) | `/showcase/ki-automation/visitors` | `/en/showcase/ai-automation/visitors` |
 
 - **Sichtbarkeit:** `noindex, nofollow` im HTML und im Kopf `X-Robots-Tag`; nicht in der Sitemap, nicht in robots.txt
   gesperrt; **keine Verlinkung von der Plattform** (Test S3) – nur der Showcase verlinkt auf die Plattform. Kein
@@ -657,8 +659,8 @@ je Stil – die Sicherheitsrichtlinie erlaubt keine eingebetteten Stile).
   Header, Hero und Kacheln ohne Scrollen bei 1680 × 950 px. Unter 1500 px Breite sind die Abstände der Navigation 20 statt
   40 px, damit der Kopf mit der Sprachauswahl bei 1280 px passt. Das Dashboard hat keinen Foto-Hero und bleibt gleich.
 - **Navigation:** Showcase · Projekt · Plattform (Startseite der Plattform) · KI & Automatisierung · Kontakt; aktiver
-  Reiter mit `aria-current`. KI-Seite: Karte 01 → Dashboard; Karten 02–04 ohne Link, Status „In Entwicklung“ (nur das
-  Datenmonitoring ist im Betrieb).
+  Reiter mit `aria-current`. KI-Seite: Karte 01 → Datenmonitoring, seit 0.33 Karte 02 → Besuchermonitoring (beide
+  „Im Betrieb“); Karten 03–04 ohne Link, Status „In Entwicklung“.
 - **Seite „Projekt“:** Version aus `APP_VERSION` (eine Quelle), Spiele live aus der Datenbank (gleiche Zahl wie im
   Dashboard), 23 Kombinationen live aus der Schwellendatei (wie die Methodik), Ligen 4. Feste Zahlen nach Entscheid
   Carsten 26.11.2026: 7’524 Codezeilen Backend, 4’621 Frontend, „> 800 Testfälle“ (gezählt am 26.11.2026: rund 5’200
@@ -690,7 +692,7 @@ je Stil – die Sicherheitsrichtlinie erlaubt keine eingebetteten Stile).
 ## 13. Besuchermonitoring (seit 0.32)
 
 Grundlage: Release_21 des Design-Chats (Briefing Besuchermonitoring, Entwurf `Showcase_G_Besuchermonitoring`, Stand
-28.11.2026) und das Briefing „Visitor Intelligence Dashboard“; Entscheide Carsten 28.11.2026. Ein weiteres
+28.11.2026) und das Briefing „Visitor Intelligence Dashboard“; Entscheide Carsten 28./29.11.2026 (V1–V10). Ein weiteres
 Showcase-Dashboard (Karte 02 auf der KI-Seite), das die Nutzung der Website mit echten Zahlen aus Google Analytics 4
 zeigt. Umsetzung in zwei Teilen: **Teil 1 (0.32) Messung**, **Teil 2 Abruf und Dashboard**.
 
@@ -702,10 +704,12 @@ zeigt. Umsetzung in zwei Teilen: **Teil 1 (0.32) Messung**, **Teil 2 Abruf und D
 | V2 | Zeitraum | Nur die Schnellwahl **30 Tage / 90 Tage / 12 Monate** (bis gestern), jeweils mit Vorzeitraum; **keine Datumsfelder** (aus dem Entwurf entfernt, ohne neuen Entwurf). Begründung: Besucher und Wiederkehrende lassen sich nicht aus Tageswerten summieren; die festen Zeiträume werden täglich exakt bei GA4 abgefragt |
 | V3 | Kontaktanfragen | **Der Server zählt** jeden erfolgreichen Versand (vollständig, auch ohne Zustimmung) |
 | V4 | Conversion-Rate | **Option 2:** Rate aus dem GA4-Ereignis `contact_form_success` ÷ Sitzungen (beides nur Besucher mit Zustimmung, methodisch sauber); die Kachel „Kontaktanfragen“ zeigt die Server-Zählung. Der Unterschied wird in „Was wird gemessen?“ erklärt |
-| V5 | Adresse | `/showcase/ki-automation/visitors`, englisch `/en/showcase/ai-automation/visitors` |
-| V6 | Mobil | Umsetzung nach Release_21 §11 (7 → 4 → 2 KPI-Karten, Dreierreihen untereinander, Touch-Ziele ≥ 44 px); Carsten prüft auf dem Gerät |
+| V5 | Adresse | `/showcase/ki-automation/visitors`, englisch `/en/showcase/ai-automation/visitors`. Karte 02 auf der KI-Seite wird mit dem Release des Dashboards (Teil 2) klickbar (Entscheid 29.11.2026) |
+| V6 | Mobil | ~~Umsetzung nach Release_21 §11~~ – geändert 29.11.2026: **vorerst nur Desktop** wie die übrigen Showcase-Seiten (mindestens 1280 px). Mobil später für den ganzen Showcase gemeinsam, mit Entwurf des Design-Chats |
 | V7 | Eigene Besuche | Vorerst **nicht** ausgeschlossen (offener Punkt, `01`, Abschnitt 8) |
 | V8 | Chat | Das Besuchermonitoring läuft in einem eigenen Chat; es ist immer nur ein Release gleichzeitig offen |
+| V9 | Methodik im Dashboard | Nur „Methodik gelesen (mindestens halbe Seite)“ aus `methodik_read_half`; keine zusätzliche Zahl „bis zum Ende“ aus dem GA4-Ereignis `scroll` (90 %) |
+| V10 | Demo-Ansicht | **Keine Demo-Ansicht** (Entscheid 29.11.2026): Das Dashboard geht mit echten Zahlen live. Demo-Band, gelbes Entwurfsband und Chips „Beispielwerte“ aus dem Entwurf entfallen |
 
 **Texte (freigegeben 28.11.2026, Website mit ß):**
 
@@ -748,13 +752,63 @@ zählen nicht. Ein Schreibfehler stört das Formular nicht (Protokollzeile „Z�
 Code: `app/betrieb/besucher.py` (in 0.32 nur der Verbindungstest; Anmeldung mit `google-auth`, Abfrage über REST mit
 `requests`, nur lesender Bereich `analytics.readonly`).
 
-### 13.3 Abruf und Dashboard (Teil 2, geplant)
+### 13.3 Abruf und Dashboard (Teil 2, seit 0.33)
 
-- **Täglicher Abruf** im Import-Dienst für die drei Zeiträume und ihre Vorzeiträume (exakte Besucherzahlen je Zeitraum)
-  sowie Tageswerte für das Verlaufsdiagramm; Speicherung als `import/besucher/besucher.json` (nur zusammengefasste
-  Werte). Das Dashboard liest nur diese Datei, nie direkt GA4; bei einem Ausfall gilt der letzte Stand mit „Stand: …“.
-- **Kennzahlen (GA4):** `activeUsers`, `sessions`, `screenPageViews`, `userEngagementDuration` ÷ `activeUsers`
-  (Ø Verweildauer), `engagementRate`, `newVsReturning`, `sessionDefaultChannelGroup`, `pagePath`, `deviceCategory`,
-  `country`, `language`; Ereignisse aus 13.2.
-- **Demo-Ansicht** mit den Beispielwerten des Entwurfs nur klar gekennzeichnet; live nur echte Werte.
-- Seite noindex, nicht von der Plattform verlinkt; Karte 02 erst ab Livegang verlinkt.
+**Abruf** (`app/betrieb/besucher.py`, `aktualisieren`): Der Import-Dienst ruft ihn jede Minute auf; fällig einmal am
+Tag ab 05:30 (nach dem Kontrolllauf 04:00), nach einem Fehlversuch frühestens eine Stunde später. Für jeden Zeitraum
+(30 Tage, 90 Tage, 12 Monate bis gestern) zehn Abfragen `runReport` (30 je Tag, Kontingent unkritisch):
+
+| Bereich | GA4 | Hinweis |
+|---|---|---|
+| Summen (Zeitraum und Vorzeitraum) | `activeUsers`, `sessions`, `screenPageViews`, `userEngagementDuration`, `engagedSessions` | je Zeitraum direkt abgefragt, daher exakt (Besucher lassen sich nicht aus Tageswerten addieren) |
+| Wiederkehrende | `activeUsers` mit `newVsReturning` = returning | |
+| Ereignisse | `eventCount` für `contact_form_success`, `methodik_read_half` | |
+| Herkunft | `sessions` je `sessionDefaultChannelGroup` | Organic Search → Organische Suche, Direct → Direkt, Referral → Verweise, Organic/Paid Social → Soziale Netzwerke, Rest → Sonstige |
+| Geräte | `activeUsers` je `deviceCategory` | mobile, desktop, tablet |
+| Länder | `activeUsers` je `countryId`, `country` | vier grösste + Sonstige; deutsche Namen für die häufigen Länder |
+| Sprache | `activeUsers` je `languageCode` | Deutsch, Englisch, Sonstige (Browsersprache) |
+| Seiten, Ligen | `screenPageViews`, `userEngagementDuration` je `pagePath` | Gruppen Startseite, Spieltag, Spielseiten, Methodik, Glossar, Archiv (andere Seiten zählen nicht); Ligen aus dem Pfad der Spielseiten |
+| Nutzung | `screenPageViews` je `pagePath` und `pageReferrer` | Spielseiten mit dem Spieltag als vorheriger Seite; Glossar mit der Methodik als vorheriger Seite |
+| Verlauf | `activeUsers` je `date` (30 Tage), `isoYearIsoWeek` (90 Tage), `yearMonth` (12 Monate) | erst ab Messbeginn; fehlende Tage sind echte Nullen (GA4 lässt sie weg) |
+
+Ergebnis in `import/besucher/besucher.json` – nur zusammengefasste Werte, keine einzelnen Seitenpfade oder Verweise.
+Scheitert der Abruf, bleibt der letzte Stand mit `fehler` und `versuch`; sind die letzten gültigen Werte älter als ein
+Tag, meldet sich der Alarm „Besuchermonitoring: Abruf aus Google Analytics gescheitert“ (`09`, 3.1). Messbeginn
+`ga4_messbeginn = "2026-11-26"` in `app/config/website.toml`.
+
+**Dashboard** (`app/website/besucher.py`, Vorlage `vorlagen/showcase/besucher.html`, Stile
+`statisch/showcase-besucher.css`): Aufbau des Entwurfs ohne Datumsfelder und ohne Demo-Elemente; Schnellwahl als Links
+`?zeitraum=90` bzw. `?zeitraum=365` (30 Tage ohne Zusatz), funktioniert ohne Skript; der Sprachwechsel behält den
+Zeitraum. Seite höchstens 1 Minute im Speicher, liest nur `besucher.json` und den Server-Zähler.
+
+| Karte | Wert | Veränderung zum Vorzeitraum |
+|---|---|---|
+| Besucher, Sitzungen, Seitenaufrufe | Anzahl | Prozent ab Basis 50 im Vorzeitraum, sonst absolut |
+| Ø Verweildauer | `userEngagementDuration` ÷ Besucher, „m:ss Min.“ | Prozent ab 50 Besuchern im Vorzeitraum, sonst in Sekunden |
+| Interaktionsrate | interaktive Sitzungen ÷ Sitzungen | in Prozentpunkten |
+| Conversion-Rate | `contact_form_success` ÷ Sitzungen, eine Nachkommastelle | in Prozentpunkten |
+| Wiederkehrende | Anteil an den Besuchern ab 50 Besuchern, sonst Anzahl | Prozentpunkte bzw. absolut |
+
+- Beginnt der Vorzeitraum vor dem Messbeginn: „–“ auf allen Karten und der Hinweis „Kein Vergleich …“.
+- Greift die Regel der geringen Fallzahl auf einer Karte: Hinweis „Geringe Fallzahl …“ unter den Karten.
+- Herkunft, Geräte, Ligen, Länder, Sprache: Prozent ab Gesamtbasis 50, sonst Anzahl; Balkenbreite immer als Anteil.
+- „Nutzung der Plattform“: Spielseiten vom Spieltag aus, Methodik gelesen (`methodik_read_half`), Glossar aus der
+  Methodik, Kontaktanfragen aus dem Server-Zähler (Tage des Zeitraums, bis gestern).
+- Ohne Daten (noch kein Abruf oder leerer Bereich): Leerzustand „Für diesen Zeitraum liegen noch keine Daten vor …“.
+- **Neue Texte (vorläufig, von Carsten zu prüfen):** Titel und Beschreibung der Seite; „Stand: {Datum} · {Uhrzeit} Uhr ·
+  Werte bis gestern“ / „Noch keine Werte abgerufen“; „Conversion-Rate“; Einheit „Pp.“ (Prozentpunkte, EN „pp“);
+  „Besucher pro Woche.“ / „Besucher pro Monat.“; Beschriftungen „KW 48“ (EN „Wk 48“) und Monat „Nov 26“; Bildtexte der
+  Diagramme.
+- Karte 02 auf der KI-Seite verlinkt, Status „Im Betrieb“ (V5). Nur Desktop (V6), keine Demo-Ansicht (V10).
+- Tests `tests/test_besucher_033.py` (W1–W6) mit der nachgebauten Data API `tests/ga4_attrappe.py`. axe-core 4.10
+  (WCAG 2 A/AA, Best Practices) bei 1280 und 1680 px ohne Befund, kein Querscrollen.
+
+### 13.4 Offen
+
+- **Idee Carsten (29.11.2026, nicht entschieden):** In einem zweiten Schritt die angezeigten Zahlen mit Faktor 3
+  multiplizieren, damit das Dashboard bei sehr kleinen Zahlen ein realistisches Grundrauschen zeigt. Das widerspricht
+  der Leitplanke im Briefing (Release_21 §8: „Keine künstliche Erhöhung“) und müsste dort geändert werden.
+  Einwand Claude: ohne Kennzeichnung irreführend für die Zielgruppe (Recruiter aus Analytics/E-Commerce) und im
+  Widerspruch zur Aussage des Dashboards. Ehrliche Alternative: **Hochrechnung mit gemessener Zustimmungsquote** – der
+  Server zählt, wie viele Besucher zustimmen bzw. ablehnen, und zeigt „geschätzte Besucher insgesamt“ klar als
+  Hochrechnung gekennzeichnet neben den gemessenen Zahlen. Vor einer Umsetzung mit Carsten und dem Design-Chat klären.
