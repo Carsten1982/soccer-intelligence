@@ -416,6 +416,11 @@ def betrieb_pruefen(base: Path, data_dir: Path, now: datetime, senden=None) -> N
         kennzahlen.aktualisieren(base, E.BACKUP_DIR, local)
     except Exception:  # noqa: BLE001
         traceback.print_exc()
+    try:                                                  # seit 0.33: Besucherzahlen aus GA4 (Besuchermonitoring)
+        from betrieb import besucher
+        besucher.aktualisieren(base, local)
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
     try:
         state = load_state(base)
         versuch = state.get("statusmail_versuch")

@@ -100,12 +100,14 @@ def test_s2_karten(dienst):
     assert karten == [("projekt", "/vorschau/showcase/project"), ("plattform", "/vorschau/de/"),
                       ("ki", "/vorschau/showcase/ki-automation")]
     ki = _seite(dienst, "/showcase/ki-automation").inhalt.decode()
-    assert re.findall(r'<a id="([\w-]+)" class="sg-card', ki) == ["datenmonitoring"]
+    # seit 0.33 ist auch das Besuchermonitoring (Karte 02) im Betrieb und verlinkt
+    assert re.findall(r'<a id="([\w-]+)" class="sg-card', ki) == ["datenmonitoring", "besuchermonitoring"]
     assert 'href="/vorschau/showcase/ki-automation/data"' in ki
-    for kid in ("besuchermonitoring", "seo-agent", "competitor-agent"):
+    assert 'href="/vorschau/showcase/ki-automation/visitors"' in ki
+    for kid in ("seo-agent", "competitor-agent"):
         assert f'<div id="{kid}" class="sg-card' in ki
-    assert ki.count("sc-chip-live") == 1 and ki.count("sc-chip-dev") == 3
-    assert "● Im Betrieb" in ki and ki.count("○ In Entwicklung") == 3
+    assert ki.count("sc-chip-live") == 2 and ki.count("sc-chip-dev") == 2
+    assert ki.count("● Im Betrieb") == 2 and ki.count("○ In Entwicklung") == 2
     daten = _seite(dienst, "/showcase/ki-automation/data").inhalt.decode()
     assert 'href="/vorschau/showcase/ki-automation"' in daten                   # Rücklink
 

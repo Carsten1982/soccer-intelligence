@@ -219,9 +219,11 @@ def beantworten(pfad: str, query: str, daten: Daten = DATEN, cookies: str | None
     sc = SC.erkennen(rest)                                   # Showcase (seit 0.30): nie im Index, nie zwischen Nutzern
     if sc:                                                   # unterschiedlich; höchstens 1 Minute alt
         seite, lang = sc
-        schluessel = ("showcase", id(daten), seite, lang, zp.jetzt.replace(second=0, microsecond=0), W.VORSCHAU,
+        zr = ((werte.get("zeitraum") or [""])[0] or "") if seite == "besucher" else ""   # seit 0.33: 30 / 90 / 365
+        zr = zr if zr in ("30", "90", "365") else ""
+        schluessel = ("showcase", id(daten), seite, lang, zr, zp.jetzt.replace(second=0, microsecond=0), W.VORSCHAU,
                       (W.BILDER / SC.FOTO).is_file(), (W.BILDER / SC.VORSCHAU_BILD[lang]).is_file())
-        a = SEITEN.holen(schluessel, lambda: _html(200, SC.html(seite, lang, k, daten, zp.jetzt)))
+        a = SEITEN.holen(schluessel, lambda: _html(200, SC.html(seite, lang, k, daten, zp.jetzt, zr)))
         kopf = {**a.kopf, "X-Robots-Tag": "noindex, nofollow"}
         if not W.VORSCHAU:
             kopf["Cache-Control"] = "public, max-age=60"

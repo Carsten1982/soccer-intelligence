@@ -5,6 +5,24 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 01.12.2026 – Version 0.33: Besuchermonitoring, Teil 2 Dashboard (Release_21)
+
+- **Claude** · Täglicher Abruf aus GA4 im Import-Dienst (`betrieb/besucher.py`, ab 05:30, drei Zeiträume mit Vorzeitraum je direkt abgefragt, Verlauf ab Messbeginn 26.11.2026, nur zusammengefasste Werte in `import/besucher/besucher.json`; bei Fehlern bleibt der letzte Stand, neuer Versuch nach einer Stunde); Befehl `python -m betrieb.besucher abrufen`; Alarm „Besuchermonitoring: Abruf gescheitert“ (`docs/09`, 3.1).
+- **Claude** · Dashboard `/showcase/ki-automation/visitors` und `/en/showcase/ai-automation/visitors` nach dem Entwurf (Release_21), ohne Datumsfelder und Demo-Elemente, Conversion-Rate statt Absprungrate, Regeln geringe Fallzahl (Basis 50, Raten in Prozentpunkten), Leerzustände; Stile als Klassen (`showcase-besucher.css`); Karte 02 verlinkt und „Im Betrieb“. Neue Texte vorläufig (`docs/08`, 13.3).
+- **Claude** · Tests W1–W6 (`tests/test_besucher_033.py`) mit nachgebauter Data API (`tests/ga4_attrappe.py`); `test_showcase_030.py` und `test_release_031.py` angepasst. axe-core ohne Befund (1280 und 1680 px). Bereinigungsliste (`01`, 8.1) geprüft: keine offenen Punkte.
+
+## 29.11.2026 – Besuchermonitoring: Entscheide vor Teil 2
+
+- **Carsten** · Benutzerdefinierte Dimension `cta` in GA4 angelegt. Entscheide: Karte 02 mit dem Release des Dashboards klickbar (V5); vorerst nur Desktop (V6 geändert); keine Demo-Ansicht, Start mit echten Zahlen (V10). Idee „Zahlen × 3“ für später festgehalten, nicht entschieden (`docs/08_Website.md`, 13.4).
+- **Claude** · `08`, Abschnitt 13 nachgeführt; Rückmeldung an den Design-Chat zu Release_21 erstellt (nicht im Repository); Einwand zur Idee „× 3“ und Alternative Hochrechnung mit Zustimmungsquote festgehalten.
+
+## 28.11.2026 – Version 0.32 eingespielt und geprüft
+
+- **Carsten** · Version 0.32 eingespielt (`e496019`, Pull Request #37), 881 Tests bestanden. Die Prüfung von GA4 lief noch nicht mit (beim Einspielen gilt die bisherige Fassung von `einspielen.sh`); von Hand: zuerst „Data API nicht aktiviert“, nach dem Aktivieren im Cloud-Projekt „GA4-Zugriff in Ordnung“ (letzte 7 Tage: 15 Besucher, 42 Sitzungen, 169 Seitenaufrufe).
+- **Carsten** · Im Browser geprüft: `cta_click`, `methodik_read_half` und `contact_form_success` in der Echtzeit-Ansicht, je einmal; Neuladen der Bestätigung und falsche Rechenaufgabe zählen nicht; Zähler mit genau einer Zeile (Zeit, Sprache).
+- **Carsten** · 0.31 wurde am Donnerstag, 26.11.2026, eingespielt. Entscheid V9: Methodik im Dashboard nur „mindestens halbe Seite“.
+- **Claude** · Stand nachgetragen (`01`, Abschnitt 0 und 6.8; 0.31 in der Versionstabelle; `08`, V9): Hinweis, dass die GA4-Prüfung beim Einspielen erst ab 0.33 erscheint.
+
 ## 28.11.2026 – Version 0.32: Besuchermonitoring, Teil 1 Messung (Release_21)
 
 - **Carsten** · Paket Release_21 des Design-Chats (Entwurf Besuchermonitoring) und Briefing „Visitor Intelligence Dashboard“ übergeben. Entscheide V1–V8 (`docs/08_Website.md`, Abschnitt 13.1): Reihe des Entwurfs mit Conversion-Rate statt Absprungrate; nur Schnellwahl 30/90 Tage/12 Monate ohne Datumsfelder; Server zählt die Kontaktanfragen; Conversion-Rate aus dem GA4-Ereignis (Option 2); Adresse `/showcase/ki-automation/visitors`; Mobil nach Release_21 §11; eigene Besuche vorerst nicht ausgeschlossen; eigener Chat. Texte für geringe Fallzahl, Vorzeitraum, Leerzustand und Einwilligung freigegeben.

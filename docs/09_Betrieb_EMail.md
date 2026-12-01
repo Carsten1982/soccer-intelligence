@@ -76,6 +76,7 @@ der Mailversand noch nicht eingerichtet, sagt das Skript das und schickt nichts.
 | Entscheid offen *(Frage F4)* | Ein Spiel wird zurückgehalten und wartet auf den Entscheid (`06`, 10.2, Regel 4) | Warnung |
 | Statistik fehlt dauerhaft | Ein Spiel hat 7 Tage nach dem Spiel noch fehlende Werte (`06`, Abschnitt 10) | Warnung |
 | Laufzeit endet | Ohne automatische Verlängerung (API-Abo): 30 Tage vorher Warnung, 7 Tage vorher Kritisch. Mit automatischer Verlängerung (VPS, Domain, Postfach): 14 Tage vorher Warnung „Bitte prüfen, ob verlängert wurde, und das neue Datum in `laufzeiten.toml` nachtragen“ (die Datei kennt eine Verlängerung nicht von selbst) | Warnung / Kritisch |
+| Besuchermonitoring: Abruf gescheitert *(seit 0.33)* | Der tägliche Abruf aus Google Analytics scheitert, und die letzten gültigen Werte sind älter als ein Tag (oder es gibt noch keine). Der Text nennt die Ursache (`08`, 13.3; Prüfung `01`, 6.8) | Warnung |
 
 ### 3.2 Server-Alarme (Prüfskript auf dem Server)
 
