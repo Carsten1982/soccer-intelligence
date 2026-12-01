@@ -37,6 +37,7 @@ def test_c1_container_ohne_root():
     zeile = skript.index('chown -R 10001:10001 "$ORDNER"')
     assert zeile < skript.index("docker compose up -d --build")                 # vor dem Neubau
     assert "for ORDNER in data import backup geheim" in skript and "chmod 700 geheim" in skript
+    assert 'if [ "$(id -u)" = 0 ]; then' in skript                              # ohne root (GitHub) übersprungen
     assert "chmod -R a+rX website-bilder" in skript
 
 
