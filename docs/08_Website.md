@@ -803,6 +803,19 @@ Zeitraum. Seite höchstens 1 Minute im Speicher, liest nur `besucher.json` und d
 - Tests `tests/test_besucher_033.py` (W1–W6) mit der nachgebauten Data API `tests/ga4_attrappe.py`. axe-core 4.10
   (WCAG 2 A/AA, Best Practices) bei 1280 und 1680 px ohne Befund, kein Querscrollen.
 
+**Seit 0.34 (Release_21 Nachtrag 2, Entwurf v590, Entscheide Carsten 01.12.2026):**
+- Kennzahl „Conversion-Rate“ heisst **„Kontaktformular-Conversion“** (EN „Contact form conversion“), Definition
+  unverändert; alle sieben Beschriftungen gleich hoch (zwei Zeilen, `min-height` 2.5em), die Zahlen stehen auf einer Linie.
+- **Hinweis zur Messdauer** unter der Zeitraum-Leiste bis zum Datum `ga4_vergleich_ab` in `app/config/website.toml`
+  (26.01.2027, Carsten schrieb 26.01.2026, gemeint 2027): „Analytics ist noch neu – Vergleiche folgen“, „Gemessen seit
+  {Messbeginn} ({X} Tage). Vergleich mit dem Vorzeitraum ab 26.01.2027.“ (X = Messtage bis gestern einschliesslich
+  Starttag, „1 Tag“ in der Einzahl), Fortschrittsbalken Messtage ÷ Tage bis zum Vergleichsdatum. Solange er steht: alle
+  Veränderungen „–“ (grau), Zeile „Vergleich mit Vorzeitraum: noch nicht möglich“, keine Hinweise „Geringe Fallzahl“ /
+  „Kein Vergleich“. Im Leerzustand kein Hinweis. Ab dem 26.01.2027 gelten wieder die Regeln oben (Vorzeitraum
+  unvollständig → „–“ und „Kein Vergleich“, bei 90 Tagen und 12 Monaten noch länger).
+- Datumsangaben im Dashboard Deutsch mit führenden Nullen (`01.11.2026`).
+- Tests B1, B2 in `tests/test_release_034.py`; axe-core DE/EN bei 1280 und 1680 px ohne Befund, kein Querscrollen.
+
 ### 13.4 Offen
 
 - **Idee Carsten (29.11.2026, nicht entschieden):** In einem zweiten Schritt die angezeigten Zahlen mit Faktor 3

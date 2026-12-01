@@ -96,3 +96,68 @@ def test_k1_ki_seite_ohne_untertitel(dienst, pfad, lang):
     ki = json.loads((app / "texte" / f"{lang}.json").read_text(encoding="utf-8"))["showcase"]["ki"]
     assert "gA_s" not in ki and "gB_s" not in ki and {"gA", "gA_h", "gB", "gB_h"} <= ki.keys()
     assert ".sx-106{" not in (app / "statisch" / "showcase-entwurf.css").read_text(encoding="utf-8")
+
+
+# --- B Besuchermonitoring, Nachtrag 2 (Release_21, Entwurf v590): Hinweis zur Messdauer, Kontaktformular-Conversion -
+
+def _besucher(tmp_path, messbeginn=None):
+    import json
+    from test_besucher_033 import _abruf
+    _abruf(tmp_path)
+    if messbeginn:
+        datei = tmp_path / "besucher" / "besucher.json"
+        d = json.loads(datei.read_text())
+        d["messbeginn"] = messbeginn
+        datei.write_text(json.dumps(d))
+
+
+def test_b1_hinweis_zur_messdauer(tmp_path):
+    from datetime import date
+    from website import besucher as BM
+    from website.texte import t
+    _besucher(tmp_path, messbeginn="2025-01-01")                 # Vorzeitraum vollständig: ohne Hinweis gäbe es ▲
+    m = BM.ansicht(tmp_path, "de", "30", lambda iso: iso, heute=date(2026, 12, 1))
+    md = m["messdauer"]
+    assert md["titel"] == "Analytics ist noch neu – Vergleiche folgen"
+    assert md["von"] == "01.01.2025" and md["bis"] == "26.01.2027"
+    assert {k["aenderung"] for k in m["kpis"]} == {"–"}           # alle Kennzahlen „–“
+    assert m["hinweise"] == []                                     # weder „Geringe Fallzahl“ noch „Kein Vergleich“
+    assert m["zeile"]["vergleich"] == "Vergleich mit Vorzeitraum: noch nicht möglich"
+    # echter Messbeginn 26.11.2026: am 01.12. sind es 5 Tage (26.–30.11.), 5 von 61 Tagen ≈ 8 %
+    m = BM.messdauer("2026-11-26", date(2026, 12, 1), "de")
+    assert m["text"] == "Gemessen seit 26.11.2026 (5 Tage). Vergleich mit dem Vorzeitraum ab 26.01.2027."
+    assert m["breite"] == 8
+    assert BM.messdauer("2026-11-26", date(2026, 11, 28), "de")["text"].startswith("Gemessen seit 26.11.2026 (2 Tage)")
+    assert "(1 Tag)" in BM.messdauer("2026-11-26", date(2026, 11, 27), "de")["text"]
+    en = BM.messdauer("2026-11-26", date(2026, 12, 1), "en")
+    assert en["titel"] == "Analytics is still new – comparisons will follow"
+    assert en["text"] == "Measured since 26 Nov 2026 (5 days). Comparison with the previous period from 26 Jan 2027."
+    assert "(1 day)" in BM.messdauer("2026-11-26", date(2026, 11, 27), "en")["text"]
+    # ab dem 26.01.2027 weg; danach gelten wieder die normalen Regeln
+    assert BM.messdauer("2026-11-26", date(2027, 1, 26), "de") is None
+    m = BM.ansicht(tmp_path, "de", "30", lambda iso: iso, heute=date(2027, 1, 26))
+    assert m["messdauer"] is None and t("showcase.besucher.gering", "de") in m["hinweise"]
+    assert any(k["aenderung"] != "–" for k in m["kpis"])
+
+
+def test_b1_kein_hinweis_im_leerzustand(tmp_path):
+    from datetime import date
+    from website import besucher as BM
+    m = BM.ansicht(tmp_path, "de", "30", lambda iso: iso, heute=date(2026, 12, 1))
+    assert m["messdauer"] is None and not m["daten"]
+
+
+def test_b2_seite_mit_hinweis_und_conversion(dienst, tmp_path):
+    import re
+    dienst.import_dir = tmp_path
+    _besucher(tmp_path)
+    vorschau.SEITEN.leeren()
+    html = vorschau.beantworten("/vorschau/showcase/ki-automation/visitors", "datum=2026-12-01", dienst).inhalt.decode()
+    assert 'role="note" class="bx-mess"' in html and "Analytics ist noch neu – Vergleiche folgen" in html
+    assert re.search(r'class="bx-mess-fuellung bw-\d+"', html) and "style=" not in html
+    assert ">Kontaktformular-Conversion<" in html and "Conversion-Rate<" not in html
+    assert 'class="bx-29 bx-29-leer">–<' in html
+    assert html.index("bx-mess") > html.index('class="bx-15"')     # unter der Zeitraum-Leiste, ausserhalb davon
+    vorschau.SEITEN.leeren()
+    en = vorschau.beantworten("/vorschau/en/showcase/ai-automation/visitors", "datum=2026-12-01", dienst).inhalt.decode()
+    assert ">Contact form conversion<" in en and "Compared with previous period: not yet available" in en

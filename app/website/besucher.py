@@ -74,8 +74,8 @@ def _dauer(sekunden: float | None) -> str:
 
 def _datum(iso: str, lang: str, jahr: bool = True) -> str:
     d = date.fromisoformat(iso)
-    if lang == "de":
-        return f"{d.day}.{d.month}.{d.year}" if jahr else f"{d.day}.{d.month}."
+    if lang == "de":                                         # seit 0.34 mit führenden Nullen (Release_21 Nachtrag 2)
+        return f"{d:%d.%m.%Y}" if jahr else f"{d:%d.%m.}"
     return f"{d.day} {MONATE['en'][d.month - 1]} {d.year}" if jahr else f"{d.day} {MONATE['en'][d.month - 1]}"
 
 
@@ -184,8 +184,28 @@ def ring(werte: list[float]) -> list[dict]:
 
 # --- Gesamte Ansicht ------------------------------------------------------------------------------------------------
 
-def ansicht(import_dir: Path, lang: str, zr: str, jetzt_text) -> dict:
-    """Alle Werte der Seite für den Zeitraum zr („30“, „90“, „365“). jetzt_text(datetime-iso) formatiert den Stand."""
+def messdauer(beginn: str | None, heute: date | None, lang: str) -> dict | None:
+    """Hinweis zur Messdauer (seit 0.34, Release_21 Nachtrag 2): bis zum Datum ga4_vergleich_ab (website.toml) ein
+    Streifen „Analytics ist noch neu – Vergleiche folgen“ mit Messtagen bis gestern (einschliesslich Starttag) und
+    Fortschritt bis zum Vergleichsdatum; danach None. Hängt nur am Datum, nicht an der Datenlage."""
+    from betrieb.besucher import messbeginn
+    ab = messbeginn(schluessel="ga4_vergleich_ab")
+    if not beginn or not heute or not ab or heute >= ab:
+        return None
+    start = date.fromisoformat(beginn)
+    tage = max((heute - timedelta(days=1) - start).days + 1, 0)
+    gesamt = max((ab - start).days, 1)
+    tx = lambda k, **w: t(f"showcase.besucher.{k}", lang, **w)   # noqa: E731
+    return {"titel": tx("mess_titel"),
+            "text": tx("mess_text", datum=_datum(beginn, lang), tage=tx("mess_tag" if tage == 1 else "mess_tage", n=tage),
+                       ab=_datum(ab.isoformat(), lang)),
+            "von": _datum(beginn, lang), "bis": _datum(ab.isoformat(), lang),
+            "breite": min(100, max(0, round(tage / gesamt * 100)))}
+
+
+def ansicht(import_dir: Path, lang: str, zr: str, jetzt_text, heute: date | None = None) -> dict:
+    """Alle Werte der Seite für den Zeitraum zr („30“, „90“, „365“). jetzt_text(datetime-iso) formatiert den Stand;
+    heute: Tag der Anzeige (für den Hinweis zur Messdauer, seit 0.34)."""
     tx = lambda k, **w: t(f"showcase.besucher.{k}", lang, **w)   # noqa: E731
     zr = zr if zr in ZEITRAEUME else STANDARD
     daten = _json(Path(import_dir) / "besucher" / "besucher.json") or {}
@@ -198,7 +218,7 @@ def ansicht(import_dir: Path, lang: str, zr: str, jetzt_text) -> dict:
     m: dict = {"zr": zr, "stand": tx("stand", zeit=jetzt_text(daten["zeit"])) if daten.get("zeit") else tx("stand_fehlt"),
                "leer": tx("leer", datum=_datum(beginn, lang) if beginn else "–"), "hinweise": []}
     if not z:                                                # noch kein Abruf: überall der Leerzustand
-        m.update(daten=False, kpis=[], zeile=None, einwilligung=tx("einwilligung"), verlauf=None, herkunft=[],
+        m.update(daten=False, messdauer=None, kpis=[], zeile=None, einwilligung=tx("einwilligung"), verlauf=None, herkunft=[],
                  geraete=None, seiten=[], ligen=[], laender=[], sprachen=[], nutzung=None)
         return m
     a = z["summen"].get("a") or {}
@@ -207,7 +227,14 @@ def ansicht(import_dir: Path, lang: str, zr: str, jetzt_text) -> dict:
     m["daten"] = bool(a.get("besucher"))
     m["zeile"] = {"wahl": tx(f"r{zr}"), "zeitraum": f"{_datum(z['von'], lang)} – {_datum(z['bis'], lang)}",
                   "vergleich": tx("cmp", von=_datum(z["vor_von"], lang), bis=_datum(z["vor_bis"], lang))}
-    if not vergleich:
+    # Seit 0.34 (Nachtrag 2): Solange der Hinweis zur Messdauer steht, keine Veränderungen („–“ grau), Zeile
+    # „noch nicht möglich“ und keine Hinweise „Geringe Fallzahl“ / „Kein Vergleich“ (sonst doppelt). Im Leerzustand
+    # erscheint der Hinweis nicht.
+    m["messdauer"] = messdauer(beginn, heute, lang) if m["daten"] else None
+    if m["messdauer"]:
+        vergleich = False
+        m["zeile"]["vergleich"] = tx("cmp_noch_nicht")
+    elif not vergleich:
         m["hinweise"].append(tx("kein_vergleich"))
 
     def rate(werte: dict, zaehler: str) -> float | None:
@@ -244,7 +271,7 @@ def ansicht(import_dir: Path, lang: str, zr: str, jetzt_text) -> dict:
     gering |= g
     kpis.append({"key": "k7", "label": tx("k7"), "wert": text, "aenderung": aenderung})
     m["kpis"] = kpis
-    if gering:
+    if gering and not m["messdauer"]:
         m["hinweise"].append(tx("gering"))
     m["einwilligung"] = tx("einwilligung")
 

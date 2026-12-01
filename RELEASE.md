@@ -1,4 +1,4 @@
-# Release: Version 0.34 – Startseite nach Browsersprache, Partien im Importprotokoll
+# Release: Version 0.34 – Startseite nach Browsersprache, Partien im Importprotokoll, Showcase-Anpassungen
 
 **Stand:** 01.12.2026 · Version 0.34 · Befund und Entscheide Carsten 01.12.2026
 
@@ -16,8 +16,15 @@
   „Läufe heute“). Gilt auch für die bereits gelaufenen Einträge.
 - **Showcase, Seite „KI-Agenten & Automatisierung“** (Release_22, Entwurf 588): Die beiden Untertitel rechts
   neben „Monitoring“ und „KI-Agenten“ entfallen (Deutsch und Englisch); Überschriften und Karten bleiben.
+- **Showcase, Besuchermonitoring** (Release_21 Nachtrag 2, Entwurf v590):
+  - Kennzahl „Conversion-Rate“ heisst jetzt **„Kontaktformular-Conversion“**; alle Kennzahl-Beschriftungen sind gleich
+    hoch, die Zahlen stehen auf einer Linie.
+  - Neuer Hinweis unter der Zeitraum-Leiste: „Analytics ist noch neu – Vergleiche folgen“ mit Messtagen und
+    Fortschrittsbalken bis zum 26.01.2027. Bis dahin stehen bei allen Kennzahlen „–“ statt Veränderungen, und die Zeile
+    heisst „Vergleich mit Vorzeitraum: noch nicht möglich“. Der Hinweis verschwindet am 26.01.2027 von selbst.
+  - Datumsangaben im Dashboard mit führenden Nullen (01.11.2026).
 - Alle anderen Adressen sind unverändert. Die Wahl im Sprachmenü wird nicht gespeichert (kein neues Cookie).
-- **Reihenfolge:** zuerst Version 0.33 (Dashboard Besuchermonitoring) zusammenführen und einspielen, danach 0.34.
+- Setzt Version 0.33 voraus (ist in diesem Stand enthalten).
 
 ## Einspielen
 
@@ -43,4 +50,7 @@ bash /docker/football-dashboard/tools/einspielen.sh github
 3. `https://soccer-intelligence.com/de/` und `/en/` direkt aufrufen: bleiben unverändert in ihrer Sprache.
 4. `https://soccer-intelligence.com/showcase/ki-automation` und `/en/showcase/ai-automation`: neben „Monitoring“ und
    „KI-Agenten“ steht rechts kein Satz mehr, die Karten darunter sind unverändert.
-5. Dashboard → „Datenimport/API“ → „Protokoll der letzten 14 Tage“: Bei „nach dem Spiel“ stehen die Partien.
+5. `https://soccer-intelligence.com/showcase/ki-automation/visitors`: Streifen „Analytics ist noch neu – Vergleiche
+   folgen“ mit „Gemessen seit 26.11.2026 (X Tage)“ (X = Tage bis gestern) und Balken; bei allen Kennzahlen „–“;
+   „Kontaktformular-Conversion“ zweizeilig, Zahlen auf einer Linie. Englisch unter `/en/showcase/ai-automation/visitors`.
+6. Dashboard → „Datenimport/API“ → „Protokoll der letzten 14 Tage“: Bei „nach dem Spiel“ stehen die Partien.

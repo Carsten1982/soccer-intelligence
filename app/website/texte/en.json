@@ -1003,7 +1003,7 @@
       "einwilligung": "Only visits with analytics consent are counted. Contact requests are counted in full by the server.",
       "title": "Visitor monitoring: Soccer Intelligence | Carsten Thiele",
       "description": "Visitors and usage of Soccer Intelligence at a glance – real, summarised figures from Google Analytics.",
-      "k6": "Conversion rate",
+      "k6": "Contact form conversion",
       "stand": "As of: {zeit} · figures up to yesterday",
       "stand_fehlt": "No figures retrieved yet",
       "pp": "pp",
@@ -1015,7 +1015,12 @@
       "p1alt_w": "Visitors per week",
       "p1alt_m": "Visitors per month",
       "p3alt": "Share of devices",
-      "kw": "Wk {n}"
+      "kw": "Wk {n}",
+      "cmp_noch_nicht": "Compared with previous period: not yet available",
+      "mess_titel": "Analytics is still new – comparisons will follow",
+      "mess_text": "Measured since {datum} ({tage}). Comparison with the previous period from {ab}.",
+      "mess_tag": "{n} day",
+      "mess_tage": "{n} days"
     }
   }
 }
