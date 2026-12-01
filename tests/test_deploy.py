@@ -151,7 +151,8 @@ def test_password_script_hash_matches_app():
 # --- Einspiel-Skripte (seit 09.11.2026): nur unser Container, nie data/ ---------------------------------------
 
 SCRIPTS = [ROOT / "tools" / "einspielen.sh", ROOT / "tools" / "zurueck.sh"]
-OUR_SERVICES = {"football-dashboard", "soccer-import", "soccer-vorschau", "soccer-website"}   # seit 0.27 die Website
+OUR_SERVICES = {"football-dashboard", "soccer-import", "soccer-vorschau", "soccer-website",
+                "soccer-placeholder"}   # seit 0.27 die Website, seit 0.35 die Platzhalterseite (stoppen, Rückweg)
 
 
 @pytest.mark.parametrize("script", SCRIPTS, ids=lambda p: p.name)
@@ -165,6 +166,8 @@ def test_release_scripts_touch_only_our_container(script):
     for line in code.splitlines():
         if "docker compose stop" in line:                          # seit 0.27: Rückweg stoppt nur die eigene Website
             assert set(line.split("docker compose stop", 1)[1].split(">")[0].split()) <= OUR_SERVICES, line
+        elif "--profile rueckweg up -d soccer-placeholder" in line:   # seit 0.35: Rückweg startet die Platzhalterseite
+            assert line.count("docker compose") == 2 and "soccer-placeholder" in line, line
         elif "docker compose" in line:
             assert "up -d --build football-dashboard" in line, line     # nur unsere Services (seit 0.14 auch Import)
             assert set(line.split("--build", 1)[1].split(">")[0].split()) <= OUR_SERVICES, line

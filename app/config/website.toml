@@ -10,6 +10,9 @@
 index_ab = "2026-11-26T00:00"   # Livegang (Entscheid Carsten 25.11.2026)
 seiten_ab_saison = "2025/2026"
 index_min_kennzahlen = 6
+# spiele_index_saison  Seit 0.35 (Entscheid Carsten 01.12.2026): Spielseiten dieser und späterer Saisons dürfen auch
+#                   mit Anstoss vor index_ab in den Index (die übrigen Bedingungen bleiben). Leer = nur ab index_ab.
+spiele_index_saison = "2026/2027"
 
 # Google Analytics 4 (seit 0.28, Entscheid Carsten 25./26.11.2026): Mess-ID (öffentliche Kennung, steht später in jeder
 # Seite). Gemessen wird nur auf der öffentlichen Website, nie in der Vorschau, und erst nach Zustimmung im Cookie-Hinweis.

@@ -176,7 +176,9 @@ Regeln:
   angestossen wird). **Archivseiten der laufenden Saison** sind je Liga indexierbar und in der Sitemap, auch die
   Spieltage vor dem Livegang (Entscheid Carsten 25.11.2026, Punkt 1a); Archivseiten früherer Saisons bleiben
   `noindex,follow` und ausserhalb der Sitemap. Die laufende Saison ist die neueste Saison im Spielplan der Liga.
-  Spielseiten folgen weiter ihrer eigenen Regel (Anstoss ab `index_ab`).
+  Spielseiten folgen ihrer eigenen Regel (Anstoss ab `index_ab`); **seit 0.35** (Entscheid Carsten 01.12.2026) gilt
+  diese Bedingung nicht für Spiele der Saison `spiele_index_saison` (2026/27) und späterer – die übrigen Bedingungen
+  (Index-Fenster oder gespielt, kein ausschliessender Status, mindestens 6 von 8 Kennzahlen) bleiben.
 - **Kopfbereich:** Title und Description je Seite (Spielseite je Zustand, Description höchstens 155 Zeichen: zuerst auf
   eine Kennzahl, dann ohne Signalqualität kürzen, notfalls am Wortende), `canonical`, `hreflang` de/en/x-default (= de),
   Open Graph (`og:locale` de_CH/en_GB, Bild `og-image.png`), Twitter-Karte, JSON-LD: Startseite Organization + WebSite,

@@ -176,6 +176,9 @@ services:
       - "traefik.http.services.soccerweb.loadbalancer.server.port=8080"
 
   soccer-placeholder:
+    # Seit 0.35 nicht mehr im Normalbetrieb (die Website beantwortet /): startet nur mit dem Profil „rueckweg“,
+    # z. B. wenn tools/zurueck.sh auf einen Stand vor dem Livegang zurückgeht.
+    profiles: ["rueckweg"]
     image: nginx:1.27-alpine
     container_name: soccer-placeholder
     restart: unless-stopped

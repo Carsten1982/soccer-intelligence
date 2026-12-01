@@ -161,3 +161,4 @@ def test_b2_seite_mit_hinweis_und_conversion(dienst, tmp_path):
     vorschau.SEITEN.leeren()
     en = vorschau.beantworten("/vorschau/en/showcase/ai-automation/visitors", "datum=2026-12-01", dienst).inhalt.decode()
     assert ">Contact form conversion<" in en and "Compared with previous period: not yet available" in en
+
