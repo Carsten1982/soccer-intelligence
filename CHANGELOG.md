@@ -5,6 +5,15 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 01.12.2026 – Version 0.35: Ganze Saison im Index, Betrieb
+
+- **Carsten** · Entscheide: Spielseiten der ganzen Saison 2026/27 in den Index; Punkte 1 (Datenrechte), 2 (Server aufräumen), 4 (Rundum-Prüfung), 6 (Glossar), 7 (Showcase-Zahlen) jetzt, die übrigen für später notieren.
+- **Claude** · `website/seo.py` und `config/website.toml` (`spiele_index_saison = "2026/2027"`): Spielseiten dieser und späterer Saisons auch mit Anstoss vor dem Livegang indexierbar, übrige Bedingungen unverändert. Test S1.
+- **Claude** · Container ohne root: `Dockerfile` mit Benutzer 10001; `tools/einspielen.sh` ordnet `data/`, `import/`, `backup/`, `geheim/` diesem Benutzer zu (`geheim/` 700/600, `website-bilder/` lesbar) und stoppt die Platzhalterseite; diese startet nur noch im Rückweg (Profil `rueckweg`). Tests C1, C2; Schutz-Test der Skripte angepasst.
+- **Claude** · Glossar DE: „letzte 10 Ligaspiele jeder Mannschaft“ (wie Methodik D1). Showcase „Projekt“: 9’771 / 5’938 Codezeilen, „> 950 Testfälle“ (gezählt am 01.12.2026).
+- **Claude** · Rundum-Prüfung, Teil statische Prüfung: ruff (Fehler, Bugbear, Vereinfachungen) über `app/`, `tools/`, `tests/`; behoben: unbenutzte Importe in `tools/ueberwachen.py`, offener Datei-Handle in `website/seo.py`. Übrige Hinweise geprüft (u. a. Schleifenvariable in `core/fixtures.py` ohne Fehlerwirkung, Cache-Schlüssel in `state.py` gewollt).
+- **Claude** · Datenrechte: football-data.co.uk erlaubt die Daten laut eigener Seite nur für private Personen; die Bedingungen von API-Football konnten nicht gelesen werden (Seite aus der Arbeitsumgebung gesperrt). Entscheid Carsten offen.
+
 ## 01.12.2026 – Version 0.34: Startseite nach Browsersprache, Partien im Importprotokoll
 
 - **Carsten** · Befund: `soccer-intelligence.com` öffnet immer Deutsch, auch mit englischem Browser. Entscheide: Browser ohne Deutsch und Englisch (z. B. Französisch) erhalten Englisch; die eigene Wahl im Sprachmenü wird nicht gespeichert (kein Cookie).

@@ -16,6 +16,7 @@ import tomllib
 from dataclasses import dataclass
 from datetime import date, datetime
 from functools import lru_cache
+from pathlib import Path
 
 from core.files import file_key
 
@@ -39,7 +40,7 @@ class Konfig:
 @lru_cache(maxsize=4)
 def _konfig(pfad: str, schluessel: tuple) -> Konfig:  # noqa: ARG001 - Teil des Cache-Schlüssels
     try:
-        daten = tomllib.loads(open(pfad, encoding="utf-8").read())
+        daten = tomllib.loads(Path(pfad).read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError):
         return Konfig()
     roh = str(daten.get("index_ab", "") or "").strip()

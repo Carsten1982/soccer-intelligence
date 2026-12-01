@@ -17,8 +17,6 @@ Nur Standardbibliothek (Python 3.8 oder neuer).
 
 from __future__ import annotations
 
-import json
-import os
 import shutil
 import subprocess
 import sys
