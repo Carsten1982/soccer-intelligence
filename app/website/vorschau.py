@@ -172,7 +172,8 @@ def _manifest(prefix: str) -> Antwort:
                    **{"Cache-Control": "public, max-age=86400"})
 
 
-def beantworten(pfad: str, query: str, daten: Daten = DATEN, cookies: str | None = None) -> Antwort:
+def beantworten(pfad: str, query: str, daten: Daten = DATEN, cookies: str | None = None,
+                sprachen: str | None = None) -> Antwort:
     """Antwort für einen Aufruf (ohne Netzwerk testbar)."""
     prefix = W.PREFIX.rstrip("/")
     if pfad == f"{prefix}/_gesund":
@@ -228,6 +229,12 @@ def beantworten(pfad: str, query: str, daten: Daten = DATEN, cookies: str | None
         b = Antwort(a.status, a.inhalt, **kopf)
         return b
 
+    if not [t for t in rest.split("/") if t]:
+        # Seit 0.32.1 (Entscheid Carsten 01.12.2026): / leitet nach der Browsersprache auf /de/ oder /en/ weiter –
+        # vorübergehend (302), weil das Ziel je Besucher verschieden ist (Vary: Accept-Language).
+        a = _weiter(f"{prefix}/{AD.browser_sprache(sprachen)}/", 302, q)
+        a.kopf["Vary"] = "Accept-Language"
+        return a
     erk = AD.erkennen(rest)
     if erk.weiter and erk.status in (301, 302) and (erk.ziel is None or erk.ziel.art != "spiel"):
         return _weiter(prefix + erk.weiter, erk.status, q)
@@ -361,7 +368,8 @@ class Handler(BaseHTTPRequestHandler):
     def _senden(self, kopf_nur: bool = False) -> None:
         teile = urlsplit(self.path)
         try:
-            a = beantworten(teile.path, teile.query, cookies=self.headers.get("Cookie"))
+            a = beantworten(teile.path, teile.query, cookies=self.headers.get("Cookie"),
+                            sprachen=self.headers.get("Accept-Language"))
         except Exception:  # noqa: BLE001 - jede Störung als Hinweisseite, Einzelheiten nur im Protokoll
             traceback.print_exc()
             try:

@@ -103,6 +103,32 @@ def _art_zum_wort(lang: str, wort: str) -> str | None:
     return next((art for art, w in W.PFADE.items() if w[lang] == wort), None)
 
 
+def browser_sprache(kopf: str | None) -> str:
+    """Sprache für die Startadresse / aus der Kopfzeile Accept-Language (seit 0.32.1, Entscheid Carsten 01.12.2026).
+
+    Die erste von Deutsch oder Englisch in der Reihenfolge des Browsers (Gewichte q beachtet) gewinnt; steht keine der
+    beiden darin (z. B. nur Französisch), Englisch. Ohne Kopfzeile (Suchmaschinen, Prüfskripte) die Standardsprache
+    Deutsch – wie x-default. Beispiele: „de-CH,de;q=0.9,en;q=0.8“ → de · „en-GB,en“ → en · „fr-CH,fr“ → en ·
+    „fr-CH,de;q=0.7“ → de."""
+    if not kopf or not kopf.strip():
+        return W.SPRACHE
+    eintraege = []
+    for i, teil in enumerate(kopf.split(",")):
+        tag, _, rest = teil.strip().partition(";")
+        q = 1.0
+        if rest.strip().startswith("q="):
+            try:
+                q = float(rest.strip()[2:])
+            except ValueError:
+                q = 0.0
+        if tag and q > 0:
+            eintraege.append((-q, i, tag.strip().lower().split("-")[0]))
+    for _, _, sprache in sorted(eintraege):
+        if sprache in W.SPRACHEN:
+            return sprache
+    return "en"
+
+
 def erkennen(rest: str) -> Erkannt:
     """rest = Pfad ohne Vorschau-Präfix, z. B. „/de/spieltag/bundesliga/“. Prüft nur die Form; ob es die Liga, den
     Spieltag oder die Spiel-ID gibt, entscheidet die Vorschau mit den Daten."""

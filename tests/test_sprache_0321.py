@@ -1,0 +1,58 @@
+"""Version 0.32.1: Startadresse / nach Browsersprache (Entscheid Carsten 01.12.2026, docs/08_Website.md, Abschnitt 3).
+
+L1 Die erste von Deutsch oder Englisch in der Reihenfolge des Browsers gewinnt (Gewichte q beachtet); keine der beiden
+   → Englisch; ohne Kopfzeile (Suchmaschinen, Prüfskripte) → Deutsch (wie x-default).
+L2 / leitet vorübergehend (302) weiter, mit Vary: Accept-Language und ohne Zwischenspeicher; Zeitreise bleibt erhalten.
+L3 Alle übrigen Adressen sind unverändert (keine Weiterleitung nach Browsersprache auf Unterseiten).
+"""
+
+from __future__ import annotations
+
+import pytest
+from test_website_021 import dienst  # noqa: F401 - Fixture
+
+from website import adressen as AD
+from website import einstellungen as W
+from website import vorschau
+
+
+@pytest.mark.parametrize("kopf, sprache", [
+    (None, "de"), ("", "de"), ("   ", "de"),
+    ("de-CH,de;q=0.9,en;q=0.8", "de"), ("de", "de"), ("de-AT", "de"),
+    ("en-GB,en;q=0.9", "en"), ("en-US", "en"), ("EN", "en"),
+    ("en-US,en;q=0.9,de;q=0.8", "en"), ("de;q=0.5,en;q=0.8", "en"),
+    ("fr-CH,fr;q=0.9", "en"), ("it-IT", "en"), ("es-ES,es;q=0.9,pt;q=0.5", "en"),
+    ("fr-CH,fr;q=0.9,de;q=0.7,en;q=0.5", "de"), ("fr-CH,fr;q=0.9,en;q=0.7,de;q=0.5", "en"),
+    ("*", "en"), ("de;q=0,en", "en"), ("de;q=abc,fr", "en"),
+])
+def test_l1_browser_sprache(kopf, sprache):
+    assert AD.browser_sprache(kopf) == sprache
+
+
+@pytest.mark.parametrize("kopf, ziel", [(None, "/de/"), ("en-GB,en;q=0.9", "/en/"), ("fr-FR", "/en/"),
+                                        ("de-CH,de;q=0.9", "/de/")])
+def test_l2_weiterleitung(dienst, monkeypatch, kopf, ziel):
+    for prefix, pfad in (("/vorschau/", "/vorschau/"), ("/vorschau/", "/vorschau")):
+        vorschau.SEITEN.leeren()
+        a = vorschau.beantworten(pfad, "", dienst, sprachen=kopf)
+        assert a.status == 302 and a.kopf["Location"] == "/vorschau" + ziel
+        assert a.kopf["Vary"] == "Accept-Language" and a.kopf["Cache-Control"] == "no-store"
+    a = vorschau.beantworten("/vorschau/", "datum=2026-10-03", dienst, sprachen=kopf)
+    assert a.kopf["Location"] == f"/vorschau{ziel}?datum=2026-10-03"
+    monkeypatch.setattr(W, "PREFIX", "")
+    monkeypatch.setattr(W, "VORSCHAU", False)
+    a = vorschau.beantworten("/", "", dienst, sprachen=kopf)
+    assert a.status == 302 and a.kopf["Location"] == ziel
+
+
+def test_l3_unterseiten_unveraendert(dienst):
+    for pfad in ("/vorschau/de/", "/vorschau/de/methodik/"):
+        assert vorschau.beantworten(pfad, "", dienst, sprachen="en-GB").status == 200
+    a = vorschau.beantworten("/vorschau/de/methodik", "", dienst, sprachen="en-GB")
+    assert a.status == 301 and a.kopf["Location"] == "/vorschau/de/methodik/"
+
+
+def test_l2_server_reicht_kopfzeile_weiter():
+    import inspect
+    quelle = inspect.getsource(vorschau.Handler._senden)
+    assert 'sprachen=self.headers.get("Accept-Language")' in quelle
