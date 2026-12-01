@@ -1,6 +1,6 @@
 # Soccer Intelligence – KPI-Regelwerk
 
-**Spezifikation v2.8** · Stand 19.11.2026 · Einstufung mit Signalqualität seit Version 0.19 (Begriff seit 0.20, bis dahin „Prognosewert“) · KPI 01–09 gültig und umgesetzt (KPI 05–09, zwei Nachkommastellen und Top-Anomalien über KPI 02–09 seit Etappe H, eingespielt 08.11.2026) · KPI 10–13 Entwurf (Abschnitt 10)
+**Spezifikation v2.9** · Stand 01.12.2026 · Einstufung mit Signalqualität seit Version 0.19 (Begriff seit 0.20, bis dahin „Prognosewert“) · KPI 01–09 gültig und umgesetzt (KPI 05–09, zwei Nachkommastellen und Top-Anomalien über KPI 02–09 seit Etappe H, eingespielt 08.11.2026) · KPI 10–13 Entwurf (Abschnitt 10)
 
 > **Massgebliche Quelle seit 31.10.2026.** Änderungen werden nur noch in dieser Datei gemacht, mit Datum in der Änderungshistorie bzw. im `CHANGELOG.md`.
 > Das Word-Dokument „Definition der Dashboard-KPIs (final)“ (Arbeitsstand 30.10.2026) liegt nur noch als Archiv im Ordner `word/` und wird nicht mehr gepflegt.
@@ -14,6 +14,7 @@ Abschnitt 8 sammelt offene Punkte.
 | Datum | Änderung | Abschnitt |
 |---|---|---|
 | 27.10.2026 | Erstfassung KPIs 01–04 | alle |
+| 01.12.2026 | **v2.9** (Version 0.36, Entscheide Carsten 01.12.2026): Top Anomalien mit **Wetttyp-Mix** – höchstens zwei Einträge je KPI zusätzlich zum Liga-Mix; ist der beste KPI einer Begegnung schon zweimal vergeben, tritt sie mit dem nächstbesten an; nach einem Übersprung kommen nur Einträge mit Signalqualität „stark“ dazu, sonst wird ohne Grenzen aufgefüllt. Bestätigte Testfälle P23 (`tests/test_top.py`) und W15 (`tests/test_website.py`) mit neuen Erwartungswerten | 2.6 |
 | 19.11.2026 | **v2.8** (Version 0.20, Entscheidungen Carsten 19.11.2026): Begriff **Signalqualität stark / mittel / gering** statt „Prognosewert hoch / mittel / gering“ (Regeln und Zahlen unverändert; Vollvergleich: alle Werte gleich, nur „hoch“ → „stark“); Top Anomalien: gespielte Spiele bleiben mit den Werten ihres Schnappschusses in der Liste, kein Nachrücken | 2.2, 2.6, 11.3 |
 | 18.11.2026 | **v2.7** (Version 0.19, Spezifikation und Freigabe Carsten 18.11.2026): **Auffälligkeit und Prognosewert** statt leicht/stark – Schwellen je Liga, KPI und Richtung mit Prognosewert hoch/mittel/gering (23 Kombinationen), Herleitung über die Sensitivitätsanalyse (Funktioniert mit Rand > +2 Pp., Stabilität, Prognosewert, Schwellenvorschlag); Top-Anomalien nach Prognosewert mit Liga-Mix; offener Punkt 17 erledigt | 2.2, 2.3, 2.5, 2.6, 8, 11 |
 | 14.11.2026 | **v2.6** (Version 0.13, Festlegung Carsten): neue gültige Schwellen aus der Sensitivitätsanalyse – je KPI positiv und negativ getrennt, KPI 03 je Liga (feste Marke 2,5); Sensitivitätsanalyse bewertet auch die starke Schwelle (vier Zeilen je KPI), Grundquote heisst im Tab „Vergleichsgruppe (alle Spiele)“; Rangfolge der Top-Anomalien unverändert. Keine Änderung an KPI-Formeln, Rundung oder Testfällen (diese gelten weiter mit ±20/±35) | 2.2, 2.6, 11 |
@@ -206,8 +207,17 @@ Auffälligkeit.
    Begegnungen in der Spielplan-Datei.
 4. Pro Begegnung höchstens ein Eintrag: der KPI mit der höchsten Signalqualität, dann der grössten Abweichung; bei
    Gleichstand der KPI mit der kleineren Nummer.
-5. **Liga-Mix:** höchstens zwei Einträge je Liga. Nur wenn danach weniger als vier gewählt sind, wird mit den
-   übersprungenen Begegnungen in derselben Rangfolge aufgefüllt.
+5. **Liga-Mix und Wetttyp-Mix** (Wetttyp-Mix seit 0.36, Entscheide Carsten 01.12.2026): höchstens zwei Einträge je
+   Liga und höchstens zwei je KPI (Wetttyp). Die Auswahl geht die auffälligen KPIs aller Begegnungen in der Rangfolge
+   nach 1–3 durch:
+   - Ist der beste KPI einer Begegnung schon zweimal vergeben, tritt die Begegnung mit ihrem **nächstbesten**
+     auffälligen KPI an (an dessen Platz in der Rangfolge).
+   - Sobald ein Eintrag wegen einer der beiden Grenzen übersprungen wurde, kommen nur noch Einträge mit der
+     Signalqualität **stark** dazu (Ersatz nur „stark“).
+   - Sind danach weniger als vier gewählt, wird **ohne Grenzen** in derselben Rangfolge aufgefüllt (eine Begegnung
+     dann mit ihrem besten KPI nach 4), z. B. mit einem dritten Eintrag „Über 2,5 Tore“ oder einer dritten Begegnung
+     derselben Liga.
+   - Bis 0.35 galt nur der Liga-Mix, und jede Begegnung, die nicht übersprungen wurde, ersetzte den Übersprung.
 6. Höchstens vier Einträge; mit „gering“ wird aufgefüllt, bis vier erreicht sind. Gibt es weniger Auffälligkeiten,
    werden weniger angezeigt (Hinweis „Aktuell nur x auffällige Spiele.“); nie mit nicht auffälligen Begegnungen auffüllen.
    Steht ein Eintrag „gering“ in der Liste, erscheint „Ergänzt mit Spielen geringer Verlässlichkeit.“

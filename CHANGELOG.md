@@ -5,6 +5,18 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 01.12.2026 – Version 0.36: Wetttyp-Mix der Top Anomalien
+
+- **Carsten** · Befund: Auf der Startseite stehen nur Wetten „Über 2,5 Tore“. Entscheide: höchstens zwei Spiele je Liga
+  und höchstens zwei gleiche Wetttypen; ist der beste Wetttyp einer Begegnung vergeben, zählt ihre nächstbeste
+  Auffälligkeit („Ja, nächstbeste“); Ersatz für einen Übersprung nur mit Signalqualität „stark“, sonst Auffüllen
+  ohne Grenzen („Nur stark“). Beim Einspielen auch die ausstehenden Server-Updates einspielen und neu starten.
+- **Claude** · `core/top.py` (`select_top`, `MAX_PER_KPI = 2`): Wetttyp-Mix zusätzlich zum Liga-Mix; Auswahl über alle
+  auffälligen Kennzahlen je Begegnung in der Rangfolge, danach Auffüllen. Gilt für Dashboard und Startseite. Tests M1–M3
+  (`tests/test_release_036.py`). Bestätigte Testfälle **P23** und **W15** mit neuen Erwartungswerten (bisherige als
+  Kommentar). Regelwerk v2.9 (2.6), Dashboard-Briefing (Kapitel 5 und Text unter der Liste), `08` (Ranking, W15).
+  Text „Verteilung der Spiele“ im Dashboard ergänzt. Bereinigungsliste (`01`, 8.1) geprüft: keine offenen Punkte.
+
 ## 01.12.2026 – Version 0.34 eingespielt
 
 - **Carsten** · Version 0.34 eingespielt (`5f87688`, Pull Request #39), davor 0.33 (`295b3de`). Erster Lauf stoppte mit „/ antwortet mit 302 statt 301“: Das laufende Skript war noch die alte Fassung (liest sich vor dem Start ganz ein). Zweiter Lauf mit der neuen Fassung bestanden (952 Tests, `release.json` 0.34).

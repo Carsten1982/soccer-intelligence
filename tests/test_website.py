@@ -621,9 +621,11 @@ def test_w15_ranking_like_dashboard():
     assert s["zustand"] == "liste" and s["pause"] is None
     assert [(r["rang"], r["heim"], r["kpi"], r["stufe"], r["richtung"]) for r in s["ranking"]] == [
         (1, "K", "kpi08", "stark", "hoch"), (2, "A", "kpi03", "stark", "hoch"), (3, "C", "kpi05", "mittel", "tief"),
-        (4, "O", "kpi06", "mittel", "hoch")]          # verschoben und vorläufig nie; höchstens 4, einer je Spiel;
-    # Liga-Mix (seit 0.19): höchstens zwei je Liga – G (Bundesliga, dritter) weicht O (La Liga) trotz grösserer Abweichung
-    assert [r["id"] for r in s["ranking"]] == [301, 201, 202, 303] and s["ranking"][0]["liga"] == "la-liga"
+        (4, "G", "kpi09", "mittel", "hoch")]          # verschoben und vorläufig nie; höchstens 4, einer je Spiel;
+    # Liga-Mix: höchstens zwei je Liga. Seit 0.36 (Entscheid Carsten 01.12.2026) ersetzt nur ein „starker“ Eintrag den
+    # übersprungenen dritten der Bundesliga (G); O (La Liga) ist nur „mittel“, darum kommt G beim Auffüllen zurück.
+    # Bis 0.35: O statt G.
+    assert [r["heim"] for r in s["ranking"]] == ["K", "A", "C", "G"] and s["ranking"][0]["liga"] == "la-liga"
     html = seiten.start_html(s, seiten.Kontext())
     assert html.count('class="mc-card"') == 4 and 'href="/vorschau/de/spiel/la-liga/k-l-301/"' in html
     assert "La Liga · Spieltag 13" in html and "Bundesliga · Spieltag 10" in html and "+50,00 %" in html
@@ -631,7 +633,7 @@ def test_w15_ranking_like_dashboard():
     # seit 0.20 kein Nachrücken: A (Fr 20:30) ist gespielt und bleibt ausgegraut, C (15:30) läuft noch (bis + 2 h normal)
     s = start.start_daten(_start_daten(), zp("2026-11-21T16:00"))
     assert [(r["heim"], r["gespielt"], r["ergebnis"]) for r in s["ranking"]] == [
-        ("K", False, None), ("A", True, None), ("C", False, None), ("O", False, None)]
+        ("K", False, None), ("A", True, None), ("C", False, None), ("G", False, None)]
     html = seiten.start_html(s, seiten.Kontext())
     assert html.count("mc-card--gespielt") == 1 and '<span class="mc-status">Gespielt</span>' in html
     s = start.start_daten(_start_daten(ergebnisse={(S, "A", "B"): (2, 1)}), zp("2026-11-21T16:00"))

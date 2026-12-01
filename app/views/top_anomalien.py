@@ -17,7 +17,7 @@ from core import anzeige as A
 from core import schnappschuss as S
 from core.config import League
 from core.kpis import de_signed
-from core.top import LOW_HINT, MAX_ENTRIES, MAX_PER_LEAGUE, NO_ANOMALIES_TEXT, Candidate, TopEntry, has_low, select_top
+from core.top import LOW_HINT, MAX_ENTRIES, MAX_PER_KPI, MAX_PER_LEAGUE, NO_ANOMALIES_TEXT, Candidate, TopEntry, has_low, select_top
 from importer.einstellungen import IMPORT_DIR
 from state import (
     get_active_leagues, get_database, get_fixtures, get_results, get_round_kpis, last_import, now,
@@ -125,8 +125,10 @@ _WORDS = {1: "ein", 2: "zwei", 3: "drei", 4: "vier"}
 
 
 def selection_text() -> str:
-    """Text unter der Liste mit Zwischentiteln und Absätzen (Wortlaut Carsten 18.11.2026, Version 0.19.1)."""
+    """Text unter der Liste mit Zwischentiteln und Absätzen (Wortlaut Carsten 18.11.2026, Version 0.19.1; Absatz zur
+    Verteilung seit 0.36 mit dem Wetttyp-Mix, Entscheid Carsten 01.12.2026)."""
     per_league = _WORDS.get(MAX_PER_LEAGUE, str(MAX_PER_LEAGUE))
+    per_kpi = _WORDS.get(MAX_PER_KPI, str(MAX_PER_KPI))
     return (
         "**Berücksichtigte Spiele**\n\n"
         "Einbezogen werden die anstehenden Spieltage aller Ligen sowie Nachhol- und vorgezogene Spiele. Je Liga zählt "
@@ -139,8 +141,10 @@ def selection_text() -> str:
         "Die Auswahl erfolgt nach der Signalqualität: zuerst stark, dann mittel und zuletzt gering. Innerhalb jeder Stufe "
         "entscheidet die grösste Abweichung.\n\n"
         "**Verteilung der Spiele**\n\n"
-        "Pro Begegnung wird nur eine Auffälligkeit angezeigt – jene mit der höchsten Signalqualität.\n\n"
-        f"Pro Liga werden in der Regel höchstens {per_league} Spiele berücksichtigt. Gibt es in anderen Ligen nicht genügend "
-        "Auffälligkeiten, können weitere Spiele aus derselben Liga hinzukommen.\n\n"
+        "Pro Begegnung wird nur eine Auffälligkeit angezeigt – in der Regel jene mit der höchsten Signalqualität.\n\n"
+        f"Pro Liga werden in der Regel höchstens {per_league} Spiele berücksichtigt, ebenso höchstens {per_kpi} Spiele je "
+        "Kennzahl (Wetttyp). Ist eine Grenze erreicht, kommen nur noch Auffälligkeiten mit Signalqualität stark dazu – "
+        "bei einer Begegnung auch ihre nächstbeste Kennzahl. Gibt es davon nicht genügend, können weitere Spiele aus "
+        "derselben Liga oder mit derselben Kennzahl hinzukommen.\n\n"
         f"Maximale Anzahl: {MAX_ENTRIES} Spiele"
     )
