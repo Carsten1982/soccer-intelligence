@@ -127,6 +127,10 @@
 .sx-125{position:absolute;right:0;top:0;height:100%;width:55%;opacity:0.10} /* daten */
 .sx-126{position:absolute;left:0;right:0;bottom:0;height:140px;background:linear-gradient(0deg,rgba(63,160,40,0.35),rgba(63,160,40,0));pointer-events:none} /* daten */
 .sx-127{position:relative} /* daten */
+.sx-ov-z{position:relative} /* ki, projekt: Zurück-Link zur Übersichtsseite (Release_23, seit 0.37) */
+.sx-ov{display:inline-flex;align-items:center;gap:8px;min-height:36px;margin:-14px 0 10px;font-size:17px;font-weight:600;color:#E3EEE6;text-decoration:none}
+.sx-ov svg{flex:0 0 auto}
+.sx-ov:focus-visible{outline-color:#C6F26B;box-shadow:0 0 0 2px #0B3D2E}
 .sx-128{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:17px;font-weight:600;color:#E3EEE6;text-decoration:none} /* daten */
 .sx-129{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-top:40px} /* daten */
 .sx-130{font-size:22px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#C6F26B} /* daten */

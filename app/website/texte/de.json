@@ -686,6 +686,7 @@
     "_hinweis": "Showcase-Seiten (seit 0.30, Entwürfe Showcase_G*, Design 575). Englisch: eigene Übersetzung des Design-Chats, noch nicht geprüft und nicht freigeschaltet.",
     "kopf": {
       "nav_label": "Showcase",
+      "back_ov": "Zurück zur Übersichtsseite",
       "nav_showcase": "Showcase",
       "nav_projekt": "Projekt",
       "nav_plattform": "Plattform",
