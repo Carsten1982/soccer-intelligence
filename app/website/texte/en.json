@@ -686,6 +686,7 @@
     "_hinweis": "Showcase pages (since 0.30). English enabled in 0.31: texts per Release_16 (column English) with the review decisions of Release_18.",
     "kopf": {
       "nav_label": "Showcase",
+      "back_ov": "Back to overview page",
       "nav_showcase": "Showcase",
       "nav_projekt": "Project",
       "nav_plattform": "Platform",

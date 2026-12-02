@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 02.12.2026 – Version 0.37: Zurück-Link im Showcase
+
+- **Carsten** · Release_23 des Design-Chats (Entwurf 598) fürs nächste Release übergeben.
+- **Claude** · Showcase-Seiten KI und Projekt (DE/EN): Link „Zurück zur Übersichtsseite“ / „Back to overview page“ im Hero über der kleinen Überschrift, Ziel `/showcase` bzw. `/en/showcase` (`showcase.kopf.back_ov`, `.sx-ov` in `showcase-entwurf.css`, Fokusrahmen hellgrün). Hero bleibt 470 px hoch (gemessen bei 1280 und 1680 px). Release_23 Punkt A (Untertitel) ist seit 0.34, Punkt C (Karte 02 „Im Betrieb“ mit Link) seit 0.33 umgesetzt. Tests Z1–Z3 (`tests/test_release_037.py`). Bereinigungsliste (`01`, 8.1) geprüft: keine offenen Punkte.
+
 ## 01.12.2026 – Version 0.36 eingespielt, Server-Updates
 
 - **Carsten** · Version 0.36 eingespielt (`760a7d1`, Pull Request #41). Erster Lauf durch Verbindungsabbruch gestoppt; zweiter Lauf in `screen` setzte bei den Tests fort und bestand (960 Tests, Testmails, GA4 lesbar).
