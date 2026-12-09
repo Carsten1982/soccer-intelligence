@@ -377,7 +377,7 @@ Festhalten der Entscheide macht der Container `soccer-import`.
   „letzte 2 Spieltage“ bzw. montags „alle Spiele der Saison neu geprüft“, Basis der gültigen Datenbank.
   Kennzahlen: neue Spiele, korrigierte Werte, Spielplan: wichtige Änderungen (+ Anstosszeiten), Fehler, kritische Punkte /
   neue Warnungen.
-- **„Ihre Entscheidung“** (nur wenn nötig): späte Korrekturen der API (Spiel älter als 7 Tage) mit den Buttons
+- **„Ihre Entscheidung“** (nur wenn nötig): späte Korrekturen der API (Spiel älter als 14 Tage, bis 0.36: 7) mit den Buttons
   „API-Wert übernehmen“ / „bisherigen Wert behalten“; Endstand passt nicht zu den Tor-Ereignissen mit „Ergebnis auf dem
   Platz (Tor-Ereignisse)“ / „Endstand der API“. Ein Entscheid wird festgehalten und wirkt ab dem nächsten Lauf.
   Weitere kritische Punkte (Spiel verschwunden, Zuordnung, „noch nicht gespielt“ mit vergangenem Termin) als Warnung.

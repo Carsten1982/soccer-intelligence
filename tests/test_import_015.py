@@ -3,7 +3,7 @@
 
 Ohne Netz, mit den gespeicherten echten API-Antworten (Bundesliga 2026/27, Spieltag 9) und daraus abgeleiteten Fällen.
 Spielplan (I…): Status nur aus der API, Nachholspiel/vorgezogen, Termin bestätigt/Zeit offen/vorläufig, Hauptzeitraum.
-Ergebnisse (R…): Korrekturfenster 7 Tage, späte Korrekturen mit Entscheid, leere Werte überschreiben nie, Endstand gegen
+Ergebnisse (R…): Korrekturfenster 14 Tage (bis 0.36: 7), späte Korrekturen mit Entscheid, leere Werte überschreiben nie, Endstand gegen
 Tor-Ereignisse, gewertete Spiele, unbekannte Teams, verschwundene Spiele, Plausibilität, IDs über alle Ligen,
 Automatik nur bei unkritischen Fassungen, Zuordnungsdatei, Rohdaten-Aufbewahrung.
 """
@@ -259,7 +259,7 @@ def db_value(e, fid, column):
 
 @pytest.mark.langsam
 def test_correction_window_late_decision_and_empty_values(base_db, season_list, details, halves, tmp_path):
-    """R1: Korrekturen bis 7 Tage selbst; danach Entscheid per Button; ein leerer API-Wert überschreibt nie."""
+    """R1: Korrekturen bis 14 Tage selbst (seit 0.37, vorher 7); danach Entscheid per Button; ein leerer API-Wert überschreibt nie."""
     e = env(tmp_path, base_db)
     f0, f1 = sorted(details)[:2]
     r1 = run(e, datetime(2026, 11, 10, 4, 0, tzinfo=TZ), FakeApi(season_list, details, halves))   # Spieltag 9: 6.–8.11.
@@ -275,25 +275,32 @@ def test_correction_window_late_decision_and_empty_values(base_db, season_list, 
     assert not [c for c in r2["korrekturen"] if c["id"] == f1]
     take(e, r2, datetime(2026, 11, 11, 8, 0, tzinfo=TZ))
     assert db_value(e, f0, "Home Corners Full Time") == corners + 1
-    # nach 7 Tagen eingefroren: späte Korrektur wartet auf Entscheid
+    # Tag 10–12 (6.–8.11. → 18.11.): seit 0.37 noch im Korrekturfenster, wird selbst übernommen
+    d_mid = copy.deepcopy(details)
+    _stat(d_mid[f0], d_mid[f0]["teams"]["home"]["id"], "Corner Kicks", corners + 3)
+    r_mid = run(e, datetime(2026, 11, 18, 4, 0, tzinfo=TZ), FakeApi(season_list, d_mid, halves))   # nicht übernommen
+    assert not [c for c in r_mid["spaete_korrekturen"] if c["id"] == f0]
+    assert [c["art"] for c in r_mid["korrekturen"] if c["id"] == f0 and c["spalte"] == "Home Corners Full Time"] == [
+        "im Korrekturfenster"]
+    # nach 14 Tagen eingefroren: späte Korrektur wartet auf Entscheid
     d3 = copy.deepcopy(details)
     _stat(d3[f0], d3[f0]["teams"]["home"]["id"], "Corner Kicks", corners + 2)
-    r3 = run(e, datetime(2026, 11, 20, 4, 0, tzinfo=TZ), FakeApi(season_list, d3, halves))
+    r3 = run(e, datetime(2026, 11, 25, 4, 0, tzinfo=TZ), FakeApi(season_list, d3, halves))
     late = [c for c in r3["spaete_korrekturen"] if c["id"] == f0]
     assert late and late[0]["neu"] == corners + 2 and not [c for c in r3["korrekturen"] if c["id"] == f0]
     decide(e, art="korrektur", id=f0, liga="Bundesliga", spiel="x", spalte="Home Corners Full Time",
            api_wert=corners + 2, entscheid="uebernehmen")
     assert entscheide.lookup(entscheide.load(e["base"]), "korrektur", f0, "Home Corners Full Time", corners + 2) == "uebernehmen"
-    r4 = run(e, datetime(2026, 11, 21, 4, 0, tzinfo=TZ), FakeApi(season_list, d3, halves))
+    r4 = run(e, datetime(2026, 11, 26, 4, 0, tzinfo=TZ), FakeApi(season_list, d3, halves))
     assert [c["art"] for c in r4["korrekturen"] if c["id"] == f0] == ["Entscheid: übernommen"] and not r4["spaete_korrekturen"]
-    take(e, r4, datetime(2026, 11, 21, 8, 0, tzinfo=TZ))
+    take(e, r4, datetime(2026, 11, 26, 8, 0, tzinfo=TZ))
     assert db_value(e, f0, "Home Corners Full Time") == corners + 2
     assert list(e["backup"].glob("entscheidungen_*_vor_import.json"))                 # Entscheide gesichert
     # abgelehnt: dieser Wert wird nie wieder gefragt
     d5 = copy.deepcopy(details)
     _stat(d5[f0], d5[f0]["teams"]["home"]["id"], "Corner Kicks", corners + 5)
     decide(e, art="korrektur", id=f0, spalte="Home Corners Full Time", api_wert=corners + 5, entscheid="ablehnen")
-    r5 = run(e, datetime(2026, 11, 22, 4, 0, tzinfo=TZ), FakeApi(season_list, d5, halves))
+    r5 = run(e, datetime(2026, 11, 27, 4, 0, tzinfo=TZ), FakeApi(season_list, d5, halves))
     assert not [c for c in r5["spaete_korrekturen"] + r5["korrekturen"] if c["id"] == f0]
 
 
@@ -414,7 +421,7 @@ def test_daily_schedule_and_next_run():
     assert next_run(sat, {}).date() == date(2026, 11, 21)
     assert next_run(sat, {"letzter_lauf_tag": "2026-11-21"}) == datetime(2026, 11, 22, 4, 0, tzinfo=TZ)
     assert dienst.due({}, datetime(2026, 11, 22, 4, 0, tzinfo=TZ)) and not dienst.due({}, sat)
-    assert timedelta(days=E.CORRECTION_DAYS) == timedelta(days=7)
+    assert timedelta(days=E.CORRECTION_DAYS) == timedelta(days=14)          # seit 0.37 (Entscheid Carsten 09.12.2026)
 
 
 def test_main_period_sliding_window_equals_previous_version():

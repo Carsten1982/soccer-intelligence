@@ -258,7 +258,7 @@ und Prüfregeln aus `app/core/`. Kein Eingriff in Traefik oder andere Container;
 
 | Nr. | Thema | Regel |
 |---|---|---|
-| R1 | Korrekturen der API | **Korrekturfenster 7 Tage:** Ändert die API bis 7 Tage nach dem Spiel einen Wert, übernimmt der Import ihn selbst (auch im Automatikbetrieb). Danach ist das Spiel **eingefroren**: Eine Änderung erscheint im Reiter als „späte Korrektur“ mit zwei Buttons (übernehmen / bisherigen Wert behalten). Ein leerer Wert, der gefüllt wird, ist keine Korrektur und wird immer übernommen. Niemand schreibt von Hand in eine Datei: Die Entscheide hält der Dienst in `import/entscheidungen.json` fest (Backup mit jeder Übernahme), jeder Lauf wendet sie an, ein entschiedener Punkt wird nie wieder gefragt. |
+| R1 | Korrekturen der API | **Korrekturfenster 14 Tage** (seit 0.37, Entscheid Carsten 09.12.2026; bis 0.36: 7 Tage – zu viele Rückfragen zu normalen Nachträgen wie Ballbesitz je Halbzeit): Ändert die API bis 14 Tage nach dem Spiel einen Wert, übernimmt der Import ihn selbst (auch im Automatikbetrieb). Danach ist das Spiel **eingefroren**: Eine Änderung erscheint im Reiter als „späte Korrektur“ mit zwei Buttons (übernehmen / bisherigen Wert behalten). Ein leerer Wert, der gefüllt wird, ist keine Korrektur und wird immer übernommen. Niemand schreibt von Hand in eine Datei: Die Entscheide hält der Dienst in `import/entscheidungen.json` fest (Backup mit jeder Übernahme), jeder Lauf wendet sie an, ein entschiedener Punkt wird nie wieder gefragt. |
 | R2 | Gewertete Spiele | Die Datenbank führt das **Ergebnis auf dem Platz** (`02`). Nie ausgetragene Spiele (AWD/WO) kommen nicht in die Datenbank, stehen im Spielplan als `gewertet` und zählen bei der Vollständigkeit nicht als „fehlt“; ein Forfait-Ergebnis zählt **nicht** zur Formkurve. Die API meldet Wertungen auch als FT mit dem gewerteten Ergebnis (Verona – Roma 2020/21: FT 3:0, auf dem Platz 0:0). Darum: **Endstand muss zu den Tor-Ereignissen passen**, sonst wartet das Spiel (bzw. die Tor-Korrektur) auf einen Entscheid im Reiter: „Ergebnis auf dem Platz“ (Tore aus den Ereignissen) oder „Endstand der API“. Vollvergleich: 11'963 von 11'978 Spielen stimmen überein. |
 | R3 | Gelbe Karten | Zählweise (geprüft an 24'000 Teamwerten): **Gelb-Rot = 2 Gelbe Karten**, direkte Rote zählt nie als Gelbe; so zählen API-Statistik, Altbestand und football-data.co.uk. Ersatz aus den Ereignissen bei leerem API-Wert (E13) nur noch, wenn die Tor-Ereignisse zum Endstand passen (Ereignisse wirken vollständig). Festgehalten im KPI-Regelwerk, KPI 04. |
 | R4 | Fehlende Statistik | KPI-Regel unverändert (letzte 10 Spiele, Spiele ohne Wert fallen weg, Datenbasis und „vorläufig“). Der Bericht nennt bei offenen Spielen die fehlenden KPI-Felder. Die Variante „letzte 10 Spiele **mit** Wert“ ist für die KPI-Überarbeitung vorgemerkt (Regelwerk, Abschnitt 8). |
@@ -293,13 +293,13 @@ und Prüfregeln aus `app/core/`. Kein Eingriff in Traefik oder andere Container;
 3. **Übernahme:** Übernommen wird wie im Automatikbetrieb (R5), jetzt für jeden Lauf und ohne Testphase
    (`automatisch_ab` = Datum des Einspielens). Die Prüfschranke bleibt: Fehler → nichts wird geschrieben, die gültigen
    Dateien bleiben, Meldung im Reiter (ab 0.23 per Mail).
-4. **Kritische Spiele** (R5: Endstand passt nicht zu den Tor-Ereignissen, späte Korrektur nach 7 Tagen, Widerspruch
+4. **Kritische Spiele** (R5: Endstand passt nicht zu den Tor-Ereignissen, späte Korrektur nach 14 Tagen, Widerspruch
    in der Zuordnung, Spiel verschwindet aus der API-Liste): Heute sperren sie die ganze Fassung. **Vorschlag:** Nur das
    betroffene Spiel bzw. der betroffene Wert wird zurückgehalten und wartet im Reiter auf deinen Entscheid; alles
    andere wird übernommen. So blockiert ein einzelnes Spiel nicht den ganzen Spieltag. *(Frage F1)*
 5. **Fehlende Statistik:** Liefert die API kurz nach dem Spiel nur Endstand und Status, wird das Spiel mit leeren
    Werten geschrieben (wie heute, Abschnitt 10) und von der Wiederholung bzw. dem Kontrolllauf nachgefüllt. Fehlende
-   Werte zählen nie als 0. Korrekturen der API bis 7 Tage nach dem Spiel übernimmt jeder Lauf selbst (R1). Die
+   Werte zählen nie als 0. Korrekturen der API bis 14 Tage nach dem Spiel übernimmt jeder Lauf selbst (R1, bis 0.36: 7 Tage). Die
    Warnungen „Statistik fehlt“ und „Spieltag unvollständig“ sind direkt nach dem Spiel normal und **sperren die
    Übernahme nicht** (Nachprüfung 20.11.2026); sie bleiben im Bericht und im Bereich Datenqualität.
 6. **Schreiben:** Vor dem Tausch ein Backup; der Tausch geschieht in einem Schritt (neue Datei fertig geschrieben und
@@ -436,7 +436,7 @@ Nach dem Wechsel der Quelle, als eigener Schritt (Entscheidung Carsten 15.11.202
 | E18 | Erste Übernahme | **Entschieden 15.11.2026:** stellt die Teamnamen um und zeigt die vollständige Liste alt → neu. |
 | E19 | Neu holen | **Entschieden 15.11.2026:** je Lauf die letzten 2 Spieltage, montags die ganze Saison (Spiele mit API-ID). |
 | E20 | E-Mail-Benachrichtigung | **Später**, wenn alles läuft (Wunsch Carsten). |
-| E21 | Review Ergebnis-Import (R1–R9) | **Entschieden 15.11.2026:** Abschnitt 10.1 (Korrekturfenster 7 Tage und Entscheide per Button statt Handarbeit, Ergebnis auf dem Platz, Gelb-Rot = 2 Gelbe, Automatik nur unkritisch, Plausibilität mit Grenzen 30/10/25/9, Zuordnungsdatei, Rohdaten 12 Monate). |
+| E21 | Review Ergebnis-Import (R1–R9) | **Entschieden 15.11.2026:** Abschnitt 10.1 (Korrekturfenster 7 Tage – seit 0.37 14 Tage, Entscheid 09.12.2026 – und Entscheide per Button statt Handarbeit, Ergebnis auf dem Platz, Gelb-Rot = 2 Gelbe, Automatik nur unkritisch, Plausibilität mit Grenzen 30/10/25/9, Zuordnungsdatei, Rohdaten 12 Monate). |
 | E22 | Spielplan v2.1 (S1–S10, O1, O2) | **Entschieden 15.11.2026:** `07_Spielplan_Anzeige.md`. Import umgesetzt in 0.15, Anzeige folgt in 0.16 nach Designentwurf. |
 
 Alle Entscheidungen von Carsten am 15.11.2026.

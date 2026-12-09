@@ -9,7 +9,7 @@ Ablauf je Lauf:
 3. Neue beendete Spiele aufnehmen (id = API-Fixture-ID). Passt der Endstand nicht zu den Tor-Ereignissen, wartet das
    Spiel auf einen Entscheid im Reiter (R2).
 4. Spiele mit API-ID neu prüfen (letzte 2 Spieltage, montags die ganze Saison, unvollständige Statistik):
-   - bis 7 Tage nach dem Spiel übernimmt der Import Korrekturen selbst (Korrekturfenster, R1);
+   - bis 14 Tage nach dem Spiel übernimmt der Import Korrekturen selbst (Korrekturfenster, R1; bis 0.36: 7 Tage);
    - danach ist das Spiel eingefroren: Eine Änderung wird nur mit Entscheid übernommen;
    - ein leerer API-Wert überschreibt nie einen vorhandenen; der Altbestand (eigene IDs) wird nie verändert.
 5. Spielplan aus den Spiellisten erzeugen (Status nur aus der API, Hinweis, Termin, Vorsaison).

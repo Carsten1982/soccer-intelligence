@@ -622,6 +622,7 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
 | 0.32 | Besuchermonitoring, Teil 1 Messung (Abschnitt 13): drei eigene GA4-Ereignisse, Server-Zähler der Kontaktanfragen, Zugriff auf die GA4 Data API |
 | 0.33 | Besuchermonitoring, Teil 2 (Abschnitt 13.3): täglicher Abruf aus GA4, Dashboard `/showcase/ki-automation/visitors` (DE/EN), Karte 02 verlinkt |
 | 0.36 | „Die auffälligsten Spiele“ mit Wetttyp-Mix: höchstens zwei je Kennzahl, Ersatz nur „stark“ (Regelwerk 2.6) |
+| 0.37 | Showcase KI und Projekt: Zurück-Link zur Übersichtsseite (Release_23) |
 | später | Besuchermonitoring Teil 2 (Abruf und Dashboard), Rückblick für Fans |
 
 ## 12. Showcase-Seiten (seit 0.30)
@@ -664,6 +665,11 @@ je Stil – die Sicherheitsrichtlinie erlaubt keine eingebetteten Stile).
 - **Navigation:** Showcase · Projekt · Plattform (Startseite der Plattform) · KI & Automatisierung · Kontakt; aktiver
   Reiter mit `aria-current`. KI-Seite: Karte 01 → Datenmonitoring, seit 0.33 Karte 02 → Besuchermonitoring (beide
   „Im Betrieb“); Karten 03–04 ohne Link, Status „In Entwicklung“.
+- **Zurück-Link (seit 0.37, Release_23, Entwurf 598):** Seiten KI und Projekt haben im Hero über der kleinen Überschrift
+  „Zurück zur Übersichtsseite“ / „Back to overview page“ (Schlüssel `showcase.kopf.back_ov`) zur Showcase-Startseite der
+  Sprache (`/showcase`, `/en/showcase`); Darstellung wie der Zurück-Link der Dashboards (17 px, 600, #E3EEE6, Pfeil 22 px),
+  Fokusrahmen hellgrün auf Dunkelgrün. Der Link nutzt den oberen Innenabstand, der Hero bleibt 470 px hoch. Nicht auf der
+  Showcase-Startseite und den Dashboards (dort Link zur KI-Seite).
 - **Seite „Projekt“:** Version aus `APP_VERSION` (eine Quelle), Spiele live aus der Datenbank (gleiche Zahl wie im
   Dashboard), 23 Kombinationen live aus der Schwellendatei (wie die Methodik), Ligen 4. Feste Zahlen nach Entscheid
   Carsten 26.11.2026: 7’524 Codezeilen Backend, 4’621 Frontend, „> 800 Testfälle“ (gezählt am 26.11.2026: rund 5’200

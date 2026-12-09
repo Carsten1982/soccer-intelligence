@@ -12,7 +12,7 @@ Regeln: Entscheidungsprotokoll 19.11.2026, Nr. 2; Template-Briefing 3.4; `07_Spi
   geht, und als **nachträglich** markiert. So entstehen auch die Schnappschüsse der laufenden Saison und der Vorsaison
   (einmalig beim ersten Lauf). Gerechnet wird in beiden Fällen mit den Daten vor dem Spiel (Stichtag „Datum von“).
 - Das erste Ergebnis, das die Datenbank für ein Spiel liefert, wird ebenfalls einmal festgehalten. Weicht das
-  Ergebnis der Datenbank später davon ab (Korrektur der Quelle, bis 7 Tage), zeigt die Seite den neuen Endstand mit
+  Ergebnis der Datenbank später davon ab (Korrektur der Quelle, bis 14 Tage), zeigt die Seite den neuen Endstand mit
   dem Hinweis „Ergebnis nachträglich korrigiert“; die Werte bleiben die des Schnappschusses.
 
 Ablage: /import/schnappschuesse/<liga>/<saison>/<API-ID>.json und <API-ID>.ergebnis.json (<liga> = Adresse aus

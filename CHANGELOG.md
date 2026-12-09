@@ -5,6 +5,21 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 09.12.2026 – Version 0.37: Korrekturfenster 14 Tage
+
+- **Carsten** · Befund: Viele „späte Korrekturen“ (z. B. Ballbesitz je Halbzeit ±1) zum Freigeben von Hand, obwohl es normale Nachträge sind. Entscheid: Korrekturfenster R1 von 7 auf 14 Tage.
+- **Claude** · `importer/einstellungen.py` (`CORRECTION_DAYS = 14`), Texte im Dashboard folgen der Einstellung; `06` (R1, Abschnitt 10), `05`, `07`. Test R1 in `tests/test_import_015.py` angepasst (Korrektur an Tag 10–12 wird selbst übernommen, erst danach Entscheid).
+
+## 02.12.2026 – Version 0.37: Zurück-Link im Showcase
+
+- **Carsten** · Release_23 des Design-Chats (Entwurf 598) fürs nächste Release übergeben.
+- **Claude** · Showcase-Seiten KI und Projekt (DE/EN): Link „Zurück zur Übersichtsseite“ / „Back to overview page“ im Hero über der kleinen Überschrift, Ziel `/showcase` bzw. `/en/showcase` (`showcase.kopf.back_ov`, `.sx-ov` in `showcase-entwurf.css`, Fokusrahmen hellgrün). Hero bleibt 470 px hoch (gemessen bei 1280 und 1680 px). Release_23 Punkt A (Untertitel) ist seit 0.34, Punkt C (Karte 02 „Im Betrieb“ mit Link) seit 0.33 umgesetzt. Tests Z1–Z3 (`tests/test_release_037.py`). Bereinigungsliste (`01`, 8.1) geprüft: keine offenen Punkte.
+
+## 01.12.2026 – Version 0.36 eingespielt, Server-Updates
+
+- **Carsten** · Version 0.36 eingespielt (`760a7d1`, Pull Request #41). Erster Lauf durch Verbindungsabbruch gestoppt; zweiter Lauf in `screen` setzte bei den Tests fort und bestand (960 Tests, Testmails, GA4 lesbar).
+- **Carsten** · Server-Updates (`apt upgrade`, 20 Pakete, u. a. Docker, containerd, systemd) und Neustart: alle Container nach 2 Minuten wieder da, Adressen 302 / 200 / 401 (`/dashboard` 307 auf `/dashboard/`), kein Neustart mehr nötig; zurückgehalten bleibt nur `cloud-init` (auf dem Server gesperrt, bewusst nicht installieren).
+
 ## 01.12.2026 – Version 0.36: Wetttyp-Mix der Top Anomalien
 
 - **Carsten** · Befund: Auf der Startseite stehen nur Wetten „Über 2,5 Tore“. Entscheide: höchstens zwei Spiele je Liga
