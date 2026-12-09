@@ -5,6 +5,10 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 09.12.2026 – Version 0.37 eingespielt
+
+- **Carsten** · Version 0.37 eingespielt (`9433f67`, Pull Request #42), nach einem Verbindungsabbruch in `screen` fortgesetzt. 969 Tests bestanden, Adressen 302/200/200/401, Testmails, GA4 lesbar.
+
 ## 09.12.2026 – Version 0.37: Korrekturfenster 14 Tage
 
 - **Carsten** · Befund: Viele „späte Korrekturen“ (z. B. Ballbesitz je Halbzeit ±1) zum Freigeben von Hand, obwohl es normale Nachträge sind. Entscheid: Korrekturfenster R1 von 7 auf 14 Tage.
