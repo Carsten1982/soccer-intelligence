@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 09.12.2026 – Version 0.37: Korrekturfenster 14 Tage
+
+- **Carsten** · Befund: Viele „späte Korrekturen“ (z. B. Ballbesitz je Halbzeit ±1) zum Freigeben von Hand, obwohl es normale Nachträge sind. Entscheid: Korrekturfenster R1 von 7 auf 14 Tage.
+- **Claude** · `importer/einstellungen.py` (`CORRECTION_DAYS = 14`), Texte im Dashboard folgen der Einstellung; `06` (R1, Abschnitt 10), `05`, `07`. Test R1 in `tests/test_import_015.py` angepasst (Korrektur an Tag 10–12 wird selbst übernommen, erst danach Entscheid).
+
 ## 02.12.2026 – Version 0.37: Zurück-Link im Showcase
 
 - **Carsten** · Release_23 des Design-Chats (Entwurf 598) fürs nächste Release übergeben.

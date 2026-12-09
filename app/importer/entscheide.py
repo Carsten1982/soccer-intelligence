@@ -5,7 +5,7 @@ landet als Anfrage beim Dienst, der ihn hier festhält. Jeder Lauf wendet die En
 wird nie wieder gefragt.
 
 Arten:
-- „korrektur“: späte Änderung der API (Spiel älter als 7 Tage, „eingefroren“) an einem Wert.
+- „korrektur“: späte Änderung der API (Spiel älter als 14 Tage, „eingefroren“; bis 0.36: 7 Tage) an einem Wert.
   Entscheid „uebernehmen“ oder „ablehnen“, gilt für genau diesen API-Wert. Liefert die API später einen anderen Wert,
   wird wieder gefragt.
 - „endstand“: Endstand der API passt nicht zu den Tor-Ereignissen (z. B. Wertung am grünen Tisch).

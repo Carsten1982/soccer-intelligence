@@ -22,7 +22,8 @@ DAILY_LIMIT = 500             # eigene Obergrenze je Tag (Spezifikation, Abschni
 RUN_HOUR = 4                  # täglich um 04:00, auch am Wochenende (Spielplan v2.1, 3.7; bis 0.14: Mo–Fr)
 RECHECK_ROUNDS = 2            # die letzten 2 Spieltage je Lauf neu holen (Entscheidung Carsten 15.11.2026)
 OPEN_DAYS = 7                 # Statistik so lange nachholen, danach Warnung
-CORRECTION_DAYS = 7           # Korrekturfenster (R1): bis 7 Tage nach dem Spiel übernimmt der Import API-Korrekturen
+CORRECTION_DAYS = 14          # Korrekturfenster (R1): bis 14 Tage nach dem Spiel übernimmt der Import API-Korrekturen
+                              # (bis 0.36: 7 Tage; Entscheid Carsten 09.12.2026)
                               # selbst; danach ist ein Spiel „eingefroren“ und eine Änderung braucht einen Entscheid
 PLACEHOLDER_DAYS = 14         # Termin „vorläufig“ nur, wenn mehr als 14 Tage entfernt (Spielplan v2.1, S2)
 HISTORY_DAYS = 14             # Protokoll im Reiter
