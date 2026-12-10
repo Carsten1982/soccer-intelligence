@@ -192,3 +192,30 @@ def test_s4_bedingter_neustart(tmp_path, monkeypatch, noetig, offen, laeuft, gru
 def test_s4_main_kennt_aufruf(monkeypatch):
     monkeypatch.setattr(U, "neustart_wenn_noetig", lambda: "nicht nötig")
     assert U.main(["--neustart-wenn-noetig"]) == 0
+
+
+# --- 0.38.1 Lebenszeichen ----------------------------------------------------------------------------------------
+
+def test_s5_lebenszeichen_in_schweizer_zeit(tmp_path, monkeypatch):
+    """Fehlalarm 10.12.2026: Schweizer Zeit gegen die Server-Uhr (UTC) verglichen → Lebenszeichen 60 Minuten zu alt."""
+    datei = tmp_path / "lebenszeichen"
+    datei.write_text("")
+    assert abs(U.lebenszeichen_min(datei, U.schweizer_zeit())) < 1
+    import os
+    vor = datetime(2026, 7, 1, 10, 0, tzinfo=ZoneInfo("Europe/Zurich")).timestamp()
+    os.utime(datei, (vor, vor))
+    assert U.lebenszeichen_min(datei, datetime(2026, 7, 1, 10, 20)) == 20.0          # Sommerzeit
+    vor = datetime(2026, 12, 10, 8, 50, tzinfo=ZoneInfo("Europe/Zurich")).timestamp()
+    os.utime(datei, (vor, vor))
+    assert U.lebenszeichen_min(datei, datetime(2026, 12, 10, 9, 0)) == 10.0          # Winterzeit
+    assert U.lebenszeichen_min(tmp_path / "fehlt", T0) is None
+    # Unabhängig von der Zeitzone des Rechners (Server läuft in UTC)
+    import time
+    monkeypatch.setenv("TZ", "UTC")
+    time.tzset()
+    try:
+        datei.touch()
+        assert abs(U.lebenszeichen_min(datei, U.schweizer_zeit())) < 1
+    finally:
+        monkeypatch.undo()
+        time.tzset()
