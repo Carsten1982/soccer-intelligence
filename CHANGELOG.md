@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 10.12.2026 – Befunde im Betrieb, für 0.38 vorgemerkt
+
+- **Carsten** · Systemstatus „Warnung offen“: Alarm „Kontaktformular: Versand gescheitert“ (09.12.2026, 14:33). Ursache laut Meldung: Hostinger lehnte die Nachricht als Spam ab (`554 5.7.1 Spam message rejected`); eigener Test des Formulars funktioniert. Server neu gestartet (Hinweis „System restart required“ nach automatischen Updates).
+- **Claude** · Befund: Das Dashboard „Datenimport/API“ vergleicht die Zeit der Servermessung (UTC) mit Schweizer Zeit und meldet fälschlich „älter als 5 Minuten“. Beides für 0.38 vorgemerkt (`01`, Abschnitt 0).
+
 ## 09.12.2026 – Version 0.37 eingespielt
 
 - **Carsten** · Version 0.37 eingespielt (`9433f67`, Pull Request #42), nach einem Verbindungsabbruch in `screen` fortgesetzt. 969 Tests bestanden, Adressen 302/200/200/401, Testmails, GA4 lesbar.
