@@ -5,6 +5,10 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 10.12.2026 – Version 0.38.1 eingespielt
+
+- **Carsten** · Version 0.38.1 eingespielt (`59d6b37`, Pull Request #44). Tests, Neubau, Testmails und GA4 in Ordnung; die Abschlussfrage wurde durch einen Tippfehler nicht mit „j“ beantwortet (nur Meldung, der Stand läuft, nichts offen).
+
 ## 10.12.2026 – Version 0.38.1: Lebenszeichen in Schweizer Zeit
 
 - **Carsten** · Befund nach 0.38: Alarm „Import-Dienst meldet sich nicht“ (kritisch, seit 08:56), Showcase „Systemstatus: Störung“, obwohl `soccer-import` läuft.
