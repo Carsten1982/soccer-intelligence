@@ -9,6 +9,7 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 - **Carsten** · Version 0.38 eingespielt (`a71122f`, Pull Request #43). Tests bestanden, alle Container laufen, Adressen 302/200/200/401, 3 Testmails, GA4 lesbar, Prüfung im Browser in Ordnung.
 - **Carsten** · Zeitplan-Eintrag für den bedingten Neustart eingerichtet (`30 1 * * 2 … --neustart-wenn-noetig`); vorher geprüft: keine Aufgaben von n8n oder article-generator um diese Zeit, die Docker-Aufräumjobs in `/etc/cron.d` stören nicht.
+- **Carsten** · Ubuntu Pro (kostenloses persönliches Abo) angehängt: ESM Apps, ESM Infra und Livepatch aktiv. Token danach erneuert empfohlen (stand kurz im Chat, nicht in Git).
 
 ## 10.12.2026 – Version 0.38: Befunde im Betrieb
 
