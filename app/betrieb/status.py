@@ -27,6 +27,27 @@ def _laden(url: str) -> str:
         return r.read().decode("utf-8", "replace")
 
 
+def update_zeilen(u: dict | None, neustart: dict | None) -> list[str]:
+    """Seit 0.38 (Entscheid Carsten 10.12.2026): Updates, Neustart, Livepatch in der Statusmail."""
+    if not u:
+        return []
+    if u.get("bereit") is None:
+        upd = "unbekannt"
+    elif u["bereit"] == 0:
+        upd = "keine bereit"
+    else:
+        upd = f'{u["bereit"]} bereit (davon {u.get("sicherheit") or 0} Sicherheit) – bei Gelegenheit einspielen (01, Abschnitt 6.9)'
+    out = [f"- Updates: {upd}"]
+    n = u.get("neustart")
+    out.append(f'- Neustart nötig seit {datetime.fromisoformat(n["seit"]):%d.%m. %H:%M}' if n else "- Kein Neustart nötig")
+    out.append({True: "- Livepatch aktiv", False: "- Livepatch aus (Ubuntu Pro, 01, Abschnitt 6.9)"}.get(
+        u.get("livepatch"), "- Livepatch unbekannt"))
+    if neustart:
+        out.append(f'- Bedingter Neustart: zuletzt {datetime.fromisoformat(neustart["zeit"]):%d.%m. %H:%M} – '
+                   f'{neustart.get("grund", "")}')
+    return out
+
+
 def sitemap_zeile(holen=_laden, url: str = SITEMAP) -> str:
     """Seit 0.27 (Wunsch Carsten 25.11.2026): Ist die Sitemap erreichbar und wie viele Seiten nennt sie?
     Die Sitemap entsteht bei jedem Abruf neu aus den Daten; hier wird nur nachgesehen."""
@@ -115,6 +136,7 @@ def text(base: Path, data_dir: Path, backup_dir: Path, now: datetime, fehlende_n
                           f"{w.get('speicher')} %, CPU {w.get('cpu')} %")
         neustarts = {n: c.get("neustarts") for n, c in (srv.get("container") or {}).items()}
         zeilen.append("- Neustarts der Container (gesamt): " + ", ".join(f"{n} {v}" for n, v in neustarts.items()))
+        zeilen += update_zeilen(srv.get("updates"), pruefungen._json(base / "neustart.json"))
     else:
         zeilen.append("- Keine Messwerte (Prüfskript tools/ueberwachen.py im Zeitplan des Servers eingetragen?).")
     zeilen.append("")

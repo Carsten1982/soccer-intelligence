@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 10.12.2026 – Version 0.38: Befunde im Betrieb
+
+- **Carsten** · Entscheide: Updates sichtbar machen (Hinweis, Warnung erst nach 14 Tagen ohne Neustart); bedingter Neustart jeden Dienstag 02:30, nur wenn Ubuntu ihn verlangt; Ubuntu Pro mit Livepatch einrichten; Spam-Ablehnungen nur als Hinweis.
+- **Claude** · `tools/ueberwachen.py`: Schweizer Zeit (Zone Europe/Zurich, laufende Dauern beginnen beim Wechsel neu), Updates/Livepatch/„Neustart nötig“/Start stündlich in `server.json`, Warnung „Server-Neustart steht seit n Tagen aus“ ab 14 Tagen, neuer Aufruf `--neustart-wenn-noetig` (nicht bei laufendem oder offenem Einspielen; `import/neustart.json`). `betrieb/pruefungen.py`: Spam-Ablehnungen ohne Alarm, Hinweis im Dashboard. Dashboard „Datenimport/API“ und Statusmail mit Update-Zeilen. Doku `01` (5, 6.9), `09` (3.2, 4, 6). Tests S1–S4 (`tests/test_release_038.py`).
+
 ## 10.12.2026 – Befunde im Betrieb, für 0.38 vorgemerkt
 
 - **Carsten** · Systemstatus „Warnung offen“: Alarm „Kontaktformular: Versand gescheitert“ (09.12.2026, 14:33). Ursache laut Meldung: Hostinger lehnte die Nachricht als Spam ab (`554 5.7.1 Spam message rejected`); eigener Test des Formulars funktioniert. Server neu gestartet (Hinweis „System restart required“ nach automatischen Updates).

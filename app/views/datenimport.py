@@ -517,9 +517,31 @@ def history(reps: list[dict]) -> None:
                 'warten oben auf Ihren Entscheid.</p>', unsafe_allow_html=True)
 
 
+def server_updates(srv: dict, neustart: dict | None) -> str:
+    """Zeilen zu Updates, Neustart und Livepatch (seit 0.38, Messung des Prüfskripts, einmal pro Stunde)."""
+    u = srv.get("updates")
+    if not u:
+        return ""
+    if u.get("bereit") is None:
+        upd = "Updates: unbekannt"
+    elif u["bereit"] == 0:
+        upd = "Updates: keine bereit"
+    else:
+        upd = f'Updates: {u["bereit"]} bereit (davon {u.get("sicherheit") or 0} Sicherheit)'
+    n = u.get("neustart")
+    neu = (f'<b class="di-bad">Neustart nötig seit {_when(n["seit"])}</b>' if n else "kein Neustart nötig")
+    lp = {True: "Livepatch aktiv", False: "Livepatch aus"}.get(u.get("livepatch"), "Livepatch unbekannt")
+    zeilen = [f"{upd} · {neu} · {lp}"]
+    if u.get("gestartet"):
+        zeilen.append(f'Server gestartet {_when(u["gestartet"])}')
+    if neustart:
+        zeilen.append(f'Bedingter Neustart (Dienstag früh): zuletzt {_when(neustart["zeit"])} – {escape(neustart.get("grund", ""))}')
+    return "<br>" + "<br>".join(zeilen)
+
+
 def betrieb_box(base: Path, now: datetime, abo: dict | None) -> str:
     """Alarme, Server und Laufzeiten (seit 0.23, docs/09_Betrieb_EMail.md, Abschnitt 7)."""
-    from betrieb import alarme, laufzeiten
+    from betrieb import alarme, laufzeiten, pruefungen
     c, s = alarme.laden(base / "alarme.json"), alarme.laden(base / "ueberwachung.json")
     aktiv = {**(c.get("aktiv") or {}), **(s.get("aktiv") or {})}
     grenze = (now.replace(tzinfo=None) - timedelta(days=14)).isoformat()
@@ -542,6 +564,9 @@ def betrieb_box(base: Path, now: datetime, abo: dict | None) -> str:
                               f'{a["mails"]} von {alarme.MAX_MAILS}'] for a in aktiv.values()], left=(0, 2)))
     else:
         teile.append('<p class="di-note">Keine offenen Alarme.</p>')
+    spam = pruefungen.spam_hinweis(base, now.replace(tzinfo=None))       # seit 0.38: Hinweis statt Alarm
+    if spam:
+        teile.append(f'<p class="di-note">{escape(spam)}</p>')
     if verlauf:
         teile.append("<details><summary>Behobene Alarme der letzten 14 Tage</summary>" + _table(
             ["Von", "Bis", "Alarm", "Stufe"], [[_when(v["seit"]), _when(v["bis"]), escape(v["titel"]),
@@ -557,7 +582,7 @@ def betrieb_box(base: Path, now: datetime, abo: dict | None) -> str:
                      + (" <b class=\"di-bad\">(älter als 5 Minuten – Prüfskript läuft?)</b>" if alt > 5 else "")
                      + f'<br>Festplatte {srv.get("festplatte")} % · Arbeitsspeicher {srv.get("speicher")} % · '
                      f'CPU {srv.get("cpu") if srv.get("cpu") is not None else "–"} %<br>Container: {cont}<br>'
-                     f'Website: {web}</p>')
+                     f'Website: {web}' + server_updates(srv, _read(base / "neustart.json")) + '</p>')
     else:
         teile.append('<h4>Server</h4><p class="di-note">Noch keine Messung. Das Prüfskript wird einmalig in den '
                      'Zeitplan des Servers eingetragen (01, Abschnitt 6.6).</p>')

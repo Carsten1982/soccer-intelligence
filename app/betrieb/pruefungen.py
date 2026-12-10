@@ -21,6 +21,34 @@ KONTINGENT_WARNUNG = 0.8          # 80 % der eigenen Tagesgrenze
 API_REST_KRITISCH = 0.1           # weniger als 10 % des Tageskontingents laut API
 SCHNAPPSCHUSS_ALT = timedelta(hours=2)
 MELDUNG_DAUER = timedelta(hours=24)   # gescheiterter Versand des Kontaktformulars bleibt 24 h ein Alarm
+SPAM_TAGE = 7                         # seit 0.38: vom Mailserver als Spam abgelehnte Nachrichten, Hinweis im Dashboard
+
+
+def ist_spam(meldung: str) -> bool:
+    """Hat der Mailserver die Nachricht als Spam abgelehnt (z. B. „554 5.7.1 Spam message rejected“)? Das ist kein
+    Fehler bei uns (seit 0.38, Entscheid Carsten 10.12.2026): kein Alarm, nur ein Hinweis. „5.7.1“ allein reicht nicht,
+    der Code steht auch für abgelehnte Anmeldung oder Weiterleitung – das bleibt eine Warnung."""
+    return "spam" in (meldung or "").lower()
+
+
+def kontakt_meldungen(base: Path) -> list[dict]:
+    """Meldungen des Kontaktformulars (gescheiterter Versand), neueste zuerst, mit Zeit als datetime."""
+    out = []
+    for p in sorted((Path(base) / "meldungen").glob("kontakt_*.json"), reverse=True)[:50]:
+        m = _json(p) or {}
+        if m.get("zeit"):
+            out.append({**m, "zeit": datetime.fromisoformat(m["zeit"]), "spam": ist_spam(m.get("meldung", ""))})
+    return out
+
+
+def spam_hinweis(base: Path, now: datetime) -> str | None:
+    """Hinweis für das Dashboard: als Spam abgelehnte Nachrichten der letzten SPAM_TAGE Tage."""
+    spam = [m for m in kontakt_meldungen(base) if m["spam"] and now - m["zeit"] < timedelta(days=SPAM_TAGE)]
+    if not spam:
+        return None
+    return (f"Kontaktformular: {len(spam)} Nachricht{'en' if len(spam) > 1 else ''} in den letzten {SPAM_TAGE} Tagen vom "
+            f"Mailserver als Spam abgelehnt, zuletzt {spam[0]['zeit']:%d.%m.%Y %H:%M}. Kein Fehler bei uns; der Absender "
+            "hat den Hinweis mit der Adresse info@ bekommen.")
 DATEIFEHLER = "mit Fehlern"           # Text des Schnappschuss-Laufs, wenn die gültigen Dateien Fehler haben
 
 
@@ -156,10 +184,10 @@ def befunde(base: Path, data_dir: Path, now: datetime) -> list[Befund]:
             out.append(Befund(f"laufzeit:{lz.name}", stufe, f"Laufzeit endet: {lz.name}", text))
 
     # Kontaktformular: Versand gescheitert (Meldung des Containers soccer-vorschau)
-    for p in sorted((base / "meldungen").glob("kontakt_*.json"), reverse=True)[:1]:
-        m = _json(p) or {}
-        zeit = datetime.fromisoformat(m["zeit"]) if m.get("zeit") else None
-        if zeit and now - zeit < MELDUNG_DAUER:
+    # Seit 0.38: vom Mailserver als Spam abgelehnte Nachrichten lösen keinen Alarm aus (nur Hinweis im Dashboard).
+    for m in [m for m in kontakt_meldungen(base) if not m["spam"]][:1]:
+        zeit = m["zeit"]
+        if now - zeit < MELDUNG_DAUER:
             out.append(Befund("kontakt", "warnung", "Kontaktformular: Versand gescheitert",
                               f"Am {zeit:%d.%m.%Y %H:%M} konnte eine Nachricht des Kontaktformulars nicht gesendet "
                               f"werden ({m.get('meldung', '–')}). Der Besucher hat einen Hinweis mit der Adresse "
