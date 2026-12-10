@@ -5,6 +5,17 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 10.12.2026 – Version 0.38.1: Lebenszeichen in Schweizer Zeit
+
+- **Carsten** · Befund nach 0.38: Alarm „Import-Dienst meldet sich nicht“ (kritisch, seit 08:56), Showcase „Systemstatus: Störung“, obwohl `soccer-import` läuft.
+- **Claude** · Ursache: Fehler aus 0.38. `tools/ueberwachen.py` rechnet seit 0.38 in Schweizer Zeit, das Alter des Lebenszeichens aber noch gegen die Uhr des Servers (UTC) → 60 Minuten zu alt, Grenze 30. Neu `lebenszeichen_min` (beide Zeiten in Schweizer Zeit). Test S5 (`tests/test_release_038.py`, auch mit Rechner in UTC); alter Code nachgestellt: frisches Lebenszeichen = 60,0 Minuten.
+
+## 10.12.2026 – Version 0.38 eingespielt
+
+- **Carsten** · Version 0.38 eingespielt (`a71122f`, Pull Request #43). Tests bestanden, alle Container laufen, Adressen 302/200/200/401, 3 Testmails, GA4 lesbar, Prüfung im Browser in Ordnung.
+- **Carsten** · Zeitplan-Eintrag für den bedingten Neustart eingerichtet (`30 1 * * 2 … --neustart-wenn-noetig`); vorher geprüft: keine Aufgaben von n8n oder article-generator um diese Zeit, die Docker-Aufräumjobs in `/etc/cron.d` stören nicht.
+- **Carsten** · Ubuntu Pro (kostenloses persönliches Abo) angehängt: ESM Apps, ESM Infra und Livepatch aktiv. Token danach erneuert empfohlen (stand kurz im Chat, nicht in Git).
+
 ## 10.12.2026 – Version 0.38: Befunde im Betrieb
 
 - **Carsten** · Entscheide: Updates sichtbar machen (Hinweis, Warnung erst nach 14 Tagen ohne Neustart); bedingter Neustart jeden Dienstag 02:30, nur wenn Ubuntu ihn verlangt; Ubuntu Pro mit Livepatch einrichten; Spam-Ablehnungen nur als Hinweis.

@@ -301,6 +301,15 @@ def _fp_text(fp: float) -> str:
             "(nur nach Rücksprache).")
 
 
+def lebenszeichen_min(datei: Path, now: datetime) -> float | None:
+    """Alter des Lebenszeichens in Minuten. Seit 0.38.1 beide Zeiten in Schweizer Zeit: 0.38 verglich die Schweizer
+    Zeit mit der Uhr des Servers (UTC) und meldete das Lebenszeichen darum eine Stunde zu alt (Fehlalarm 10.12.2026)."""
+    try:
+        return round((now - ortszeit(datei.stat().st_mtime)).total_seconds() / 60, 1)
+    except OSError:
+        return None
+
+
 def messen(projekt: Path, zustand: dict, now: datetime) -> dict:
     jetzt = cpu_zaehler()
     m = {"zeit": now.isoformat(), "festplatte": festplatte(projekt), "speicher": speicher(),
@@ -311,7 +320,7 @@ def messen(projekt: Path, zustand: dict, now: datetime) -> dict:
     zustand["cpu_zaehler"] = list(jetzt)
     m["updates"] = updates(zustand, now)
     leben = projekt / "import" / "lebenszeichen"
-    m["lebenszeichen_min"] = round((now.timestamp() - leben.stat().st_mtime) / 60, 1) if leben.exists() else None
+    m["lebenszeichen_min"] = lebenszeichen_min(leben, now)
     return m
 
 
