@@ -5,6 +5,20 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 10.12.2026 – Version 0.38: Befunde im Betrieb
+
+- **Carsten** · Entscheide: Updates sichtbar machen (Hinweis, Warnung erst nach 14 Tagen ohne Neustart); bedingter Neustart jeden Dienstag 02:30, nur wenn Ubuntu ihn verlangt; Ubuntu Pro mit Livepatch einrichten; Spam-Ablehnungen nur als Hinweis.
+- **Claude** · `tools/ueberwachen.py`: Schweizer Zeit (Zone Europe/Zurich, laufende Dauern beginnen beim Wechsel neu), Updates/Livepatch/„Neustart nötig“/Start stündlich in `server.json`, Warnung „Server-Neustart steht seit n Tagen aus“ ab 14 Tagen, neuer Aufruf `--neustart-wenn-noetig` (nicht bei laufendem oder offenem Einspielen; `import/neustart.json`). `betrieb/pruefungen.py`: Spam-Ablehnungen ohne Alarm, Hinweis im Dashboard. Dashboard „Datenimport/API“ und Statusmail mit Update-Zeilen. Doku `01` (5, 6.9), `09` (3.2, 4, 6). Tests S1–S4 (`tests/test_release_038.py`).
+
+## 10.12.2026 – Befunde im Betrieb, für 0.38 vorgemerkt
+
+- **Carsten** · Systemstatus „Warnung offen“: Alarm „Kontaktformular: Versand gescheitert“ (09.12.2026, 14:33). Ursache laut Meldung: Hostinger lehnte die Nachricht als Spam ab (`554 5.7.1 Spam message rejected`); eigener Test des Formulars funktioniert. Server neu gestartet (Hinweis „System restart required“ nach automatischen Updates).
+- **Claude** · Befund: Das Dashboard „Datenimport/API“ vergleicht die Zeit der Servermessung (UTC) mit Schweizer Zeit und meldet fälschlich „älter als 5 Minuten“. Beides für 0.38 vorgemerkt (`01`, Abschnitt 0).
+
+## 09.12.2026 – Version 0.37 eingespielt
+
+- **Carsten** · Version 0.37 eingespielt (`9433f67`, Pull Request #42), nach einem Verbindungsabbruch in `screen` fortgesetzt. 969 Tests bestanden, Adressen 302/200/200/401, Testmails, GA4 lesbar.
+
 ## 09.12.2026 – Version 0.37: Korrekturfenster 14 Tage
 
 - **Carsten** · Befund: Viele „späte Korrekturen“ (z. B. Ballbesitz je Halbzeit ±1) zum Freigeben von Hand, obwohl es normale Nachträge sind. Entscheid: Korrekturfenster R1 von 7 auf 14 Tage.

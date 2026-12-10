@@ -433,7 +433,7 @@ def test_b8_compose_and_release_script():
 def test_b8_host_modules_use_standard_library_only():
     """mail.py, alarme.py und tools/ueberwachen.py laufen auf dem Server ohne Container (nur Standardbibliothek)."""
     erlaubt = {"__future__", "json", "os", "smtplib", "ssl", "sys", "email", "dataclasses", "datetime", "pathlib",
-               "shutil", "subprocess", "urllib", "betrieb"}
+               "shutil", "subprocess", "urllib", "betrieb", "zoneinfo"}
     for datei in (ROOT / "app" / "betrieb" / "mail.py", ROOT / "app" / "betrieb" / "alarme.py", ROOT / "tools" / "ueberwachen.py"):
         for mod in re.findall(r"^(?:from|import) ([\w.]+)", datei.read_text(encoding="utf-8"), re.M):
             assert mod.split(".")[0] in erlaubt, (datei.name, mod)

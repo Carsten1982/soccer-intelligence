@@ -8,9 +8,9 @@ Diese Datei ist die **einzige Stelle** für Projektstand, Versionen, Server, Abl
 
 ## 0. Stand und Versionen
 
-**In Betrieb:** Version 0.36 (seit 01.12.2026, `760a7d1`; Top Anomalien mit Liga- und Wetttyp-Mix) – **Besuchermonitoring Teil 1** (GA4-Ereignisse nach Zustimmung, Server-Zähler der Kontaktanfragen, Zugriff auf die GA4 Data API bestätigt; Dashboard folgt mit Teil 2); **Showcase** auf Deutsch und Englisch unter `/showcase…` (noindex, Dashboard „Datenmonitoring“ mit Live-Werten in Schweizer Zeit; Server läuft in UTC, geprüft 26.11.2026); englische Texte nach Release_14 (0.29); **Website öffentlich** unter `https://soccer-intelligence.com/` (`www` leitet dauerhaft weiter; Cookie-Hinweis, Google Analytics 4 erst nach Zustimmung, Echtzeit-Bericht bestätigt) (Container `soccer-website`, Deutsch und Englisch, Archiv je Spieltag, Methodik mit Excel-Download, Glossar, Kontakt mit Versand, Impressum, Datenschutz; im Index ab 26.11.2026, Archiv der laufenden Saison, Sitemap; PageSpeed mobil 100/100/100/100); Vorschau mit Zeitreise unter `/vorschau` (Passwort); Platzhalterseite läuft ungenutzt als Rückweg; Auswertung nach dem Spiel, frühere Spieltage; Seitenspeicher, Komprimierung (zstd) und HSTS geprüft; E-Mail-Alarme, Statusmail mit Sitemap-Zeile, Server-Überwachung; Dashboard mit vier Ligen (Bundesliga, Premier League, Serie A, LaLiga), KPI 01–09 mit Auffälligkeit und Signalqualität stark / mittel / gering (23 Schwellen), Top Anomalien, Datenqualität, Sensitivitätsanalyse, Datenimport über API-Football mit Schnappschuss je Spiel; Vorschau weiterer Spieltage ab heute + 5.
+**In Betrieb:** Version 0.37 (seit 09.12.2026, `9433f67`; Zurück-Link im Showcase, Korrekturfenster 14 Tage; seit 0.36 Top Anomalien mit Liga- und Wetttyp-Mix) – **Besuchermonitoring Teil 1** (GA4-Ereignisse nach Zustimmung, Server-Zähler der Kontaktanfragen, Zugriff auf die GA4 Data API bestätigt; Dashboard folgt mit Teil 2); **Showcase** auf Deutsch und Englisch unter `/showcase…` (noindex, Dashboard „Datenmonitoring“ mit Live-Werten in Schweizer Zeit; Server läuft in UTC, geprüft 26.11.2026); englische Texte nach Release_14 (0.29); **Website öffentlich** unter `https://soccer-intelligence.com/` (`www` leitet dauerhaft weiter; Cookie-Hinweis, Google Analytics 4 erst nach Zustimmung, Echtzeit-Bericht bestätigt) (Container `soccer-website`, Deutsch und Englisch, Archiv je Spieltag, Methodik mit Excel-Download, Glossar, Kontakt mit Versand, Impressum, Datenschutz; im Index ab 26.11.2026, Archiv der laufenden Saison, Sitemap; PageSpeed mobil 100/100/100/100); Vorschau mit Zeitreise unter `/vorschau` (Passwort); Platzhalterseite läuft ungenutzt als Rückweg; Auswertung nach dem Spiel, frühere Spieltage; Seitenspeicher, Komprimierung (zstd) und HSTS geprüft; E-Mail-Alarme, Statusmail mit Sitemap-Zeile, Server-Überwachung; Dashboard mit vier Ligen (Bundesliga, Premier League, Serie A, LaLiga), KPI 01–09 mit Auffälligkeit und Signalqualität stark / mittel / gering (23 Schwellen), Top Anomalien, Datenqualität, Sensitivitätsanalyse, Datenimport über API-Football mit Schnappschuss je Spiel; Vorschau weiterer Spieltage ab heute + 5.
 
-**Als Nächstes:** **0.37** (Zurück-Link im Showcase, Korrekturfenster 14 Tage) prüfen und einspielen; Datenrechte der Excel- und API-Dateien in `tests/referenz/` und in der Historie (Entscheid Carsten offen); **für später notiert (Entscheid Carsten 01.12.2026):** Kriterien für 1.0 festlegen; Rückmeldungen an den Design-Chat (0.31, Release_21; offene Frage Z16); Prozentwerte der Signalqualität schon in Ebene 1 der Methodik; Besuchermonitoring „Faktor 3“/Hochrechnung (nicht entschieden); Ziele der Karten 03–04 auf der KI-Seite; Modell: Poisson-Wahrscheinlichkeiten (Stufe 1), Heim/Auswärts und Angriff gegen Abwehr (Stufe 2), Quotenvergleich und Testliste im internen Dashboard; SPF-Eintrag (Carsten); Root-Dateisystem schreibgeschützt (`read_only`).
+**Als Nächstes:** **0.38** (Befunde im Betrieb: Schweizer Zeit, Spam-Hinweis, Server-Updates, bedingter Neustart) prüfen und einspielen, danach Zeitplan-Eintrag für den bedingten Neustart und Ubuntu Pro mit Livepatch (Abschnitt 6.9, `RELEASE.md`); Datenrechte der Excel- und API-Dateien in `tests/referenz/` und in der Historie (Entscheid Carsten offen); **für später notiert (Entscheid Carsten 01.12.2026):** Kriterien für 1.0 festlegen; Rückmeldungen an den Design-Chat (0.31, Release_21; offene Frage Z16); Prozentwerte der Signalqualität schon in Ebene 1 der Methodik; Besuchermonitoring „Faktor 3“/Hochrechnung (nicht entschieden); Ziele der Karten 03–04 auf der KI-Seite; Modell: Poisson-Wahrscheinlichkeiten (Stufe 1), Heim/Auswärts und Angriff gegen Abwehr (Stufe 2), Quotenvergleich und Testliste im internen Dashboard; SPF-Eintrag (Carsten); Root-Dateisystem schreibgeschützt (`read_only`).
 
 **Als Nächstes – Releaseplan bis zum Livegang (Freigabe Carsten 19.11.2026):**
 
@@ -31,7 +31,8 @@ Danach: **Prognose gegen Ergebnis** auf der Spielseite (je Kennzahl Wert vor dem
 | 0.23 | E-Mail und Überwachung | Mailversand über Hostinger (alert@, info@), Daten-Alarme (Import, Kontingent, Schnappschuss, Datei-Prüfung, Freigabe, Entscheid, Statistik, Laufzeiten), höchstens 3 Mails je Alarm, Statusmail Montag 06:00, Server-Prüfskript (cron, jede Minute), Laufzeiten VPS/Domain/Postfach, Kontaktformular aktiv, Testmails nach jedem Release, Läufe heute mit Partien | 24.11.2026 | `efcc976` | grün (GitHub), Server bestanden |
 | 0.24 | Qualität und Sicherheit | Reviews Front-/Backend (Prüfprotokoll `docs/tests/pruefprotokoll_0.24_reviews.md`): Seitenspeicher je Minute, HTTP-Zeitlimit und Längenprüfung, Permissions-Policy, Dashboard-Adresse nicht fälschbar, Kontakt-Bremse atomar, kein gemischter Datenstand, ZIP-Weg entfernt, no-new-privileges, Speichergrenzen, Komprimierung und HSTS (Traefik-Label), requests 2.32.5; Manifest und Icons, theme-color, 44 px, Index ab 6 von 8 Kennzahlen, ohne SportsEvent; zwei Hinweistexte (Design 508) | 25.11.2026 | `acf1c60` | grün (GitHub), Server bestanden |
 | 0.25 | Auswertung nach dem Spiel | Spielseite zeigt nach dem Endstand die Auswertung (Entwurf Auswertung_D): Ligadurchschnitt · Erwartungswert · Tatsächlich, „Bestätigt/Nicht bestätigt/Bewertung folgt“ nach Regelwerk 11.1 (Vergleich mit dem Ligadurchschnitt, `core/auswertung.py`), Halbzeit, Box „Statistisch auffällig ab“; neue gespielte Kachel mit Toren und Bilanz; Statistik-Korrektur erkannt (`*.ist.json`); Texte 25.11. (Spielseite vor dem Spiel, Startseite, Methodik, Glossar, Legende), „Beide Teams treffen“ ohne Nachkommastellen, Liga im Satz | 25.11.2026 | `9b84183` | grün (GitHub), Server bestanden (zweiter Anlauf nach Befund A7) |
-| 0.37 | Zurück-Link im Showcase, Korrekturfenster 14 Tage | Datenimport: Korrekturfenster R1 14 statt 7 Tage (Entscheid Carsten 09.12.2026); Showcase-Seiten KI und Projekt (DE/EN): Link „Zurück zur Übersichtsseite“ im Hero zur Showcase-Startseite (Release_23 des Design-Chats, Entwurf 598); Hero bleibt 470 px; Punkte A (Untertitel, 0.34) und C (Karte 02, 0.33) schon umgesetzt; Tests Z1–Z3 | – | – | – |
+| 0.38 | Befunde im Betrieb | Server-Überwachung in Schweizer Zeit (Dashboard meldete die Messung fälschlich als „älter als 5 Minuten“); vom Mailserver als Spam abgelehnte Kontaktnachrichten nur als Hinweis, ohne Alarm; Server-Updates sichtbar (bereit, davon Sicherheit, „Neustart nötig“ seit, Livepatch, Start des Servers) im Dashboard und in der Statusmail, Warnung erst nach 14 Tagen ohne Neustart; bedingter Neustart Dienstag 02:30 (`--neustart-wenn-noetig`); Anleitung 6.9; Tests S1–S4 | – | – | grün (lokal 999) |
+| 0.37 | Zurück-Link im Showcase, Korrekturfenster 14 Tage | Datenimport: Korrekturfenster R1 14 statt 7 Tage (Entscheid Carsten 09.12.2026); Showcase-Seiten KI und Projekt (DE/EN): Link „Zurück zur Übersichtsseite“ im Hero zur Showcase-Startseite (Release_23 des Design-Chats, Entwurf 598); Hero bleibt 470 px; Punkte A (Untertitel, 0.34) und C (Karte 02, 0.33) schon umgesetzt; Tests Z1–Z3 | 09.12.2026 | `9433f67` | grün (GitHub, lokal 984), Server bestanden (969) |
 | 0.36 | Wetttyp-Mix der Top Anomalien | Top Anomalien und Startseite „Die auffälligsten Spiele“: höchstens zwei Einträge je Kennzahl (Wetttyp) zusätzlich zu höchstens zwei je Liga; ist der beste Wetttyp einer Begegnung vergeben, tritt sie mit dem nächstbesten an; nach einem Übersprung nur noch Ersatz mit Signalqualität „stark“, sonst Auffüllen ohne Grenzen (Regelwerk v2.9, 2.6); Testfälle P23 und W15 neu; Einspiel-Skript wartet auf die Startadresse; Tests M1–M3 | 01.12.2026 | `760a7d1` | grün (GitHub, lokal 975), Server bestanden (960; zweiter Lauf nach Verbindungsabbruch); danach Server-Updates und Neustart |
 | 0.35 | Ganze Saison im Index, Betrieb | Spielseiten der Saison 2026/27 auch vor dem Livegang im Index (`spiele_index_saison`); Container ohne root (Benutzer 10001); Platzhalterseite nur noch für den Rückweg; Glossar „jeder Mannschaft“; Showcase-Zahlen 9’771 / 5’938 / > 950 Tests; Prüfung mit ruff (unbenutzte Importe, Datei-Handle); Tests S1, C1, C2 | 01.12.2026 | `b81fb31` | grün (GitHub), Server bestanden (955); Container als Benutzer 10001, Platzhalterseite gestoppt |
 | 0.34 | Startseite nach Browsersprache, Partien im Importprotokoll | `/` leitet nach `Accept-Language` vorübergehend (302) auf `/de/` oder `/en/` weiter (Deutsch zuerst → DE, sonst EN, ohne Kopfzeile DE); Einspiel- und Rückweg-Skript akzeptieren 302; Dashboard „Datenimport/API“: Partien auch im Protokoll der letzten 14 Tage; Showcase KI-Seite ohne Untertitel der Gruppen (Release_22); Besuchermonitoring: „Kontaktformular-Conversion“, Hinweis zur Messdauer bis 26.01.2027 (Release_21 Nachtrag 2); Tests L1–L3, P1, K1, B1–B2 | 01.12.2026 | `5f87688` | grün (GitHub), Server bestanden (952; zweiter Lauf nach dem alten Skript, das 302 noch nicht kannte) |
@@ -257,7 +258,7 @@ Erwartet: genau die drei Versionen oben. Weicht etwas ab → Ursache klären, be
 
 ## 5. Schutzregeln (verbindlich)
 
-1. Nur im Ordner `/docker/football-dashboard/` arbeiten. Einzige Ausnahme (seit 0.23, Entscheid Carsten 20.11.2026, F1): eine Zeile im Zeitplan (`crontab`) von root für das Prüfskript `tools/ueberwachen.py` (Abschnitt 6.6).
+1. Nur im Ordner `/docker/football-dashboard/` arbeiten. Ausnahmen: eine Zeile im Zeitplan (`crontab`) von root für das Prüfskript `tools/ueberwachen.py` (seit 0.23, Entscheid Carsten 20.11.2026, F1; Abschnitt 6.6) und eine zweite Zeile für den bedingten Neustart des Servers am Dienstag früh (seit 0.38, Entscheid Carsten 10.12.2026; Abschnitt 6.9). Der Neustart betrifft alle Container des Servers; er geschieht nur, wenn Ubuntu ihn verlangt.
 2. `article-generator`, Chatbot, n8n und Traefik nicht verändern oder neu starten.
 3. Kein `docker compose down`, keine globalen Docker-Befehle, keine Änderungen an gemeinsamen Netzwerken.
 4. Traefik-Labels und Ports nicht ändern (nur mit eigener Freigabe). Letzte Freigabe: Etappe E, 31.10.2026.
@@ -572,6 +573,70 @@ höchstens einer Minute).
 Verwaltung → Dienstkonten → `ga4-leser` → Schlüssel einen neuen JSON-Schlüssel erstellen, mit WinSCP als
 `geheim/ga4-dienstkonto.json` ersetzen, Zugriff prüfen (oben), dann den alten Schlüssel in der Console löschen.
 Neustart nicht nötig (die Datei wird bei jedem Abruf gelesen).
+
+### 6.9 Server-Updates und Neustart (seit Version 0.38)
+
+Ubuntu spielt Sicherheitsupdates nachts selbst ein (`unattended-upgrades`). Manche wirken erst nach einem Neustart;
+dann legt Ubuntu die Datei `/var/run/reboot-required` an (Hinweis „System restart required“ beim Anmelden). Das
+Prüfskript liest einmal pro Stunde, was bereitliegt, und zeigt es im Dashboard „Datenimport/API“ (Block Server) und in
+der Statusmail: Updates bereit (davon Sicherheit), „Neustart nötig seit …“, Livepatch, Start des Servers, letzter
+bedingter Neustart. Steht ein Neustart länger als 14 Tage aus, kommt eine Warnung (`09`, 3.2).
+
+**Bedingter Neustart (Dienstag 02:30 Schweizer Zeit, Entscheid Carsten 10.12.2026):** Das Prüfskript startet den Server
+nur neu, wenn Ubuntu es verlangt und kein Einspielen läuft oder offen ist (`backup/EINSPIELEN_OFFEN`); sonst
+verschiebt es auf die nächste Woche. Jeder Versuch steht in `import/neustart.json` und im Ereignisprotokoll. Es
+installiert selbst nichts. Dienstag 02:30, weil dann keine Spiele laufen und der Kontrolllauf (04:00) erst danach kommt;
+die Container starten von selbst wieder (`restart: unless-stopped`), nach etwa 2 Minuten ist alles da.
+
+Vorher prüfen, ob `article-generator`, Chatbot oder n8n nachts um diese Zeit Aufgaben haben (sie starten mit dem
+Server neu, eine laufende Aufgabe bräche ab):
+```bash
+crontab -l; ls /etc/cron.d
+```
+
+**Zeitplan-Eintrag einrichten** (einmalig nach dem Einspielen von 0.38; der Zeitplan läuft in UTC, `30 1` = 02:30
+Winterzeit, 03:30 Sommerzeit; fügt die Zeile nur an, wenn sie fehlt):
+```bash
+( crontab -l 2>/dev/null | grep -v -- "--neustart-wenn-noetig"; echo "30 1 * * 2 /usr/bin/python3 /docker/football-dashboard/tools/ueberwachen.py --neustart-wenn-noetig >/dev/null 2>&1" ) | crontab -
+```
+Kontrolle: `crontab -l` zeigt zwei Zeilen mit `tools/ueberwachen.py` (jede Minute und Dienstag). Von Hand prüfen
+(startet nur neu, wenn nötig und kein Einspielen läuft – also nur zu ruhiger Zeit):
+```bash
+python3 /docker/football-dashboard/tools/ueberwachen.py --neustart-wenn-noetig
+```
+Wieder entfernen (nur diese Zeile):
+```bash
+crontab -l | grep -v -- "--neustart-wenn-noetig" | crontab -
+```
+
+**Updates von Hand einspielen** (wenn das Dashboard Updates zeigt; zu ruhiger Zeit, nicht während eines Einspielens):
+```bash
+apt update && apt upgrade -y
+```
+Danach nur falls nötig neu starten (`cat /var/run/reboot-required` zeigt den Hinweis):
+```bash
+reboot
+```
+Nach dem Neustart (etwa 2 Minuten) prüfen: `docker ps` (alle Container „Up“) und
+`ls /var/run/reboot-required` (Datei fehlt = kein Neustart nötig). `cloud-init` bleibt zurückgehalten (von Hostinger
+gesperrt, bewusst nicht installieren).
+
+**Ubuntu Pro mit Livepatch** (für eine Person kostenlos, bis 5 Rechner): Livepatch spielt Sicherheitskorrekturen des
+Kernels ohne Neustart ein; Neustarts werden dadurch seltener. Einmalig:
+1. Auf `ubuntu.com/pro` mit einem Ubuntu-Konto anmelden und den persönlichen Token kopieren. Der Token ist geheim: nur
+   im Terminal eingeben, nie in Git, Doku, Mail oder Chat.
+2. Auf dem Server (Platzhalter durch den Token ersetzen):
+   ```bash
+   pro attach <TOKEN>
+   ```
+3. Livepatch einschalten und prüfen:
+   ```bash
+   pro enable livepatch
+   ```
+   ```bash
+   pro status
+   ```
+   Erwartet: `livepatch` mit „enabled“. Spätestens nach einer Stunde zeigt das Dashboard „Livepatch aktiv“.
 
 ---
 

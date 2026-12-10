@@ -10,13 +10,24 @@ einen Abruf der eigenen Adressen und das Lebenszeichen des Import-Dienstes. Es s
 Schreibt: import/server.json (letzte Messwerte, Höchstwerte der Woche), import/ueberwachung.json (Zustand der Alarme,
 Dauer über der Schwelle) und Zeilen ins Ereignisprotokoll import/ereignisse.jsonl.
 
+Seit 0.38 (Entscheide Carsten 10.12.2026):
+- Alle Zeiten in Schweizer Zeit (der Server läuft in UTC; bis 0.37 zeigte das Dashboard die Messung darum eine Stunde
+  „zu alt“ an).
+- Server-Updates sichtbar (nur lesen, einmal pro Stunde): bereitliegende Updates und Sicherheitsupdates
+  (`apt-check` von Ubuntu), „Neustart nötig“ seit (/var/run/reboot-required), Livepatch aktiv (`pro status`), Start
+  des Servers. Warnung erst, wenn ein Neustart länger als 14 Tage aussteht.
+- Bedingter Neustart (eigener Eintrag im Zeitplan, Dienstag früh): startet den Server nur neu, wenn Ubuntu es verlangt
+  und gerade kein Einspielen läuft. Installiert selbst nichts.
+
 Aufruf:  python3 tools/ueberwachen.py                     eine Prüfung (Zeitplan: jede Minute)
          python3 tools/ueberwachen.py --test [--release X]  Testmail über diesen Weg (M9)
+         python3 tools/ueberwachen.py --neustart-wenn-noetig  bedingter Neustart (Zeitplan: Dienstag 01:30 UTC)
 Nur Standardbibliothek (Python 3.8 oder neuer).
 """
 
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import sys
@@ -24,6 +35,12 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta
 from pathlib import Path
+
+try:                                                    # seit 0.38: Schweizer Zeit, auch wenn der Server in UTC läuft
+    from zoneinfo import ZoneInfo
+    ZONE = ZoneInfo("Europe/Zurich")
+except Exception:  # noqa: BLE001 - ohne Zeitzonendaten: Uhrzeit des Servers
+    ZONE = None
 
 PROJEKT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJEKT / "app"))
@@ -49,6 +66,20 @@ NEUSTARTS = (3, 10)                 # mehr als 3 Neustarts in 10 Minuten
 NICHT_VERFUEGBAR = 5                # Minuten
 WEBSITE_AUS = 5                     # Minuten
 LEBENSZEICHEN = 30                  # Minuten (ein langer Kontrolllauf am Montag erneuert es nicht)
+NEUSTART_AUSSTEHEND = 14            # Tage: seit 0.38 Warnung, wenn Ubuntu so lange auf einen Neustart wartet
+UPDATES_ALLE = 60                   # Minuten zwischen zwei Abfragen der Updates (apt-check braucht einige Sekunden)
+NEUSTART_DATEI = Path("/var/run/reboot-required")
+APT_CHECK = Path("/usr/lib/update-notifier/apt-check")
+
+
+def schweizer_zeit() -> datetime:
+    """Aktuelle Zeit in Schweizer Zeit, ohne Zeitzonen-Angabe (wie alle Zeiten in import/)."""
+    return (datetime.now(ZONE).replace(tzinfo=None) if ZONE else datetime.now()).replace(microsecond=0)
+
+
+def ortszeit(ts: float) -> datetime:
+    """Zeitstempel (Sekunden) -> Schweizer Zeit ohne Zeitzonen-Angabe."""
+    return (datetime.fromtimestamp(ts, ZONE).replace(tzinfo=None) if ZONE else datetime.fromtimestamp(ts)).replace(microsecond=0)
 
 
 def env_lesen(datei: Path) -> dict:
@@ -108,6 +139,68 @@ def docker_inspect(name: str) -> dict:
         return {"status": "fehlt", "neustarts": None, "health": ""}
     status, neustarts, health = (aus.stdout.strip().split("|") + ["", "", ""])[:3]
     return {"status": status, "neustarts": int(neustarts) if neustarts.isdigit() else None, "health": health}
+
+
+def _ausfuehren(befehl: list[str], timeout: int = 60) -> subprocess.CompletedProcess | None:
+    try:
+        return subprocess.run(befehl, capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def gestartet(proc: Path = Path("/proc")) -> str | None:
+    """Start des Servers (btime aus /proc/stat) in Schweizer Zeit."""
+    try:
+        for zeile in (proc / "stat").read_text().splitlines():
+            if zeile.startswith("btime "):
+                return ortszeit(int(zeile.split()[1])).isoformat()
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def neustart_noetig(datei: Path | None = None) -> dict | None:
+    """„Neustart nötig“ (Ubuntu legt die Datei nach Updates an, die erst nach einem Neustart wirken): seit, Pakete."""
+    datei = datei or NEUSTART_DATEI
+    try:
+        seit = ortszeit(datei.stat().st_mtime).isoformat()
+    except OSError:
+        return None
+    try:
+        pakete = sorted(set((datei.parent / (datei.name + ".pkgs")).read_text().split()))
+    except OSError:
+        pakete = []
+    return {"seit": seit, "pakete": pakete[:20]}
+
+
+def updates_abfragen(ausfuehren=None) -> dict:
+    """Bereitliegende Updates („bereit“, davon „sicherheit“) und Livepatch. Nur lesen; None, wo nicht ermittelbar."""
+    ausfuehren = ausfuehren or _ausfuehren
+    out = {"bereit": None, "sicherheit": None, "livepatch": None}
+    if APT_CHECK.exists():
+        r = ausfuehren([str(APT_CHECK)])
+        teile = (r.stderr or r.stdout).strip().split(";") if r is not None else []
+        if len(teile) == 2 and all(t.isdigit() for t in teile):        # apt-check schreibt „alle;sicherheit“
+            out["bereit"], out["sicherheit"] = int(teile[0]), int(teile[1])
+    r = ausfuehren(["pro", "status", "--format", "json"])
+    if r is not None and r.returncode == 0:
+        try:
+            dienste = {d.get("name"): d.get("status") for d in json.loads(r.stdout).get("services", [])}
+            out["livepatch"] = dienste.get("livepatch") == "enabled"
+        except (ValueError, AttributeError):
+            pass
+    elif r is not None:
+        out["livepatch"] = False                       # Ubuntu Pro nicht eingerichtet
+    return out
+
+
+def updates(zustand: dict, now: datetime, ausfuehren=None) -> dict:
+    """Updates höchstens einmal pro Stunde abfragen (Ergebnis im Zustand), dazu „Neustart nötig“ und Start."""
+    letzte = zustand.get("updates") or {}
+    if not letzte.get("zeit") or now - datetime.fromisoformat(letzte["zeit"]) >= timedelta(minutes=UPDATES_ALLE):
+        letzte = {**updates_abfragen(ausfuehren), "zeit": now.isoformat()}
+        zustand["updates"] = letzte
+    return {**letzte, "neustart": neustart_noetig(), "gestartet": gestartet()}
 
 
 def http_status(url: str) -> int | None:
@@ -184,6 +277,16 @@ def auswerten(m: dict, zustand: dict, now: datetime) -> list[alarme.Befund]:
                                  + ", ".join(f"{URL}{a} → {s or 'keine Antwort'}" for a, s in falsch.items())
                                  + "\nLaufen die Container und Traefik? docker ps"))
 
+    neustart = (m.get("updates") or {}).get("neustart")
+    if neustart:
+        tage = (now - datetime.fromisoformat(neustart["seit"])).days
+        if tage >= NEUSTART_AUSSTEHEND:
+            out.append(alarme.Befund("neustart", "warnung", f"Server-Neustart steht seit {tage} Tagen aus",
+                                     "Ubuntu hat Updates eingespielt, die erst nach einem Neustart wirken (Datei "
+                                     "/var/run/reboot-required). Der bedingte Neustart am Dienstag früh hat nicht "
+                                     "gegriffen (Zeitplan eingetragen? Einspielen offen?). Zu ruhiger Zeit: reboot – "
+                                     "Ablauf in docs/01_Technisches_Setup.md, Abschnitt 6.9."))
+
     leben = m.get("lebenszeichen_min")
     if leben is not None and leben > LEBENSZEICHEN:
         out.append(alarme.Befund("lebenszeichen", "kritisch", "Import-Dienst meldet sich nicht",
@@ -206,6 +309,7 @@ def messen(projekt: Path, zustand: dict, now: datetime) -> dict:
     live = m["container"][WEBSITE]["status"] != "fehlt"
     m["website"] = {a: http_status(URL + a) for a in (ADRESSEN if live else ADRESSEN_VOR_LIVEGANG)}
     zustand["cpu_zaehler"] = list(jetzt)
+    m["updates"] = updates(zustand, now)
     leben = projekt / "import" / "lebenszeichen"
     m["lebenszeichen_min"] = round((now.timestamp() - leben.stat().st_mtime) / 60, 1) if leben.exists() else None
     return m
@@ -231,12 +335,15 @@ def server_json(datei: Path, m: dict, now: datetime) -> None:
 
 
 def pruefen(projekt: Path = PROJEKT, now: datetime | None = None, senden=None) -> list[alarme.Befund]:
-    now = (now or datetime.now()).replace(microsecond=0)
+    now = (now or schweizer_zeit()).replace(microsecond=0)
     imp = projekt / "import"
     env = env_lesen(projekt / ".env")
     senden = senden or (lambda betreff, text: mail.senden("alert", betreff, text, env=env))
     zustand_datei = imp / "ueberwachung_messung.json"
     zustand = alarme.laden(zustand_datei)
+    if zustand.get("zone") != "Europe/Zurich":          # Wechsel UTC -> Schweizer Zeit (0.38): Dauern neu beginnen
+        zustand.pop("seit", None)
+        zustand["zone"] = "Europe/Zurich"
     m = messen(projekt, zustand, now)
     befunde = auswerten(m, zustand, now)
     alarme.speichern(zustand_datei, zustand)
@@ -246,6 +353,35 @@ def pruefen(projekt: Path = PROJEKT, now: datetime | None = None, senden=None) -
     return befunde
 
 
+def einspielen_laeuft(ausfuehren=None) -> bool:
+    r = (ausfuehren or _ausfuehren)(["pgrep", "-f", "tools/einspielen.sh"], timeout=10)
+    return r is not None and r.returncode == 0
+
+
+def neustart_wenn_noetig(projekt: Path = PROJEKT, now: datetime | None = None, neustarten=None,
+                         laeuft=einspielen_laeuft) -> str:
+    """Bedingter Neustart (seit 0.38, Entscheid Carsten 10.12.2026): nur wenn Ubuntu ihn verlangt und kein Einspielen
+    läuft oder offen ist. Hält den Versuch in import/neustart.json und im Ereignisprotokoll fest. Gibt den Grund zurück."""
+    now = now or schweizer_zeit()
+    imp = projekt / "import"
+    noetig = neustart_noetig()
+    if not noetig:
+        grund = "nicht nötig"
+    elif (projekt / "backup" / "EINSPIELEN_OFFEN").exists():
+        grund = "verschoben: Einspielen offen"
+    elif laeuft():
+        grund = "verschoben: Einspielen läuft"
+    else:
+        grund = "ausgeführt"
+    eintrag = {"zeit": now.isoformat(), "art": "neustart", "grund": grund,
+               "pakete": (noetig or {}).get("pakete", []), "noetig_seit": (noetig or {}).get("seit")}
+    alarme.speichern(imp / "neustart.json", eintrag)
+    alarme.ereignis(imp / "ereignisse.jsonl", {**eintrag, "quelle": "server"})
+    if grund == "ausgeführt":
+        (neustarten or (lambda: _ausfuehren(["systemctl", "reboot"], timeout=30)))()
+    return grund
+
+
 def main(argv: list[str]) -> int:
     if "--test" in argv:
         release = argv[argv.index("--release") + 1] if "--release" in argv and argv.index("--release") + 1 < len(argv) else ""
@@ -253,9 +389,12 @@ def main(argv: list[str]) -> int:
                                     env=env_lesen(PROJEKT / ".env"))
         print(("✅ " if ok else "✖ ") + f"Testmail Server: {meldung}")
         alarme.ereignis(PROJEKT / "import" / "ereignisse.jsonl",
-                        {"zeit": datetime.now().replace(microsecond=0).isoformat(), "art": "testmail",
+                        {"zeit": schweizer_zeit().isoformat(), "art": "testmail",
                          "weg": "server", "ok": ok, "meldung": meldung, "release": release})
         return 0 if ok else (3 if meldung == mail.NICHT_EINGERICHTET else 1)
+    if argv == ["--neustart-wenn-noetig"]:
+        print(f"Neustart: {neustart_wenn_noetig()}")
+        return 0
     if argv:
         print(__doc__.split("Aufruf:")[1].split("Nur Standard")[0].strip())
         return 2

@@ -87,6 +87,7 @@ der Mailversand noch nicht eingerichtet, sagt das Skript das und schickt nichts.
 | CPU | über 90 % während 30 Minuten | – | Auslastung aller Kerne |
 | Container | mehr als 3 Neustarts in 10 Minuten | länger als 5 Minuten nicht verfügbar (gestoppt oder „unhealthy“) | `football-dashboard`, `soccer-import`, `soccer-vorschau`, `soccer-website` (seit 0.27 statt `soccer-placeholder`; solange `soccer-website` noch nie angelegt wurde, wird er ausgelassen) |
 | Website erreichbar | – | länger als 5 Minuten nicht erreichbar: seit 0.27 `/de/` oder `/sitemap.xml` nicht 200 (vorher und bis zum Livegang-Befehl: `/` nicht 200), `/dashboard/` nicht 200, `/vorschau/` nicht 200/401 | Abruf von aussen über Traefik (deckt auch einen Ausfall von Traefik ab, ohne ihn anzufassen) |
+| Neustart steht aus *(seit 0.38)* | Ubuntu verlangt seit mindestens 14 Tagen einen Neustart (`/var/run/reboot-required`); vorher nur Anzeige im Dashboard und in der Statusmail (`01`, 6.9) | – | Änderungszeit der Datei |
 | Import-Dienst lebt | – | `soccer-import` meldet sich seit über 30 Minuten nicht (Lebenszeichen-Datei; 30 statt 15, weil ein langer Kontrolllauf es nicht erneuert) | Datei `import/lebenszeichen` |
 
 - **Technik:** Skript `tools/ueberwachen.sh` im Projektordner, läuft **jede Minute** über den Zeitplan des Servers
@@ -94,6 +95,10 @@ der Mailversand noch nicht eingerichtet, sagt das Skript das und schickt nichts.
   Abruf der eigenen Adressen. Es startet, stoppt oder ändert nichts (Schutzregeln `01`, Abschnitt 5).
 - Das Skript verschickt seine Alarme **selbst** (mit `curl` über SMTP, Zugangsdaten aus `.env`), damit eine Meldung
   auch dann kommt, wenn gerade der Container `soccer-import` ausgefallen ist.
+- **Seit 0.38:** alle Zeiten in Schweizer Zeit (der Server läuft in UTC). Einmal pro Stunde liest es zusätzlich die
+  bereitliegenden Updates (davon Sicherheit, `apt-check`), „Neustart nötig“ seit, Livepatch (`pro status`) und den Start
+  des Servers. Ein zweiter Aufruf `--neustart-wenn-noetig` (Dienstag 02:30) startet den Server nur neu, wenn Ubuntu es
+  verlangt und kein Einspielen läuft oder offen ist (`01`, 6.9; Ergebnis in `import/neustart.json`).
 - Es schreibt seine letzten Messwerte nach `import/server.json` (Dashboard und Statusmail lesen sie) und seinen Zustand
   (seit wann über der Schwelle, letzte Mail je Alarm) nach `import/ueberwachung.json`.
 
@@ -117,7 +122,8 @@ der Mailversand noch nicht eingerichtet, sagt das Skript das und schickt nichts.
 2. **Läufe der Woche:** Anzahl je Anlass (Kontrolllauf, nach dem Spiel, Wiederholung), davon übernommen, wartend,
    fehlgeschlagen; geschriebene Spiele, Korrekturen, offene Spiele mit fehlenden Werten.
 3. **Alarme der Woche:** je Alarm Stufe, Beginn, Ende bzw. „offen“.
-4. **Server:** Festplatte, Arbeitsspeicher, CPU (aktuell und Höchstwert der Woche), Neustarts der Container.
+4. **Server:** Festplatte, Arbeitsspeicher, CPU (aktuell und Höchstwert der Woche), Neustarts der Container; seit 0.38
+   Updates (bereit, davon Sicherheit), „Neustart nötig seit“, Livepatch, letzter bedingter Neustart.
 5. **Backups:** Anzahl und Grösse, ältestes und neuestes, letzte Monatssicherung.
 6. **Laufzeiten:** API-Abo, Domain, Postfach mit Datum und Resttagen.
 7. **Hinweise:** Vereine ohne Anzeigenamen der Website, offene Entscheide.
@@ -167,6 +173,9 @@ Dateien nach `import/` (die Website liest sie nur):
 - **Nach dem Senden:** Weiterleitung auf die Seite mit „Danke, deine Nachricht ist angekommen.“ (kein doppeltes Senden
   beim Neuladen). Scheitert der Versand: „Die Nachricht konnte gerade nicht gesendet werden. Bitte versuche es später
   noch einmal oder schreib an info@soccer-intelligence.com.“ und ein Daten-Alarm „Kontaktformular: Versand gescheitert“.
+  **Seit 0.38** (Entscheid Carsten 10.12.2026): Lehnt der Mailserver die Nachricht als Spam ab (Meldung enthält
+  „Spam“, z. B. `554 5.7.1 Spam message rejected`), ist das kein Fehler bei uns: kein Alarm, nur ein Hinweis im
+  Dashboard „Datenimport/API“ (Anzahl der letzten 7 Tage). Alle anderen Fehler, auch `5.7.1` ohne „Spam“, bleiben eine Warnung.
 - Die Datenschutzerklärung hat den Abschnitt „Kontakt per E-Mail und Kontaktformular“ bereits; die juristische
   Prüfung steht vor dem Livegang an (`01`, Abschnitt 0, 1.0).
 - Die Website schreibt mit „ß“ (Entscheid 16.11.2026); alle Texte Deutsch und Englisch.
