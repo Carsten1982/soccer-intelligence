@@ -5,6 +5,10 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 10.12.2026 – Version 0.38 eingespielt
+
+- **Carsten** · Version 0.38 eingespielt (`a71122f`, Pull Request #43). Tests bestanden, alle Container laufen, Adressen 302/200/200/401, 3 Testmails, GA4 lesbar, Prüfung im Browser in Ordnung.
+
 ## 10.12.2026 – Version 0.38: Befunde im Betrieb
 
 - **Carsten** · Entscheide: Updates sichtbar machen (Hinweis, Warnung erst nach 14 Tagen ohne Neustart); bedingter Neustart jeden Dienstag 02:30, nur wenn Ubuntu ihn verlangt; Ubuntu Pro mit Livepatch einrichten; Spam-Ablehnungen nur als Hinweis.
