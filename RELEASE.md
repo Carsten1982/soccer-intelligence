@@ -31,7 +31,7 @@ bash /docker/football-dashboard/tools/einspielen.sh github
    die Workflows mit Zeitplan um Dienstag 02:30–03:00 ansehen.
 2. Zeitplan-Eintrag für den bedingten Neustart:
    ```bash
-   ( crontab -l 2>/dev/null | grep -v -- "--neustart-wenn-noetig"; echo "30 1 * * 2 /usr/bin/python3 /docker/football-dashboard/tools/ueberwachen.py --neustart-wenn-noetig >/dev/null 2>&1" ) | crontab -
+   ( crontab -l 2>/dev/null | grep -v -- "--neustart-wenn-noetig"; echo "30 1 * * 2 /usr/bin/env python3 /docker/football-dashboard/tools/ueberwachen.py --neustart-wenn-noetig >/dev/null 2>&1" ) | crontab -
    ```
 3. Ubuntu Pro und Livepatch: `pro attach <TOKEN>` (Token von ubuntu.com/pro, geheim, nur im Terminal), dann
    `pro enable livepatch` und `pro status`.
