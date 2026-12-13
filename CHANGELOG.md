@@ -5,6 +5,10 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 13.12.2026 – Version 0.39 eingespielt
+
+- **Carsten** · Version 0.39 eingespielt (`98e8dd7`, Pull Request #45). 994 Tests bestanden, alle Container laufen, Adressen 302/200/200/401, 3 Testmails, GA4 lesbar, Prüfung im Browser in Ordnung.
+
 ## 13.12.2026 – Version 0.39: Glossar alphabetisch
 
 - **Carsten** · Auftrag: Die Begriffe des Glossars je Themenbereich alphabetisch sortieren, je Sprache.
