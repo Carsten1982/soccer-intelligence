@@ -5,6 +5,17 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 13.12.2026 – Version 0.39: Glossar alphabetisch
+
+- **Carsten** · Auftrag: Die Begriffe des Glossars je Themenbereich alphabetisch sortieren, je Sprache.
+- **Carsten** · Release_24 des Design-Chats (Version 613, nur Texte) für 0.39 übergeben. Entscheide zu den offenen Punkten: „mehr als 15 % über oder mehr als 10 % unter“ (passt zu „strikt grösser“), Liga im Satz zu den Schwellen nennen, „Abweichungen“ auch im Absatz „Nicht eingestuft“, Rechenbeispiel +23,27 % übernehmen.
+- **Claude** · Release_24 umgesetzt: Startseite Karte „Wir markieren“ / „We flag“ (Link „Unsere Methodik im Detail“ / „Learn more about our methodology“ am Ende, Punkt ausserhalb); Englisch „flag“ statt „highlight“ (Startseite SEO, Spieltag Description und SEO, Methodik „Putting it in context“); Methodik Ebene 1 neue Einleitung, Abschnitt „Wann gilt ein Wert als auffällig?“ (drei Absätze), drei Schritte neu, „Abweichungen“ statt „Kombinationen“ (Ebene 1 und Ebene 3 „Nicht eingestuft“), „We analysed the … seasons“, „Even good results can happen by chance.“; Rechenbeispiel +23,27 % / +23.27%. Website mit „ß“ („Fußballspielen“, „Anschließend“). Tests R1–R4 (`tests/test_release_039.py`). Englische Texte vom Design-Chat übersetzt, nicht durch die Übersetzungsprüfung gelaufen.
+- **Claude** · `vorlagen/inhalt/glossar.de.html` und `glossar.en.html`: Begriffe in Grundbegriffe, Kennzahlen, Spielstatus sowie Datenstand und Zeiten alphabetisch nach dem angezeigten Namen (Deutsch: Umlaute wie der Grundbuchstabe, „Über 2,5 Tore“ unter U); Texte unverändert. Test G1–G2 (`tests/test_release_039.py`) prüft die Reihenfolge auf der fertigen Seite, auch für künftige Begriffe. `RELEASE.md` neu mit einem kurzen Blick auf Systemstatus und Alarme vor dem „j“ (Lehre aus 0.38). `08`, Abschnitt Glossar.
+
+## 10.12.2026 – Version 0.38.1 eingespielt
+
+- **Carsten** · Version 0.38.1 eingespielt (`59d6b37`, Pull Request #44). Tests, Neubau, Testmails und GA4 in Ordnung; die Abschlussfrage wurde durch einen Tippfehler nicht mit „j“ beantwortet (nur Meldung, der Stand läuft, nichts offen).
+
 ## 10.12.2026 – Version 0.38.1: Lebenszeichen in Schweizer Zeit
 
 - **Carsten** · Befund nach 0.38: Alarm „Import-Dienst meldet sich nicht“ (kritisch, seit 08:56), Showcase „Systemstatus: Störung“, obwohl `soccer-import` läuft.
