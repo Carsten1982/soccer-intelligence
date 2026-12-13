@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 13.12.2026 – Version 0.39: Glossar alphabetisch
+
+- **Carsten** · Auftrag: Die Begriffe des Glossars je Themenbereich alphabetisch sortieren, je Sprache.
+- **Claude** · `vorlagen/inhalt/glossar.de.html` und `glossar.en.html`: Begriffe in Grundbegriffe, Kennzahlen, Spielstatus sowie Datenstand und Zeiten alphabetisch nach dem angezeigten Namen (Deutsch: Umlaute wie der Grundbuchstabe, „Über 2,5 Tore“ unter U); Texte unverändert. Test G1–G2 (`tests/test_release_039.py`) prüft die Reihenfolge auf der fertigen Seite, auch für künftige Begriffe. `RELEASE.md` neu mit einem kurzen Blick auf Systemstatus und Alarme vor dem „j“ (Lehre aus 0.38). `08`, Abschnitt Glossar.
+
 ## 10.12.2026 – Version 0.38.1 eingespielt
 
 - **Carsten** · Version 0.38.1 eingespielt (`59d6b37`, Pull Request #44). Tests, Neubau, Testmails und GA4 in Ordnung; die Abschlussfrage wurde durch einen Tippfehler nicht mit „j“ beantwortet (nur Meldung, der Stand läuft, nichts offen).

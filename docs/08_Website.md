@@ -408,7 +408,9 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
   Schwellendatei. Excel-Datei mit allen Zahlen je Liga, Kennzahl und Richtung (Spiele, Trefferquote, Vergleichswert,
   Mehrwert, Spanne, Saisons mit Vorteil) und einem Blatt „Grundlage“, beim Aufruf aus der Schwellendatei erzeugt.
 - **Glossar** (ohne Entwurf, im Stil der Methodik): Grundbegriffe, Kennzahlen, Spielstatus, Datenstand und Zeiten;
-  Begriffe nach dem Glossar (Release-Fassung 19.11.2026). Text freigegeben von Carsten am 20.11.2026.
+  Begriffe nach dem Glossar (Release-Fassung 19.11.2026). Text freigegeben von Carsten am 20.11.2026. Seit 0.39
+  (Auftrag Carsten 13.12.2026) stehen die Begriffe je Bereich alphabetisch, je Sprache nach dem angezeigten Namen
+  (Umlaute wie der Grundbuchstabe, Ä = A, Ü = U; Test G1 prüft das auch für neue Begriffe).
 - **Kontakt** (Entwurf Kontakt): Formular mit Pflichtfeldern, Sicherheitsfrage und verstecktem Feld. **Seit 0.23 aktiv** (Versand über `info@`, Prüfung auf dem Server mit Fehlern je Feld, wechselnde Rechenaufgabe mit Prüfsumme, höchstens 3 Nachrichten pro Stunde, keine Speicherung; Spezifikation `09_Betrieb_EMail.md`, Abschnitt 6). Ohne eingerichteten Versand bleibt die Schaltfläche gesperrt.
 - **Impressum, Datenschutz** (Entwürfe): Betreiberangaben nur aus `.env` auf dem Server (`SI_IMPRESSUM_NAME`,
   `SI_IMPRESSUM_ADRESSE` mit „|“ getrennt, `SI_KONTAKT_EMAIL`); fehlen sie, steht ein Platzhalter. Juristische Prüfung
