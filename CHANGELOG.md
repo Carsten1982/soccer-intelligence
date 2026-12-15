@@ -5,6 +5,10 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 15.12.2026 – Version 0.40 eingespielt
+
+- **Carsten** · Version 0.40 eingespielt (`868d1d4`, Pull Request #46). Tests bestanden, alle Container laufen, Adressen 302/200/200/401, 3 Testmails, GA4 lesbar, Prüfung im Browser in Ordnung. Die Zugangsprüfung des SEO-Agenten lief wie erwartet noch nicht mit (bisherige Fassung des Skripts); offen: Zugänge nach `01`, Abschnitt 6.10.
+
 ## 15.12.2026 – Version 0.40: SEO-Agent Teil 1 (Messung), Sitemap mit der ganzen Saison
 
 - **Carsten** · Release_25 des Design-Chats (SEO & Website Quality Agent) übergeben. Entscheide 14.12.: öffentlich im Showcase mit echten Daten (A1), eigene Seite der Website (A2), Score aus den Prüfungen (A3), Sichtbarkeit nicht im Score (A4), Regeln + KI (A5), laufende Saison (A6), Deutsch und Englisch (A7), nur Desktop, Bing später (A8).
