@@ -5,6 +5,16 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 15.12.2026 – Version 0.40: SEO-Agent Teil 1 (Messung), Sitemap mit der ganzen Saison
+
+- **Carsten** · Release_25 des Design-Chats (SEO & Website Quality Agent) übergeben. Entscheide 14.12.: öffentlich im Showcase mit echten Daten (A1), eigene Seite der Website (A2), Score aus den Prüfungen (A3), Sichtbarkeit nicht im Score (A4), Regeln + KI (A5), laufende Saison (A6), Deutsch und Englisch (A7), nur Desktop, Bing später (A8).
+- **Carsten** · 15.12.: Klicktrend und Klickrate nur zur Information (wenig Besuche, keine Alarme); **OpenAI** (eigenes Konto mit Guthaben) statt Gemini/Mistral für die Formulierung – bewusste Abweichung vom Briefing („keine kostenpflichtige KI-API“). Phase 2 freigegeben (Vorschläge A9–A22, Aufteilung 0.40/0.41/0.42).
+- **Claude** · Recherche: Gemini-Gratisstufe für Nutzer in EWR/Schweiz/UK nicht zulässig; OpenAI GPT-5.4 mini rund 1 $ im Monat. Kontingente: URL-Prüfung 2’000 je Tag und Property, Suchanalyse ohne praktische Grenze, PageSpeed mit Schlüssel.
+- **Claude** · SEO-Agent Etappe 1 (`app/seo_agent/`, `app/config/seo.toml`): Crawler (laufende Saison und feste Seiten, Ketten, Schleifen, Sprungmarken, externe Links, Zertifikat), Search Console (Suchanalyse je Tag/Seite/Suchbegriff, Sitemaps), URL-Prüfung (Reihenfolge: nie geprüft → Kernseiten älter als 6 Tage → älteste), PageSpeed (Schlüssel nur im Kopf, INP nur aus Felddaten), 20 Prüfungen, Qualitätsscore mit Brüchen und kaufmännischer Rundung, Speicher SQLite in `import/seo/`, Zeitplan aus dem Import-Dienst als eigener Prozess (Nachholen, drei Versuche, Sperre, Notaus `SI_SEO_AGENT=0`), Zugangsprüfung `python -m seo_agent.lauf pruefen` (ab dem nächsten Einspielen in Schritt 5). Dashboard: Reiter „SEO-Agent“, Zeile im Reiter Datenimport/API; Statusmail: Abschnitt „SEO-AGENT“; keine Alarm-Mails (A20). `betrieb/besucher.sitzung` mit wählbarem Bereich (gleiches Dienstkonto).
+- **Claude** · Fehler F1 (seit 0.35) behoben: Die Sitemap filterte Spielseiten der Saison 2026/27 weiter nach Anstoss ab `index_ab`, obwohl die Seiten seit 0.35 indexierbar sind → die Spielseiten von August bis November fehlten in der Sitemap. `website/sitemap.py` nutzt jetzt dieselbe Regel wie `seo.py`; Test F1, Test W19 angepasst.
+- **Claude** · Im neuen Code vor dem Einspielen gefunden: Eine Sperre mit Prozessnummer 0 (oder ohne) galt als „läuft“ (`os.kill(0, 0)` trifft die eigene Prozessgruppe) – behoben, Test Z4.
+- **Claude** · Tests S1–S4, C1–C2, P1–P5, Q1–Q8, Z1–Z6, M1–M2 mit einer Attrappe der Website (`tests/seo_attrappe.py`); lokal 1021 bestanden. Neue Doku `docs/10_SEO_Agent.md`; `01` (Abschnitt 6.10 Zugänge, Ordner, Architektur, Search Console abgehakt), `08` (Sitemap), `09` (Statusmail), CLAUDE.md (Quellen).
+
 ## 13.12.2026 – Version 0.39 eingespielt
 
 - **Carsten** · Version 0.39 eingespielt (`98e8dd7`, Pull Request #45). 994 Tests bestanden, alle Container laufen, Adressen 302/200/200/401, 3 Testmails, GA4 lesbar, Prüfung im Browser in Ordnung.

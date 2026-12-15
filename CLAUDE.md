@@ -17,7 +17,7 @@ Schritt kurz erklären, was gemacht wurde.
 - Excel-Dateien in `data/`, im Container nur lesbar (`/data`, read-only).
 - `https://soccer-intelligence.com/` = öffentliche Platzhalterseite; `/dashboard` = Dashboard mit Anmeldemaske (seit
   0.15.2; Benutzername und Passwort-Hash nur in `.env`). Bereiche: Top Anomalien, je aktive Liga ein Bereich, Datenqualität, Sensitivitätsanalyse
-  (intern), Datenimport/API (intern). Seit Version 0.14 holt der Container `soccer-import` die Daten von API-Football
+  (intern), Datenimport/API (intern), SEO-Agent (intern, seit 0.40). Seit Version 0.14 holt der Container `soccer-import` die Daten von API-Football
   (Schlüssel nur in `.env`); nur er schreibt nach Freigabe in `data/`.
 - Öffentliche Website (seit 0.17, `docs/08_Website.md`): bis zum Livegang nur als Vorschau unter `/vorschau` mit
   Passwortabfrage (Container `soccer-vorschau`, Hash nur in `.env` als `SOCCER_VORSCHAU_AUTH`); Zeitreise `?datum=…`.
@@ -34,6 +34,7 @@ Schritt kurz erklären, was gemacht wurde.
 | docs/07_Spielplan_Anzeige.md | Spielplan aus der API (Status, Termin, Nachholspiele, Zuordnung) und Anzeige kommender Spieltage (Spezifikation v2.1) |
 | docs/08_Website.md | Öffentliche Website: Entscheidungen, Technik, Seiten, Zeitreise, Annahmen, Testfälle |
 | docs/09_Betrieb_EMail.md | E-Mail, Alarme, Statusmail, Server-Überwachung, Laufzeiten, Versand des Kontaktformulars (ab 0.23) |
+| docs/10_SEO_Agent.md | SEO-Agent (ab 0.40): Entscheide, Quellen, 20 Prüfungen und Grenzwerte, Score, Zeitplan, Speicher, Anzeige |
 | docs/tests/test_kpi*.md | Bestätigte Testfälle mit erwarteten Ergebnissen (JSON) – Referenz für die Korrektheit |
 | docs/tests/pruefprotokoll_*.md | Prüfprotokolle grösserer Etappen (Gegenrechnung, Vollvergleich) |
 | CHANGELOG.md | Änderungsprotokoll: jede Änderung mit Datum und wer |

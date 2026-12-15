@@ -10,7 +10,7 @@ Diese Datei ist die **einzige Stelle** für Projektstand, Versionen, Server, Abl
 
 **In Betrieb:** Version 0.39 (seit 13.12.2026, `98e8dd7`; Glossar alphabetisch, Texte Release_24; seit 0.38.1 Lebenszeichen in Schweizer Zeit; 0.38: Server-Überwachung in Schweizer Zeit, Spam nur als Hinweis, Server-Updates im Dashboard und in der Statusmail, bedingter Neustart Dienstag 02:30; seit 0.37 Zurück-Link im Showcase, Korrekturfenster 14 Tage; seit 0.36 Top Anomalien mit Liga- und Wetttyp-Mix) – **Besuchermonitoring Teil 1** (GA4-Ereignisse nach Zustimmung, Server-Zähler der Kontaktanfragen, Zugriff auf die GA4 Data API bestätigt; Dashboard folgt mit Teil 2); **Showcase** auf Deutsch und Englisch unter `/showcase…` (noindex, Dashboard „Datenmonitoring“ mit Live-Werten in Schweizer Zeit; Server läuft in UTC, geprüft 26.11.2026); englische Texte nach Release_14 (0.29); **Website öffentlich** unter `https://soccer-intelligence.com/` (`www` leitet dauerhaft weiter; Cookie-Hinweis, Google Analytics 4 erst nach Zustimmung, Echtzeit-Bericht bestätigt) (Container `soccer-website`, Deutsch und Englisch, Archiv je Spieltag, Methodik mit Excel-Download, Glossar, Kontakt mit Versand, Impressum, Datenschutz; im Index ab 26.11.2026, Archiv der laufenden Saison, Sitemap; PageSpeed mobil 100/100/100/100); Vorschau mit Zeitreise unter `/vorschau` (Passwort); Platzhalterseite läuft ungenutzt als Rückweg; Auswertung nach dem Spiel, frühere Spieltage; Seitenspeicher, Komprimierung (zstd) und HSTS geprüft; E-Mail-Alarme, Statusmail mit Sitemap-Zeile, Server-Überwachung; Dashboard mit vier Ligen (Bundesliga, Premier League, Serie A, LaLiga), KPI 01–09 mit Auffälligkeit und Signalqualität stark / mittel / gering (23 Schwellen), Top Anomalien, Datenqualität, Sensitivitätsanalyse, Datenimport über API-Football mit Schnappschuss je Spiel; Vorschau weiterer Spieltage ab heute + 5.
 
-**Als Nächstes:** Datenrechte der Excel- und API-Dateien in `tests/referenz/` und in der Historie (Entscheid Carsten offen); **für später notiert (Entscheid Carsten 01.12.2026):** Kriterien für 1.0 festlegen; Rückmeldungen an den Design-Chat (0.31, Release_21; offene Frage Z16); Prozentwerte der Signalqualität schon in Ebene 1 der Methodik; Besuchermonitoring „Faktor 3“/Hochrechnung (nicht entschieden); Ziele der Karten 03–04 auf der KI-Seite; Modell: Poisson-Wahrscheinlichkeiten (Stufe 1), Heim/Auswärts und Angriff gegen Abwehr (Stufe 2), Quotenvergleich und Testliste im internen Dashboard; SPF-Eintrag (Carsten); Root-Dateisystem schreibgeschützt (`read_only`).
+**Als Nächstes:** **SEO-Agent** (Release_25, Phase 2 freigegeben von Carsten 15.12.2026, `10_SEO_Agent.md`): 0.40 Messung (Pull Request offen; danach Zugänge nach Abschnitt 6.10 einrichten), 0.41 Empfehlungen mit OpenAI und Status-Bearbeitung, 0.42 Showcase-Seite DE/EN; Abweichungen vom Entwurf an den Design-Chat melden (`10`, Abschnitt 12); Datenrechte der Excel- und API-Dateien in `tests/referenz/` und in der Historie (Entscheid Carsten offen); **für später notiert (Entscheid Carsten 01.12.2026):** Kriterien für 1.0 festlegen; Rückmeldungen an den Design-Chat (0.31, Release_21; offene Frage Z16); Prozentwerte der Signalqualität schon in Ebene 1 der Methodik; Besuchermonitoring „Faktor 3“/Hochrechnung (nicht entschieden); Ziele der Karten 03–04 auf der KI-Seite; Modell: Poisson-Wahrscheinlichkeiten (Stufe 1), Heim/Auswärts und Angriff gegen Abwehr (Stufe 2), Quotenvergleich und Testliste im internen Dashboard; SPF-Eintrag (Carsten); Root-Dateisystem schreibgeschützt (`read_only`).
 
 **Als Nächstes – Releaseplan bis zum Livegang (Freigabe Carsten 19.11.2026):**
 
@@ -31,6 +31,7 @@ Danach: **Prognose gegen Ergebnis** auf der Spielseite (je Kennzahl Wert vor dem
 | 0.23 | E-Mail und Überwachung | Mailversand über Hostinger (alert@, info@), Daten-Alarme (Import, Kontingent, Schnappschuss, Datei-Prüfung, Freigabe, Entscheid, Statistik, Laufzeiten), höchstens 3 Mails je Alarm, Statusmail Montag 06:00, Server-Prüfskript (cron, jede Minute), Laufzeiten VPS/Domain/Postfach, Kontaktformular aktiv, Testmails nach jedem Release, Läufe heute mit Partien | 24.11.2026 | `efcc976` | grün (GitHub), Server bestanden |
 | 0.24 | Qualität und Sicherheit | Reviews Front-/Backend (Prüfprotokoll `docs/tests/pruefprotokoll_0.24_reviews.md`): Seitenspeicher je Minute, HTTP-Zeitlimit und Längenprüfung, Permissions-Policy, Dashboard-Adresse nicht fälschbar, Kontakt-Bremse atomar, kein gemischter Datenstand, ZIP-Weg entfernt, no-new-privileges, Speichergrenzen, Komprimierung und HSTS (Traefik-Label), requests 2.32.5; Manifest und Icons, theme-color, 44 px, Index ab 6 von 8 Kennzahlen, ohne SportsEvent; zwei Hinweistexte (Design 508) | 25.11.2026 | `acf1c60` | grün (GitHub), Server bestanden |
 | 0.25 | Auswertung nach dem Spiel | Spielseite zeigt nach dem Endstand die Auswertung (Entwurf Auswertung_D): Ligadurchschnitt · Erwartungswert · Tatsächlich, „Bestätigt/Nicht bestätigt/Bewertung folgt“ nach Regelwerk 11.1 (Vergleich mit dem Ligadurchschnitt, `core/auswertung.py`), Halbzeit, Box „Statistisch auffällig ab“; neue gespielte Kachel mit Toren und Bilanz; Statistik-Korrektur erkannt (`*.ist.json`); Texte 25.11. (Spielseite vor dem Spiel, Startseite, Methodik, Glossar, Legende), „Beide Teams treffen“ ohne Nachkommastellen, Liga im Satz | 25.11.2026 | `9b84183` | grün (GitHub), Server bestanden (zweiter Anlauf nach Befund A7) |
+| 0.40 | SEO-Agent Teil 1 (Messung), Sitemap ganze Saison | SEO-Agent (`10_SEO_Agent.md`): eigener Crawler (laufende Saison und feste Seiten), Search Console (Suchanalyse, Sitemaps), URL-Prüfung (bis 1’600 Adressen je Lauf), PageSpeed Insights (typische Seite je Seitentyp); 20 Prüfungen, Qualitätsscore (A3, A11), Zeitplan im Import-Dienst als eigener Prozess, Speicher `import/seo/`, interner Reiter „SEO-Agent“, Zeile in Statusmail und Reiter Datenimport/API (kein Alarm), Zugangsprüfung beim Einspielen; Fehler F1: Sitemap ohne rund 1’000 indexierbare Spielseiten (seit 0.35); Tests in `tests/test_release_040.py` | – | – | grün (lokal 1021) |
 | 0.39 | Glossar alphabetisch, Texte Release_24 | Glossar (DE/EN): Begriffe in den vier Bereichen alphabetisch nach dem angezeigten Namen der Sprache (Auftrag Carsten 13.12.2026); Release_24 des Design-Chats (Version 613): Startseite „Wir markieren“ / „We flag“, Englisch „flag“ statt „highlight“, Methodik Ebene 1 mit „Wann gilt ein Wert als auffällig?“, neuen Schritten und „Abweichungen“ statt „Kombinationen“, Rechenbeispiel +23,27 %; Tests R1–R4; `RELEASE.md` mit kurzem Blick auf Systemstatus und Alarme vor dem „j“; Test G1–G2 | 13.12.2026 | `98e8dd7` | grün (GitHub, lokal 1009), Server bestanden (994) |
 | 0.38.1 | Lebenszeichen in Schweizer Zeit | Fehler aus 0.38 behoben: Das Prüfskript verglich das Alter des Lebenszeichens (`import/lebenszeichen`) mit der Uhr des Servers (UTC) und meldete es eine Stunde zu alt → Fehlalarm „Import-Dienst meldet sich nicht“ (kritisch) und „Systemstatus: Störung“ im Showcase; Test S5 | 10.12.2026 | `59d6b37` | grün (GitHub, lokal 1000), Server bestanden (Abschlussfrage versehentlich mit „n“ beantwortet, Stand läuft) |
 | 0.38 | Befunde im Betrieb | Server-Überwachung in Schweizer Zeit (Dashboard meldete die Messung fälschlich als „älter als 5 Minuten“); vom Mailserver als Spam abgelehnte Kontaktnachrichten nur als Hinweis, ohne Alarm; Server-Updates sichtbar (bereit, davon Sicherheit, „Neustart nötig“ seit, Livepatch, Start des Servers) im Dashboard und in der Statusmail, Warnung erst nach 14 Tagen ohne Neustart; bedingter Neustart Dienstag 02:30 (`--neustart-wenn-noetig`); Anleitung 6.9; Tests S1–S4 | 10.12.2026 | `a71122f` | grün (GitHub, lokal 999), Server bestanden |
@@ -205,16 +206,16 @@ Besucher → https://soccer-intelligence.com/vorschau…   → Traefik (Passwort
 ├── .github/workflows/tests.yml automatische Tests auf GitHub (bei Push und Pull Request)
 ├── Dockerfile                  Bauplan des Containers (Python 3.12, Streamlit)
 ├── docker-compose.yml          Container-Konfiguration inkl. Traefik-Labels (Dashboard + Platzhalter + Import)
-├── .env                        Zugang zum Dashboard (Benutzername + Passwort-Hash), zur Vorschau (SOCCER_VORSCHAU_AUTH), API-Schlüssel (API_FOOTBALL_KEY) und seit 0.21 Betreiberangaben für Impressum/Kontakt (SI_IMPRESSUM_NAME, SI_IMPRESSUM_ADRESSE, SI_KONTAKT_EMAIL), nicht in Git
+├── .env                        Zugang zum Dashboard (Benutzername + Passwort-Hash), zur Vorschau (SOCCER_VORSCHAU_AUTH), API-Schlüssel (API_FOOTBALL_KEY) und seit 0.21 Betreiberangaben für Impressum/Kontakt (SI_IMPRESSUM_NAME, SI_IMPRESSUM_ADRESSE, SI_KONTAKT_EMAIL), seit 0.40 Schlüssel für PageSpeed Insights (SI_PAGESPEED_KEY) und Notaus des SEO-Agenten (SI_SEO_AGENT=0, sonst weglassen), nicht in Git
 ├── requirements.txt            Python-Pakete (Versionen fest); requirements-dev.txt zusätzlich pytest
 ├── app/                        Anwendung (Aufbau Abschnitt 7)
 ├── tests/                      automatische Tests; tests/referenz/ = feste Datenbank-Stände für die Testfälle
 ├── placeholder/                Platzhalterseite unter / (index.html, robots.txt)
 ├── tools/                      einspielen.sh (Release), zurueck.sh (Rückweg), dashboard_passwort.sh (Zugang), vorschau_passwort.sh (Vorschau, seit 0.17)
 ├── data/                       nicht in Git: Database-Soccer-Intelligence.xlsx, Spielplan.xlsx (GÜLTIG)
-├── import/                     nicht in Git: Datenimport (laeufe/ mit Berichten und neuen Fassungen, roh/ mit API-Antworten, anfragen/, zustand.json); seit 0.32 besucher/ (Zähler der Kontaktanfragen)
+├── import/                     nicht in Git: Datenimport (laeufe/ mit Berichten und neuen Fassungen, roh/ mit API-Antworten, anfragen/, zustand.json); seit 0.32 besucher/ (Zähler der Kontaktanfragen); seit 0.40 seo/ (SEO-Agent: seo.sqlite, bericht.json, zustand.json, zeitplan.json, `10`, Abschnitt 8)
 ├── website-bilder/             nicht in Git: Foto der Startseite portrait.jpg (seit 0.18, nur lesend in soccer-vorschau)
-├── geheim/                     nicht in Git (seit 0.32): ga4-dienstkonto.json, Schlüssel des GA4-Dienstkontos (nur lesend in soccer-import, Abschnitt 6.8)
+├── geheim/                     nicht in Git (seit 0.32): ga4-dienstkonto.json, Schlüssel des GA4-Dienstkontos (nur lesend in soccer-import, Abschnitt 6.8; seit 0.40 auch für die Search Console, Abschnitt 6.10)
 ├── backup/                     Sicherungen, nicht in Git (auch die vor einem Import ersetzten Fassungen, die letzten 30)
 ├── docs/                       Dokumentation, massgebliche Quelle (md)
 ├── word/                       Archiv der Word-Dokumente (nicht mehr gepflegt)
@@ -231,7 +232,7 @@ Besucher → https://soccer-intelligence.com/vorschau…   → Traefik (Passwort
   - Kopfzeile `X-Robots-Tag: noindex, nofollow`.
   - `./import:/import:ro` und `./import/anfragen` (schreibbar, nur für Freigabe-Anfragen) seit Version 0.14.
 - **`soccer-placeholder`:** nginx 1.27, nur lesend.
-- **`soccer-import`** (seit 0.14): gleiches Image, Befehl `python -m importer.dienst`; schreibt `./data` (nur beim Tausch nach Freigabe), `./import`, `./backup`; keine Labels, kein Port; Schlüssel aus `.env` (`API_FOOTBALL_KEY`, fehlt er, meldet der Reiter „API-Schlüssel fehlt“). Seit 0.32 `./geheim:/geheim:ro` (Schlüssel des GA4-Dienstkontos, `SI_GA4_SCHLUESSEL`).
+- **`soccer-import`** (seit 0.14): gleiches Image, Befehl `python -m importer.dienst`; schreibt `./data` (nur beim Tausch nach Freigabe), `./import`, `./backup`; keine Labels, kein Port; Schlüssel aus `.env` (`API_FOOTBALL_KEY`, fehlt er, meldet der Reiter „API-Schlüssel fehlt“). Seit 0.32 `./geheim:/geheim:ro` (Schlüssel des GA4-Dienstkontos, `SI_GA4_SCHLUESSEL`). Seit 0.40 startet er die Läufe des SEO-Agenten als eigene Prozesse (`SI_PAGESPEED_KEY`, `SI_SEO_AGENT` aus `.env`, Abschnitt 6.10).
 - **`soccer-vorschau`** (seit 0.17): gleiches Image, Befehl `python -m website.vorschau`; liest `./data`, `./import` und `./website-bilder` (Foto, seit 0.18) nur; kein Port nach aussen (Traefik intern auf 8080); Traefik-Labels: Pfad `/vorschau`, Passwortabfrage (`SOCCER_VORSCHAU_AUTH` aus `.env`), Anfragebremse, `noindex`; seit 0.21 Betreiberangaben aus `.env` (`SI_IMPRESSUM_NAME`, `SI_IMPRESSUM_ADRESSE` mit „|“ zwischen Strasse, PLZ Ort und Land, `SI_KONTAKT_EMAIL`; fehlen sie, zeigen Impressum und Datenschutz einen Platzhalter).
 
 Die Tests in `tests/test_deploy.py` prüfen diese Punkte automatisch.
@@ -643,6 +644,62 @@ Kernels ohne Neustart ein; Neustarts werden dadurch seltener. Einmalig:
 Eingerichtet von Carsten am 10.12.2026 (kostenloses persönliches Abo; ESM Apps, ESM Infra und Livepatch „enabled“).
 Ist ein Token bekannt geworden: im Ubuntu-Pro-Dashboard „Reset token“; der Server bleibt angehängt (Kontrolle mit `pro status`).
 
+### 6.10 SEO-Agent: Zugänge und Betrieb (seit Version 0.40)
+
+Der SEO-Agent (`10_SEO_Agent.md`) läuft im Container `soccer-import` und startet nach dem Einspielen von selbst
+(innerhalb einer Minute; beim ersten Mal laufen alle Aufträge einmal nacheinander, rund eine Stunde). Der Crawler
+braucht keinen Zugang. Für die übrigen Quellen einmalig (Reihenfolge egal, vor oder nach dem Einspielen; was fehlt,
+erscheint im Reiter „SEO-Agent“ als „Nicht geprüft“ bzw. als fehlgeschlagener Lauf mit dieser Anleitung):
+
+| | |
+|---|---|
+| Search-Console-Property | URL-Präfix `https://soccer-intelligence.com/`, bestätigt über DNS-TXT, Sitemap eingereicht (Carsten 26.11.2026); in `app/config/seo.toml` (`search_console_property`) |
+| Google-Cloud-Projekt | `soccer-intelligence-ga` (dasselbe wie GA4, Abschnitt 6.8), kein Zahlungskonto |
+| Dienstkonto | `ga4-leser@soccer-intelligence-ga.iam.gserviceaccount.com`, derselbe Schlüssel in `geheim/` |
+| PageSpeed-Schlüssel | API-Schlüssel nur in `.env` (`SI_PAGESPEED_KEY`), eingeschränkt auf die PageSpeed Insights API |
+
+1. **Dienstkonto in der Search Console eintragen:** `search.google.com/search-console` → Property
+   `https://soccer-intelligence.com/` → Einstellungen → Nutzer und Berechtigungen → „Nutzer hinzufügen“ → E-Mail
+   `ga4-leser@soccer-intelligence-ga.iam.gserviceaccount.com`, Berechtigung **Eingeschränkt** → Hinzufügen.
+2. **Zwei APIs aktivieren:** `console.cloud.google.com` → oben Projekt `soccer-intelligence-ga` wählen → APIs und
+   Dienste → Bibliothek → „Google Search Console API“ suchen → Aktivieren; ebenso „PageSpeed Insights API“ → Aktivieren.
+3. **API-Schlüssel für PageSpeed erstellen:** APIs und Dienste → Anmeldedaten → „Anmeldedaten erstellen“ →
+   API-Schlüssel. Danach den Schlüssel bearbeiten: Name z. B. `seo-agent-pagespeed`, unter „API-Einschränkungen“
+   „Schlüssel einschränken“ → nur **PageSpeed Insights API** → Speichern. Den Schlüssel kopieren (nicht in Mail oder Chat).
+4. **Schlüssel in `.env` eintragen** (Schlüssel erscheint nicht auf dem Bildschirm; vorher Kopie von `.env` nach
+   `backup/`; ein vorhandener Eintrag wird ersetzt):
+   ```bash
+   ( umask 077 && cd /docker/football-dashboard && cp -p .env backup/env_$(date +%F_%H%M) && read -rsp "PageSpeed-Schlüssel: " K && echo && [ -n "$K" ] && { grep -v "^SI_PAGESPEED_KEY=" .env || true; } > .env.neu && printf 'SI_PAGESPEED_KEY=%s\n' "$K" >> .env.neu && cat .env.neu > .env && rm .env.neu && grep -c "^SI_PAGESPEED_KEY=" .env )
+   ```
+   Erwartet: `1`. Wirkt beim nächsten Einspielen; sofort (nur wenn 0.40 schon läuft):
+   ```bash
+   cd /docker/football-dashboard && docker compose up -d soccer-import
+   ```
+5. *(Für 0.41)* **OpenAI:** auf `platform.openai.com` ein eigenes Projekt „Soccer Intelligence SEO-Agent“ anlegen,
+   darin einen Schlüssel erstellen, unter Billing das automatische Aufladen ausschalten. Der Schlüssel kommt mit 0.41
+   auf demselben Weg in `.env` (Name folgt mit 0.41).
+
+**Zugänge prüfen** (nur lesend; läuft ab 0.41 auch in Schritt 5 des Einspielens mit – beim Einspielen von 0.40 gilt
+noch das bisherige Skript):
+```bash
+docker exec soccer-import python -m seo_agent.lauf pruefen
+```
+Erwartet vier Zeilen „Website: in Ordnung …“, „Search Console: in Ordnung – Property …, Berechtigung
+siteRestrictedUser …“, „URL-Prüfung: in Ordnung – Startseite /de/: …“, „PageSpeed: in Ordnung …“. Sonst nennt eine
+Zeile „FEHLER …“ die Ursache und den Schritt oben (API nicht aktiviert, Dienstkonto nicht eingetragen, Schlüssel fehlt
+oder ist nicht freigegeben). Kein Schlüssel wird ausgegeben.
+
+**Alle Läufe sofort** (sonst nach Zeitplan, `10`, Abschnitt 7; dauert rund eine Stunde, darum in `screen`):
+```bash
+docker exec soccer-import python -m seo_agent.lauf alles
+```
+Einzeln: `… python -m seo_agent.lauf crawler` (bzw. `pagespeed`, `inspektion`, `search_console`, `bericht`). Läuft
+schon ein Auftrag, kommt „Es läuft bereits ein Auftrag: …“. Ergebnis im Dashboard, Reiter „SEO-Agent“.
+
+**Abschalten** (Notaus, z. B. bei Last auf dem Server): in `.env` die Zeile `SI_SEO_AGENT=0` ergänzen, dann
+`cd /docker/football-dashboard && docker compose up -d soccer-import`. Wieder einschalten: Zeile entfernen, gleicher
+Befehl. Daten bleiben in `import/seo/`.
+
 ---
 
 ## 7. Architektur
@@ -662,6 +719,7 @@ app/
 │   ├── schwellen.toml    Schwellen und Signalqualität je Liga, KPI und Richtung (seit 0.19, Feld `signalqualitaet` seit 0.20)
 │   ├── teamnamen_anzeige.csv  Anzeigenamen der Vereine Deutsch/Englisch für die Website (0.21; Slug bleibt API-Name)
 │   ├── website.toml      Website: `index_ab` (Livegang, leer = nichts indexierbar), `seiten_ab_saison` (0.21)
+│   ├── seo.toml          SEO-Agent: Umfang, Mengen, Zeitplan, Grenzwerte, Score, Aufbewahrung (0.40, `10_SEO_Agent.md`)
 │   └── archiv/           frühere Fassungen, z. B. schwellen_2026-11-14.toml (leicht/stark bis 0.18)
 ├── core/                 Kernlogik ohne Oberfläche (testbar)
 │   ├── settings.py       Pfade, Pflichtblätter, Version
@@ -694,7 +752,11 @@ app/
 │                         Spalten, Tor-Ereignisse), spielplan, teams, erzeugen (neue Fassung + Bericht), dienst (Zeitplan,
 │                         Freigabe), entscheide (Entscheide aus dem Reiter, 0.15), schnappschuss (stündlicher Lauf, 0.20);
 │                         core/zuordnung.py = eigene ID ↔ API-ID
-└── views/                Bereiche: Top Anomalien, je Liga, Datenqualität, Datenimport/API (datenimport.py, 0.14); components.py = Stil, Kopfbereich,
+├── seo_agent/            SEO-Agent (0.40, `10_SEO_Agent.md`): einstellungen (seo.toml, Seitenarten, Termine), crawler,
+│                         google (Search Console, URL-Prüfung, PageSpeed), speicher (SQLite), pruefungen (20 Prüfungen,
+│                         Score, Bericht), lauf (Aufträge, Sperre, Zugänge prüfen), zeitplan (Start aus dem Import-Dienst),
+│                         stand (Zeilen für Statusmail und Datenimport/API)
+└── views/                Bereiche: Top Anomalien, je Liga, Datenqualität, Datenimport/API (datenimport.py, 0.14), SEO-Agent (seo_agent.py, 0.40); components.py = Stil, Kopfbereich,
                           Sperrhinweis; kpi_table.py = kompakte Liga-Tabelle mit Aufklappen (Etappe H);
                           simulation.py = Bereich Simulation – Spielwiese (Etappe I.1)
 tests/                    automatische Tests; gegenrechnung.py = unabhängige zweite KPI-Berechnung (Etappe F)
@@ -713,7 +775,7 @@ CHANGELOG.md              Änderungsprotokoll
 - [ ] Name des bisherigen Datenanbieters dokumentieren (`02_Datenbasis.md`, Regelwerk Abschnitt 8, Punkt 7)
 - [x] Öffentliche Website: Impressum und Datenschutz – juristische Prüfung erledigt (Carsten 24.11.2026); Impressum mit den Kontaktdaten von Carsten (aus `.env`)
 - [x] Server: **Updates und Neustart erledigt 01.12.2026** (nach 0.36: `apt upgrade` mit 20 Paketen, Neustart ca. 11:50, alle Container nach 2 Minuten wieder da, Adressen 302/200/307→200/401, „kein Neustart nötig“; 1 Paket zurückgehalten: `cloud-init` ist auf dem Server gesperrt (held back, vermutlich durch Hostinger, weil es Netzwerk und SSH des VPS einrichtet) – bewusst nicht installieren; daher bleibt auch die Meldung „1 updates could not be installed automatically“). Kein Upgrade auf Ubuntu 26.04 vorerst. Seit 24.11.2026 zusätzlich „System restart required“: Neustart zu ruhiger Zeit (betrifft den ganzen Server), Entscheid Carsten.
-- [ ] **Nach dem Livegang (0.27): Google Search Console** – Domain bestätigen (TXT-Eintrag im DNS bei Hostinger), Sitemap `https://soccer-intelligence.com/sitemap.xml` einreichen; danach **einmal pro Woche** robots.txt und Sitemap prüfen (Statusmail meldet die Sitemap seit 0.27; Wunsch Carsten 25.11.2026).
+- [x] **Nach dem Livegang (0.27): Google Search Console** – Domain bestätigen (TXT-Eintrag im DNS bei Hostinger), Sitemap `https://soccer-intelligence.com/sitemap.xml` einreichen; danach **einmal pro Woche** robots.txt und Sitemap prüfen (Statusmail meldet die Sitemap seit 0.27; Wunsch Carsten 25.11.2026). *Erledigt:* Property (URL-Präfix) über DNS-TXT bestätigt und Sitemap eingereicht (Carsten 26.11.2026); die wöchentliche Prüfung macht seit 0.40 der SEO-Agent (Abschnitt 6.10).
 - [x] **Nach dem Livegang: Container ohne root** (erledigt mit 0.35: Benutzer 10001, Einspiel-Skript ordnet die Ordner zu; `read_only` noch offen) (Backend-Review C, Entscheid Carsten 24.11.2026). Eigener Benutzer im
   `Dockerfile`; dafür auf dem Server einmalig die Besitzer von `data/`, `import/`, `backup/` (und `website-bilder/`) ändern.
   Bewusst nicht vor dem Livegang: ein Fehler bei den Schreibrechten würde den Import stoppen. Danach prüfen, ob das

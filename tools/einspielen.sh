@@ -214,6 +214,17 @@ if [ "$GA4" -eq 0 ]; then
 else
   info "Hinweis: Google Analytics 4 nicht lesbar (Meldung oben, 01, Abschnitt 6.8). Der neue Stand läuft trotzdem."
 fi
+# Seit 0.40 (SEO-Agent, docs/10): Zugänge prüfen (Website, Search Console, URL-Prüfung, PageSpeed). Nur Hinweis.
+info "Zugänge des SEO-Agenten:"
+set +e
+docker exec soccer-import python -m seo_agent.lauf pruefen 2>&1 | sed 's/^/   /'
+SEO=${PIPESTATUS[0]}
+set -e
+if [ "$SEO" -eq 0 ]; then
+  ok "SEO-Agent: alle Zugänge in Ordnung."
+else
+  info "Hinweis: SEO-Agent nicht vollständig eingerichtet (Meldung oben, 01, Abschnitt 6.10). Der neue Stand läuft trotzdem."
+fi
 
 # ── 6 Abschluss ───────────────────────────────────────────────────────────────────────────────
 schritt "6/6: Prüfung im Browser und Abschluss"

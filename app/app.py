@@ -2,7 +2,7 @@
 
 Bereiche (Tabs oben):
   Top Anomalien (Startbereich)  ·  je aktive Liga ein Bereich  ·  Datenqualität  ·  Sensitivitätsanalyse (intern)  ·
-  Datenimport/API (intern, ganz rechts, seit Version 0.14)
+  Datenimport/API (intern, seit Version 0.14)  ·  SEO-Agent (intern, ganz rechts, seit 0.40)
 
 Zugang (seit 0.15.2): Anmeldemaske mit Benutzername und Passwort (anmeldung.py) statt der Passwortabfrage des Browsers.
 
@@ -15,7 +15,7 @@ import streamlit as st
 from core.config import ConfigError
 from state import get_active_leagues, get_teams, get_thresholds
 from views import components as ui
-from views import datenimport, datenqualitaet, liga, simulation, top_anomalien
+from views import datenimport, datenqualitaet, liga, seo_agent, simulation, top_anomalien
 from views.registry import PAGES
 
 import anmeldung
@@ -53,8 +53,10 @@ PAGES["simulation"] = st.Page(simulation.render, title="Sensitivitätsanalyse",
                               url_path="simulation")   # intern; Name seit 0.12, Adresse unverändert
 
 PAGES["datenimport"] = st.Page(datenimport.render, title="Datenimport/API", url_path="datenimport")   # seit 0.14
+PAGES["seo_agent"] = st.Page(seo_agent.render, title="SEO-Agent", url_path="seo-agent")   # seit 0.40 (intern)
 
-nav = st.navigation([PAGES["top"], *league_pages, PAGES["simulation"], PAGES["datenqualitaet"], PAGES["datenimport"]],
-                    position="top")             # seit 0.19.1: Sensitivitätsanalyse vor Datenqualität (Carsten)
+# seit 0.19.1: Sensitivitätsanalyse vor Datenqualität (Carsten); seit 0.40: SEO-Agent ganz rechts
+nav = st.navigation([PAGES["top"], *league_pages, PAGES["simulation"], PAGES["datenqualitaet"], PAGES["datenimport"],
+                     PAGES["seo_agent"]], position="top")
 nav.run()
 anmeldung.logout_button()              # „Abmelden“ unten auf jeder Seite (0.15.2)

@@ -65,7 +65,10 @@ services:
     environment:
       - API_FOOTBALL_KEY=${API_FOOTBALL_KEY:-}
       - TZ=Europe/Zurich
-      - SI_GA4_SCHLUESSEL=/geheim/ga4-dienstkonto.json   # Besuchermonitoring (docs/08, Abschnitt 13)
+      - SI_GA4_SCHLUESSEL=/geheim/ga4-dienstkonto.json   # Besuchermonitoring (docs/08, Abschnitt 13); seit 0.40 auch SEO-Agent
+      # SEO-Agent (seit 0.40, docs/10): Schlüssel für PageSpeed Insights NUR in .env; SI_SEO_AGENT=0 schaltet ihn ab
+      - SI_PAGESPEED_KEY=${SI_PAGESPEED_KEY:-}
+      - SI_SEO_AGENT=${SI_SEO_AGENT:-1}
       # Mailversand für Alarme und Statusmail (seit 0.23, docs/09): Zugangsdaten des Postfachs NUR in .env, nie in Git
       - SI_SMTP_HOST=${SI_SMTP_HOST:-}
       - SI_SMTP_PORT=${SI_SMTP_PORT:-}
