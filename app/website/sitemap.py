@@ -86,7 +86,10 @@ def _liga_saison(name: str, daten) -> list[A.Ziel]:
     saison = A.saison_aus_slug(name[len(web.slug) + 1:])
     zp = daten.zeitpunkt()
     plan = daten.spielplan(web.name)
-    spiele = plan[(plan["saison"] == saison) & (plan["anstoss_zeit"] >= k.index_ab)]
+    # Vorauswahl nach Anstoss nur, wo die Index-Regel ihn verlangt (seit 0.40, Fehler seit 0.35: Spiele der Saison
+    # spiele_index_saison und späterer sind auch vor index_ab indexierbar). Entscheiden tut spiel_indexierbar.
+    ganze_saison = k.spiele_index_saison is not None and saison >= k.spiele_index_saison
+    spiele = plan[(plan["saison"] == saison) & (ganze_saison | (plan["anstoss_zeit"] >= k.index_ab))]
     ziele = []
     # Archiv: seit 0.27 alle begonnenen Spieltage der laufenden Saison (auch vor dem Livegang), ältere Saisons nicht
     # (dort wird das Archiv gar nicht erst berechnet)

@@ -539,6 +539,13 @@ def server_updates(srv: dict, neustart: dict | None) -> str:
     return "<br>" + "<br>".join(zeilen)
 
 
+def seo_zeile(base: Path) -> str:
+    """Seit 0.40 (Entscheid A20): Stand des SEO-Agenten in einer Zeile; Einzelheiten im Reiter „SEO-Agent“."""
+    from seo_agent import stand
+    text, ok = stand.kurz(base)
+    return "<br>" + (escape(text) if ok else f'<b class="di-bad">{escape(text)}</b>')
+
+
 def betrieb_box(base: Path, now: datetime, abo: dict | None) -> str:
     """Alarme, Server und Laufzeiten (seit 0.23, docs/09_Betrieb_EMail.md, Abschnitt 7)."""
     from betrieb import alarme, laufzeiten, pruefungen
@@ -582,7 +589,7 @@ def betrieb_box(base: Path, now: datetime, abo: dict | None) -> str:
                      + (" <b class=\"di-bad\">(älter als 5 Minuten – Prüfskript läuft?)</b>" if alt > 5 else "")
                      + f'<br>Festplatte {srv.get("festplatte")} % · Arbeitsspeicher {srv.get("speicher")} % · '
                      f'CPU {srv.get("cpu") if srv.get("cpu") is not None else "–"} %<br>Container: {cont}<br>'
-                     f'Website: {web}' + server_updates(srv, _read(base / "neustart.json")) + '</p>')
+                     f'Website: {web}' + server_updates(srv, _read(base / "neustart.json")) + seo_zeile(base) + '</p>')
     else:
         teile.append('<h4>Server</h4><p class="di-note">Noch keine Messung. Das Prüfskript wird einmalig in den '
                      'Zeitplan des Servers eingetragen (01, Abschnitt 6.6).</p>')

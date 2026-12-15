@@ -164,7 +164,11 @@ def test_w19_robots_and_sitemap(dienst, monkeypatch):
     assert "cookie" not in seiten_xml
     assert seiten_xml.count('hreflang="x-default"') == seiten_xml.count("<loc>")
     assert 'hreflang="x-default" href="https://soccer-intelligence.com/de/methodik/"' in seiten_xml
-    assert "<url>" not in SM.sitemap("/sitemaps/bundesliga-2026-27.xml", dienst)       # vor dem Livegang leer
+    with monkeypatch.context() as m:                                                    # vor dem Livegang leer
+        m.setattr(seo, "konfig", lambda: seo.Konfig(None))
+        assert "<url>" not in SM.sitemap("/sitemaps/bundesliga-2026-27.xml", dienst)
+    # seit 0.40 (Fehler seit 0.35): Spiele der Saison 2026/27 auch mit Anstoss vor index_ab, wie die Seite selbst
+    assert "/de/spiel/bundesliga/e-f-1388512/" in SM.sitemap("/sitemaps/bundesliga-2026-27.xml", dienst)
     assert SM.sitemap("/sitemaps/bundesliga-2019-20.xml", dienst) is None
     assert vorschau.beantworten("/vorschau/sitemaps/gibt-es-nicht.xml", "", dienst).status == 404
     monkeypatch.setattr(seo, "konfig", lambda: seo.Konfig(datetime(2026, 11, 1)))

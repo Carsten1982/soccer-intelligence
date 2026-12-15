@@ -1,0 +1,89 @@
+# Soccer Intelligence – SEO-Agent (seit 0.40, docs/10_SEO_Agent.md; Phase 2 freigegeben von Carsten 15.12.2026)
+#
+# Alle Grenzwerte, Mengen und Zeiten des Agenten stehen hier, nicht im Code. Eine Änderung wirkt nach dem nächsten
+# Einspielen. Zugangsdaten stehen NIE hier: Dienstkonto-Schlüssel in geheim/, PageSpeed-Schlüssel in .env.
+
+domain = "https://soccer-intelligence.com"
+# Property der Google Search Console (URL-Präfix, bestätigt über DNS-TXT, Carsten 26.11.2026). Für eine
+# Domain-Property hiesse der Wert "sc-domain:soccer-intelligence.com".
+search_console_property = "https://soccer-intelligence.com/"
+
+# Kernseiten (Seitenarten): Ist eine davon nicht indexiert, ist die Prüfung „Indexierungsstatus“ ein Fehler.
+kernseiten = ["start", "spieltag", "methodik", "glossar"]
+
+[crawler]
+seiten_pro_sekunde = 2           # Vorschlag A13/Zeitplan: höchstens 2 Seiten pro Sekunde (Traefik erlaubt 30)
+hoechstens_seiten = 6000         # Notbremse; die laufende Saison hat ca. 3'200 Seiten (DE + EN)
+externe_links_hoechstens = 200   # externe Ziele werden je Lauf einmal geprüft
+zeitlimit_s = 20                 # je Anfrage
+laufzeit_hoechstens_min = 120    # danach bricht der Lauf geordnet ab
+benutzerkennung = "SoccerIntelligence-SEO-Agent/1.0 (+https://soccer-intelligence.com/)"
+# Diese Bereiche betritt der Crawler nie (geschützt bzw. nicht Teil der Website; Entscheid A1: nicht zeigen)
+ausschliessen = ["/vorschau", "/dashboard"]
+
+[inspektion]
+pro_lauf = 1600                  # URL Inspection API: 2'000 je Tag und Property – Reserve für Prüfungen von Hand
+pro_sekunde = 2                  # Google erlaubt 600 je Minute
+kernseiten_alle_tage = 6         # Kernseiten werden spätestens nach so vielen Tagen erneut geprüft
+sprache = "en-US"                # Antworttexte von Google (werden auf Deutsch übersetzt; stabile Zuordnung)
+
+[pagespeed]
+# Je Seitenart eine Beispielseite, Deutsch und Englisch, mobil und Desktop (A13, ca. 36 Messungen je Lauf).
+seitenarten = ["start", "spieltag", "archiv", "spiel", "methodik", "glossar", "kontakt", "impressum", "datenschutz"]
+strategien = ["mobile", "desktop"]
+zeitlimit_s = 90
+
+[search_console]
+tage = 200                       # so weit zurück wird täglich neu abgefragt (90 Tage + Vorzeitraum + Verzögerung)
+zeilen_hoechstens = 25000        # je Anfrage (Grenze der API)
+
+[zeitplan]
+# Schweizer Zeit. Tage: Mo Di Mi Do Fr Sa So oder "täglich". Nicht kollidieren mit: Kontrolllauf täglich 04:00,
+# bedingter Neustart Dienstag 02:30, Statusmail Montag 06:00. Es läuft immer nur ein Auftrag des Agenten.
+search_console = "täglich 07:30"
+crawler = "So 01:00"
+pagespeed = "So 02:00"
+inspektion = "So,Mo 05:00"
+bericht = "Mo 05:45"
+neuer_versuch_min = 60           # nach einem Fehlschlag frühestens so viel später erneut (am selben Tag)
+
+[grenzwerte]
+# Prüfungen und Schwellen: docs/10_SEO_Agent.md, Abschnitt 4 (Entscheid A12, Carsten 15.12.2026)
+indexiert_mindestens_prozent = 80
+anteil_fehler_prozent = 5        # Canonical: ab so viel Prozent der Seiten Fehler statt Warnung
+title_min = 30
+title_max = 60
+description_min = 120
+description_max = 160
+zertifikat_warnung_tage = 14
+pagespeed_gut = 90
+pagespeed_schlecht = 50
+lcp_gut_s = 2.5
+lcp_schlecht_s = 4.0
+cls_gut = 0.1
+cls_schlecht = 0.25
+tbt_gut_ms = 200
+tbt_schlecht_ms = 600
+inp_gut_ms = 200
+inp_schlecht_ms = 500
+
+[sichtbarkeit]
+# Entscheid Carsten 15.12.2026: Klicktrend und Klickrate nur zur Information (kaum Besuche, keine Alarme).
+# Mit bewerten = true gelten die Grenzen unten (Warnung/Fehler), ohne Codeänderung. Nie im Score (A4).
+bewerten = false
+mindestklicks = 50               # darunter (beide Zeiträume zusammen) „Zu wenig Daten“
+klicktrend_warnung_prozent = -10
+klicktrend_fehler_prozent = -30
+ctr_min_impressionen = 100
+ctr_max_position = 10
+ctr_warnung_prozent = 1.0
+
+[score]
+gut_ab = 80                      # A11: Gut ≥ 80 · Mit Handlungsbedarf 60–79 · Kritisch < 60
+handlungsbedarf_ab = 60
+ziel = 85
+
+[aufbewahrung]
+# A19: Wochenwerte, Prüfungen und Statusänderungen unbefristet; Ergebnisse je URL 12 Wochen; Search Console 16 Monate
+url_ergebnisse_wochen = 12
+search_console_monate = 16

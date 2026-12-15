@@ -178,7 +178,9 @@ Regeln:
   `noindex,follow` und ausserhalb der Sitemap. Die laufende Saison ist die neueste Saison im Spielplan der Liga.
   Spielseiten folgen ihrer eigenen Regel (Anstoss ab `index_ab`); **seit 0.35** (Entscheid Carsten 01.12.2026) gilt
   diese Bedingung nicht für Spiele der Saison `spiele_index_saison` (2026/27) und späterer – die übrigen Bedingungen
-  (Index-Fenster oder gespielt, kein ausschliessender Status, mindestens 6 von 8 Kennzahlen) bleiben.
+  (Index-Fenster oder gespielt, kein ausschliessender Status, mindestens 6 von 8 Kennzahlen) bleiben. **Seit 0.40** gilt
+  dieselbe Regel auch für die Sitemap (Fehler seit 0.35: die Sitemap filterte weiter nach Anstoss ab `index_ab`, rund
+  1’000 indexierbare Spielseiten von August bis November fehlten; gefunden mit dem SEO-Agenten, `10_SEO_Agent.md`).
 - **Kopfbereich:** Title und Description je Seite (Spielseite je Zustand, Description höchstens 155 Zeichen: zuerst auf
   eine Kennzahl, dann ohne Signalqualität kürzen, notfalls am Wortende), `canonical`, `hreflang` de/en/x-default (= de),
   Open Graph (`og:locale` de_CH/en_GB, Bild `og-image.png`), Twitter-Karte, JSON-LD: Startseite Organization + WebSite,

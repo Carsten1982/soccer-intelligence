@@ -60,8 +60,9 @@ def schluessel_pfad(env=None) -> Path:
     return Path((env.get(SCHLUESSEL_VAR) or SCHLUESSEL_STANDARD).strip())
 
 
-def sitzung(pfad: Path):
-    """Angemeldete HTTP-Sitzung für die Data API. Prüft die Schlüsseldatei, bevor Google gefragt wird."""
+def sitzung(pfad: Path, bereich: str = BEREICH):
+    """Angemeldete HTTP-Sitzung für die Data API. Prüft die Schlüsseldatei, bevor Google gefragt wird.
+    Seit 0.40 auch für den SEO-Agenten (gleiches Dienstkonto, Bereich webmasters.readonly)."""
     if not pfad.is_file():
         raise Fehler(f"Schlüsseldatei fehlt: {pfad}. Sie gehört nach /docker/football-dashboard/geheim/"
                      "ga4-dienstkonto.json (01, Abschnitt 6.8).")
@@ -74,7 +75,7 @@ def sitzung(pfad: Path):
     from google.auth.transport.requests import AuthorizedSession
     from google.oauth2 import service_account
     try:
-        zugang = service_account.Credentials.from_service_account_info(inhalt, scopes=[BEREICH])
+        zugang = service_account.Credentials.from_service_account_info(inhalt, scopes=[bereich])
     except ValueError:
         raise Fehler("Der Schlüssel ist unvollständig. Neuen Schlüssel erstellen (01, Abschnitt 6.8).") from None
     return AuthorizedSession(zugang), inhalt["client_email"]

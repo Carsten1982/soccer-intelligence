@@ -131,6 +131,10 @@ der Mailversand noch nicht eingerichtet, sagt das Skript das und schickt nichts.
 9. **Website** (seit 0.27, Livegang; Wunsch Carsten 25.11.2026: Sitemap einmal pro Woche prüfen): „Website und Sitemap
    erreichbar: n Seiten in m Teil-Sitemaps.“ bzw. „Sitemap nicht erreichbar (…)“. Abruf von `/sitemap.xml` und allen
    Teilen über die Domain.
+10. **SEO-Agent** (seit 0.40, `10_SEO_Agent.md`, Abschnitt 9): Qualitätsscore mit Einstufung und Veränderung zur
+    Vorwoche, Zusammenfassung der Prüfungen (Fehler, Warnungen, Bestanden, nicht geprüft), fehlgeschlagene Läufe mit
+    Meldung, sonst „Alle Läufe in Ordnung“. **Kein Alarm-Mail** für den SEO-Agenten (Entscheid A20); ein
+    fehlgeschlagener Lauf steht zusätzlich rot im Reiter „Datenimport/API“.
 
 ### 4.1 Kennzahlen für den Showcase (seit 0.30)
 

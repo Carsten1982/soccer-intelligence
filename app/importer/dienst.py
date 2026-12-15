@@ -24,6 +24,9 @@ Seit 0.23 (docs/09_Betrieb_EMail.md): jede Minute die Daten-Alarme (betrieb/prue
 höchstens 3 je Alarm), ein Lebenszeichen für das Prüfskript des Servers (/import/lebenszeichen) und montags um 06:00
 die Statusmail (betrieb/status.py).
 
+Seit 0.40 (docs/10_SEO_Agent.md): jede Minute der Zeitplan des SEO-Agenten; fällige Aufträge laufen als eigener
+Prozess (seo_agent/zeitplan.py), der Dienst wartet nie auf sie.
+
 Aufruf: python -m importer.dienst            Dauerbetrieb im Container
         python -m importer.dienst --jetzt    sofort einen Lauf (z. B. nach dem Einspielen)
 """
@@ -419,6 +422,11 @@ def betrieb_pruefen(base: Path, data_dir: Path, now: datetime, senden=None) -> N
     try:                                                  # seit 0.33: Besucherzahlen aus GA4 (Besuchermonitoring)
         from betrieb import besucher
         besucher.aktualisieren(base, local)
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    try:                                                  # seit 0.40: SEO-Agent (eigener Prozess, docs/10)
+        from seo_agent import zeitplan as seo_zeitplan
+        seo_zeitplan.starten(base, local)
     except Exception:  # noqa: BLE001
         traceback.print_exc()
     try:

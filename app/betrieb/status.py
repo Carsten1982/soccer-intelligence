@@ -144,6 +144,9 @@ def text(base: Path, data_dir: Path, backup_dir: Path, now: datetime, fehlende_n
     if website:                                          # seit 0.27: Sitemap-Zeile (vom Dienst übergeben)
         zeilen += ["WEBSITE", website, ""]
 
+    from seo_agent import stand as seo_stand              # seit 0.40 (Entscheid A20: kein Alarm, eine Zeile)
+    zeilen += ["SEO-AGENT", *seo_stand.statusmail_zeilen(base), ""]
+
     zeilen.append("BACKUPS")
     dateien = sorted(Path(backup_dir).glob("Database-Soccer-Intelligence_*_vor_import.xlsx")) if Path(backup_dir).exists() else []
     if dateien:
