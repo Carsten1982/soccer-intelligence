@@ -253,6 +253,7 @@ def zertifikat_pruefen(host: str, jetzt: datetime, zeitlimit: float = 15) -> dic
     import ssl
     try:
         ctx = ssl.create_default_context()
+        ctx.minimum_version = ssl.TLSVersion.TLSv1_2          # nie TLS 1.0/1.1 (CodeQL, 0.40)
         with socket.create_connection((host, 443), timeout=zeitlimit) as roh, ctx.wrap_socket(roh, server_hostname=host) as s:
             bis = datetime.strptime(s.getpeercert()["notAfter"], "%b %d %H:%M:%S %Y %Z")
     except ssl.SSLCertVerificationError as e:

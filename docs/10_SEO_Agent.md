@@ -203,7 +203,7 @@ externer Link mit 404, Sitemap-Teil einer alten Saison, Titel in einer SVG-Grafi
 
 | Test | Prüft |
 |---|---|
-| S1–S4 | Konfiguration, keine Geheimnisse (Schlüssel nur im Kopf), Compose und Einspiel-Skript, Seitenarten |
+| S1–S5 | Konfiguration, keine Geheimnisse (Schlüssel nur im Kopf), Compose und Einspiel-Skript, Seitenarten, Zertifikatsprüfung mindestens TLS 1.2 |
 | C1–C2 | Crawler: Umfang (alte Saison nicht, `/vorschau` nie, `mailto:` nicht), Ketten, Sprungmarken, externe Links, Abbruch bei der Höchstzahl |
 | P1–P5 | alle 20 Prüfungen auf der Attrappe, Score 60 mit Teilwerten 88/13/40/100 (kaufmännisch), Score-Regeln und Einstufung, Sichtbarkeit nur Info, Indexierungsstatus |
 | Q1–Q8 | PageSpeed (Schlüssel im Kopf, INP nur aus Felddaten, Fehlermeldungen, Lauf mit Beispielseiten), Search Console (gewichtete Position, fehlender Zugang), URL-Prüfung (Deutsch, Kontingent, Reihenfolge), Zugangsprüfung |

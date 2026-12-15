@@ -7,6 +7,8 @@ Description, zwei H1, ein Bild ohne alt, eine kaputte Sprungmarke, ein defekter 
 
 from __future__ import annotations
 
+from urllib.parse import urlsplit
+
 from seo_agent.crawler import Antwort
 
 D = "https://soccer-intelligence.com"
@@ -100,13 +102,12 @@ def holer(seite: dict | None = None, protokoll: list | None = None, http_weiter=
             protokoll.append((methode, url))
         if url in EXTERN:
             return Antwort(url, EXTERN[url], {"content-type": "text/html"}, "")
-        if url.startswith("http://soccer-intelligence.com"):
-            return Antwort(url, http_weiter, {"location": url.replace("http://", "https://")})
-        if not url.startswith(D):
+        teile = urlsplit(url)                         # Host genau vergleichen, nicht als Textanfang
+        if teile.netloc != "soccer-intelligence.com":
             return Antwort(url, None, fehler="nicht erreichbar (ConnectionError)")
-        pfad = url[len(D):]
-        if pfad == "":
-            pfad = "/"
+        if teile.scheme == "http":
+            return Antwort(url, http_weiter, {"location": teile._replace(scheme="https").geturl()})
+        pfad = teile.path or "/"
         if pfad == "/":
             return Antwort(url, 301, {"location": f"{D}/de/"})
         status, kopf, inhalt = seite.get(pfad, (404, {"content-type": "text/html"}, "<h1>Nicht gefunden</h1>"))

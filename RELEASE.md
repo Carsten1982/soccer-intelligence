@@ -25,7 +25,8 @@ von Carsten 15.12.2026 (Entscheide A1–A22, OpenAI, Sichtbarkeit nur Info; `doc
   dem Livegang indexierbar, die Sitemap filterte aber weiter nach „Anstoss ab 26.11.2026“. Dadurch fehlten die
   indexierbaren Spielseiten von August bis November (mehrere Hundert je Sprache) in der Sitemap. Jetzt nutzen Seite und
   Sitemap dieselbe Regel. Gefunden beim Bau des Crawlers; Test F1.
-- Kleiner Fehler im neuen Code vor dem Einspielen gefunden und behoben (Sperre mit Prozessnummer 0 galt als „läuft“).
+- Kleiner Fehler im neuen Code vor dem Einspielen gefunden und behoben (Sperre mit Prozessnummer 0 galt als „läuft“); die Sicherheitsprüfung (CodeQL) fand zwei Stellen, beide behoben
+  (Zertifikatsprüfung jetzt mindestens TLS 1.2).
 
 ## Vorher (empfohlen, geht auch danach) – Zugänge einrichten
 
@@ -49,7 +50,7 @@ bash /docker/football-dashboard/tools/einspielen.sh github
 
 ## Erwartungswerte
 
-- Alle Tests bestanden, keine Fehler (lokal 1021; auf dem Server wie gewohnt etwas weniger, weil Tests mit echten
+- Alle Tests bestanden, keine Fehler (lokal 1022; auf dem Server wie gewohnt etwas weniger, weil Tests mit echten
   Daten dort mitlaufen und andere übersprungen werden). Dashboard-Fusszeile: „Version 0.40 – SEO-Agent Teil 1 (Messung)“.
 - Die Zugangsprüfung des SEO-Agenten erscheint beim Einspielen von 0.40 **noch nicht** (das Skript läuft in der
   bisherigen Fassung). Nach dem Einspielen von Hand:

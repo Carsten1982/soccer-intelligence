@@ -111,6 +111,35 @@ def test_s4_seitenart():
     assert SE.seitenart(f"{D}/gibt-es-nicht/", D)["art"] == "sonstige"
 
 
+def test_s5_zertifikat_mindestens_tls12(monkeypatch):
+    """CodeQL (0.40): Die Prüfung des Zertifikats darf kein TLS 1.0/1.1 zulassen."""
+    import socket
+    import ssl
+    gesehen = {}
+
+    class Verbindung:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def getpeercert(self):
+            return {"notAfter": "Feb  1 12:00:00 2027 GMT"}
+
+    class Kontext:
+        minimum_version = ssl.TLSVersion.MINIMUM_SUPPORTED
+
+        def wrap_socket(self, roh, server_hostname=None):
+            gesehen["min"] = self.minimum_version
+            return Verbindung()
+    monkeypatch.setattr(ssl, "create_default_context", lambda: Kontext())
+    monkeypatch.setattr(socket, "create_connection", lambda *a, **k: Verbindung())
+    z = C.zertifikat_pruefen("soccer-intelligence.com", datetime(2026, 12, 15))
+    assert gesehen["min"] == ssl.TLSVersion.TLSv1_2
+    assert (z["gueltig"], z["bis"], z["tage"]) == (True, "2027-02-01", 48)
+
+
 # --- Crawler ---------------------------------------------------------------------------------------------------------
 
 def test_c1_crawler_umfang(konfig):
