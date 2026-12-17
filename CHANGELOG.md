@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 17.12.2026 – Version 0.41: SEO-Agent Teil 2 (Empfehlungen)
+
+- **Carsten** · Vorschlag für 0.41 freigegeben („0.41 freigeben“, 17.12.2026): Empfehlungen aus Regeln, OpenAI formuliert nur, Status im internen Reiter, Verlauf; Regel für veraltete Angaben von Google, schnellere URL-Prüfung, Kleinigkeiten im Reiter.
+- **Claude** · `seo_agent/empfehlungen.py`: 34 Regeln, Befunde je Regel und Seitentyp gebündelt, Dringlichkeit hoch/mittel/niedrig aus den Regeln, Texte Deutsch und Englisch (englische Texte zur Freigabe, A21); Status Offen/In Arbeit/Erledigt/Bewusst belassen, „Erledigt (behoben erkannt am …)“ und Wiederöffnen nur mit neueren Daten, Verlauf unbefristet; `empfehlungen.json` unter einer Schreibsperre der Datenbank. `seo_agent/ki.py`: OpenAI (Chat Completions, JSON, ohne temperature, Modell `gpt-5.4-mini`) formuliert nur bei geänderten Fakten, höchstens 40 Anfragen je Lauf, sonst Regeltexte; Zugangsprüfung über die Modellabfrage (kostenlos). Import-Dienst: Anfrage `seo_status` (bei belegter Datenbank eine Minute später). Regel B5: Google-Besuch vor dem eigenen Crawl und Seite heute indexierbar → Warnung „wartet auf erneuten Besuch von Google“ statt Fehler. URL-Prüfung mit 5 gleichzeitigen Anfragen (gemeinsamer Takt, je Faden eigene Sitzung), Adressen jünger als 6 Tage übersprungen. Reiter: Empfehlungen mit Statusformular, Erledigt/Belassen, Verlauf, CSV, Aufteilung „Nicht indexiert“, Teilwerte ohne Umbruch. Compose: `SI_OPENAI_KEY`, `SI_OPENAI_MODELL` (nur `soccer-import`). Tests `tests/test_release_041.py` (14), angepasst Q6–Q8 in `test_release_040.py`; `10`, Abschnitte 2–3, 5, 7–11, 13; `01`, Abschnitte 0, 3 und 6.10.
+
 ## 17.12.2026 – Version 0.40.1 eingespielt
 
 - **Carsten** · `einspielen.sh github`, Stand `17fa8f1`, bestätigt mit „j“. Erster Lauf brach in Schritt 4 ab (Hostinger-Terminal trennte die Verbindung während der Tests), der nächste Aufruf machte ab den Tests weiter; versehentlich liefen zwei Läufe in zwei `screen`-Sitzungen (gleicher Stand, unschädlich). Sitemap-Teile danach 2,1–2,8 s statt 15–24 s (Messung Carsten 17.12.2026, erster Aufruf).

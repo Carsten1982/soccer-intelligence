@@ -2,7 +2,8 @@
 
 Nur der Container soccer-import schreibt hier. Website und Dashboard lesen nie die Datenbank, sondern bericht.json.
 
-Aufbewahrung (Entscheid A19, Carsten 15.12.2026): Wochenwerte (Score, Prüfungen) und Läufe unbefristet; Ergebnisse je
+Aufbewahrung (Entscheid A19, Carsten 15.12.2026): Wochenwerte (Score, Prüfungen), Läufe, Empfehlungen und ihre
+Statusänderungen (seit 0.41) unbefristet; Ergebnisse je
 URL (Crawler, Indexierungsprüfung, PageSpeed) 12 Wochen – von der Indexierungsprüfung bleibt das letzte Ergebnis je
 URL immer; Search-Console-Daten 16 Monate (wie bei Google). Werte aus seo.toml, [aufbewahrung].
 """
@@ -12,7 +13,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import zlib
-from contextlib import closing
+from contextlib import closing, contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -34,12 +35,19 @@ CREATE TABLE IF NOT EXISTS gsc_begriffe (datum TEXT, begriff TEXT, klicks REAL, 
 CREATE TABLE IF NOT EXISTS gsc_sitemaps (zeit TEXT, pfad TEXT, fehler INTEGER, warnungen INTEGER, geladen TEXT,
     ausstehend INTEGER, eingereicht INTEGER, PRIMARY KEY (zeit, pfad));
 CREATE TABLE IF NOT EXISTS wochen (woche TEXT PRIMARY KEY, zeit TEXT, score INTEGER, daten TEXT);
+CREATE TABLE IF NOT EXISTS empfehlungen (id TEXT PRIMARY KEY, regel TEXT, art TEXT, bereich TEXT, quelle TEXT,
+    dringlichkeit TEXT, anzahl INTEGER, beispiele TEXT, detail TEXT, hash TEXT, stand TEXT, status TEXT,
+    status_zeit TEXT, status_quelle TEXT, notiz TEXT, erstmals TEXT, zuletzt TEXT, behoben TEXT);
+CREATE TABLE IF NOT EXISTS empfehlung_verlauf (nr INTEGER PRIMARY KEY, zeit TEXT, empfehlung TEXT, alt TEXT,
+    neu TEXT, quelle TEXT, notiz TEXT);
+CREATE TABLE IF NOT EXISTS ki_texte (hash TEXT PRIMARY KEY, zeit TEXT, modell TEXT, daten TEXT);
+CREATE TABLE IF NOT EXISTS werte (name TEXT PRIMARY KEY, daten TEXT);
 """
 
 
-def verbinden(pfad: Path) -> sqlite3.Connection:
+def verbinden(pfad: Path, timeout: float = 60) -> sqlite3.Connection:
     Path(pfad).parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(str(pfad), timeout=60)
+    db = sqlite3.connect(str(pfad), timeout=timeout)
     db.row_factory = sqlite3.Row
     db.executescript(SCHEMA)
     return db
@@ -187,10 +195,88 @@ def woche_speichern(db, jetzt: datetime, score: int | None, daten: dict) -> str:
     return woche
 
 
+def wochen_alle(db) -> list[dict]:
+    """Alle Wochenwerte mit Teilwerten und Zusammenfassung (Verlauf, unbefristet), älteste zuerst."""
+    out = []
+    for r in db.execute("SELECT woche, zeit, score, daten FROM wochen ORDER BY woche"):
+        try:
+            d = json.loads(r["daten"] or "{}")
+        except ValueError:
+            d = {}
+        out.append({"woche": r["woche"], "zeit": r["zeit"], "score": r["score"], "teilwerte": d.get("teilwerte") or {},
+                    "zusammenfassung": d.get("zusammenfassung") or {}})
+    return out
+
+
 def wochen(db, anzahl: int = 12) -> list[dict]:
     """Die letzten Wochenwerte, älteste zuerst."""
     zeilen = [dict(r) for r in db.execute("SELECT woche, zeit, score FROM wochen ORDER BY woche DESC LIMIT ?", (anzahl,))]
     return list(reversed(zeilen))
+
+
+# --- Empfehlungen (seit 0.41; Statusänderungen unbefristet, A19) --------------------------------------------------
+
+@contextmanager
+def schreibsperre(db):
+    """Eine Transaktion mit sofortiger Schreibsperre: Agent und Import-Dienst ändern Empfehlungen und schreiben
+    empfehlungen.json nie gleichzeitig (sonst überschriebe eine ältere Fassung eine neuere)."""
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        yield db
+    except BaseException:
+        db.rollback()
+        raise
+    db.commit()
+
+
+def empfehlungen_alle(db) -> dict[str, dict]:
+    out = {}
+    for r in db.execute("SELECT * FROM empfehlungen ORDER BY id"):
+        e = dict(r)
+        e["beispiele"] = json.loads(e["beispiele"] or "[]")
+        e["detail"] = json.loads(e["detail"] or "{}")
+        out[e["id"]] = e
+    return out
+
+
+def empfehlung_schreiben(db, e: dict) -> None:
+    felder = ("id", "regel", "art", "bereich", "quelle", "dringlichkeit", "anzahl", "beispiele", "detail", "hash",
+              "stand", "status", "status_zeit", "status_quelle", "notiz", "erstmals", "zuletzt", "behoben")
+    werte = [json.dumps(e.get(f) or ([] if f == "beispiele" else {}), ensure_ascii=False)
+             if f in ("beispiele", "detail") else e.get(f) for f in felder]
+    db.execute(f"INSERT OR REPLACE INTO empfehlungen ({', '.join(felder)}) VALUES ({', '.join('?' * len(felder))})",  # noqa: S608
+               werte)
+
+
+def verlauf_eintragen(db, zeit: str, empfehlung: str, alt: str | None, neu: str, quelle: str, notiz: str = "") -> None:
+    db.execute("INSERT INTO empfehlung_verlauf (zeit, empfehlung, alt, neu, quelle, notiz) VALUES (?,?,?,?,?,?)",
+               (zeit, empfehlung, alt, neu, quelle, notiz))
+
+
+def verlauf(db, anzahl: int = 300) -> list[dict]:
+    """Die letzten Statusänderungen, neueste zuerst."""
+    return [dict(r) for r in db.execute("SELECT * FROM empfehlung_verlauf ORDER BY nr DESC LIMIT ?", (anzahl,))]
+
+
+def ki_text(db, schluessel: str) -> dict | None:
+    r = db.execute("SELECT * FROM ki_texte WHERE hash = ?", (schluessel,)).fetchone()
+    return {**json.loads(r["daten"]), "modell": r["modell"], "zeit": r["zeit"]} if r else None
+
+
+def ki_text_speichern(db, schluessel: str, zeit: datetime, modell: str, texte: dict) -> None:
+    with db:
+        db.execute("INSERT OR REPLACE INTO ki_texte VALUES (?,?,?,?)",
+                   (schluessel, zeit.isoformat(timespec="seconds"), modell, json.dumps(texte, ensure_ascii=False)))
+
+
+def wert(db, name: str) -> dict:
+    r = db.execute("SELECT daten FROM werte WHERE name = ?", (name,)).fetchone()
+    return json.loads(r["daten"]) if r else {}
+
+
+def wert_speichern(db, name: str, daten: dict) -> None:
+    with db:
+        db.execute("INSERT OR REPLACE INTO werte VALUES (?, ?)", (name, json.dumps(daten, ensure_ascii=False)))
 
 
 # --- Aufräumen --------------------------------------------------------------------------------------------------

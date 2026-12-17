@@ -390,7 +390,8 @@ def test_q6_inspektion(gecrawlt, konfig):
         if len(geprueft) == 4:
             raise G.Kontingent("URL-Prüfung: Kontingent erschöpft")
         return {"verdict": "PASS", "abdeckung": "Submitted and indexed"}
-    ok, meldung = L.ausfuehren("inspektion", ordner, SO.replace(hour=5), True, protokoll=_still,
+    einzeln = {**konfig, "inspektion": {**konfig["inspektion"], "parallel": 1}}   # seit 0.41 parallel: hier der Reihe nach
+    ok, meldung = L.ausfuehren("inspektion", ordner, SO.replace(hour=5), True, protokoll=_still, konfig=einzeln,
                                inspizieren=inspizieren, schlafen=_still)
     assert ok and meldung.startswith("3 Adressen geprüft – Tageskontingent erschöpft")
     assert geprueft[:2] == [f"{D}/de/", f"{D}/de/methodik/"]                     # nie geprüfte Kernseiten zuerst
@@ -413,8 +414,8 @@ def test_q7_kandidaten_reihenfolge(konfig):
     letzte = {f"{D}/de/": {"zeit": "2026-12-01T05:00:00"},                       # Kernseite, älter als 6 Tage
               f"{D}/de/methodik/": {"zeit": "2026-12-13T05:00:00"},              # Kernseite, frisch
               f"{D}/de/spiel/bundesliga/a-1/": {"zeit": "2026-12-07T05:00:00"}}
-    assert L.kandidaten(crawl, letzte, konfig, jetzt) == [
-        f"{D}/de/spiel/bundesliga/b-2/", f"{D}/de/", f"{D}/de/spiel/bundesliga/a-1/", f"{D}/de/methodik/"]
+    assert L.kandidaten(crawl, letzte, konfig, jetzt) == [                     # seit 0.41 ohne die frische Methodik
+        f"{D}/de/spiel/bundesliga/b-2/", f"{D}/de/", f"{D}/de/spiel/bundesliga/a-1/"]
 
 
 def test_q8_zugaenge_pruefen(konfig):
@@ -432,7 +433,7 @@ def test_q8_zugaenge_pruefen(konfig):
     zeilen.clear()
     rc = L.pruefen(konfig, env={"SI_PAGESPEED_KEY": "k"}, holen=A.holer(), sitzung_bauen=lambda: (Mit(), "k@x"),
                    messen=lambda: {"leistung": 90, "seo": 100}, ausgabe=zeilen.append)
-    assert rc == 0 and len(zeilen) == 4 and not any(z.startswith("FEHLER") for z in zeilen)
+    assert rc == 0 and len(zeilen) == 5 and not any(z.startswith("FEHLER") for z in zeilen)   # 5.: OpenAI (0.41)
     assert "Eingereicht und indexiert" in zeilen[2]
 
 

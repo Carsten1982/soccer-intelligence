@@ -1,7 +1,7 @@
 # Soccer Intelligence – SEO-Agent (seit 0.40, docs/10_SEO_Agent.md; Phase 2 freigegeben von Carsten 15.12.2026)
 #
 # Alle Grenzwerte, Mengen und Zeiten des Agenten stehen hier, nicht im Code. Eine Änderung wirkt nach dem nächsten
-# Einspielen. Zugangsdaten stehen NIE hier: Dienstkonto-Schlüssel in geheim/, PageSpeed-Schlüssel in .env.
+# Einspielen. Zugangsdaten stehen NIE hier: Dienstkonto-Schlüssel in geheim/, PageSpeed- und OpenAI-Schlüssel in .env.
 
 domain = "https://soccer-intelligence.com"
 # Property der Google Search Console (URL-Präfix, bestätigt über DNS-TXT, Carsten 26.11.2026). Für eine
@@ -23,8 +23,10 @@ ausschliessen = ["/vorschau", "/dashboard"]
 
 [inspektion]
 pro_lauf = 1600                  # URL Inspection API: 2'000 je Tag und Property – Reserve für Prüfungen von Hand
-pro_sekunde = 2                  # Google erlaubt 600 je Minute
+pro_sekunde = 5                  # Anfragen beginnen höchstens so oft je Sekunde (Google erlaubt 600 je Minute)
+parallel = 5                     # seit 0.41: so viele Anfragen gleichzeitig (Google antwortet in ca. 7 s)
 kernseiten_alle_tage = 6         # Kernseiten werden spätestens nach so vielen Tagen erneut geprüft
+erneut_nach_tagen = 6            # seit 0.41: jünger geprüfte Adressen überspringen (der Montag prüft nur den Rest)
 sprache = "en-US"                # Antworttexte von Google (werden auf Deutsch übersetzt; stabile Zuordnung)
 
 [pagespeed]
@@ -78,12 +80,20 @@ ctr_min_impressionen = 100
 ctr_max_position = 10
 ctr_warnung_prozent = 1.0
 
+[ki]
+# Seit 0.41 (docs/10, Abschnitt 2.2): OpenAI formuliert nur die Texte der Empfehlungen; Status und Einstufung kommen
+# aus den Regeln. Schlüssel NUR in .env (SI_OPENAI_KEY); SI_OPENAI_MODELL in .env überschreibt das Modell.
+modell = "gpt-5.4-mini"
+hoechstens_je_lauf = 40          # Anfragen je Lauf; neu formuliert wird nur, wenn sich die Fakten ändern
+max_tokens = 4000                # je Antwort (inkl. Denkschritte des Modells)
+zeitlimit_s = 60
+
 [score]
 gut_ab = 80                      # A11: Gut ≥ 80 · Mit Handlungsbedarf 60–79 · Kritisch < 60
 handlungsbedarf_ab = 60
 ziel = 85
 
 [aufbewahrung]
-# A19: Wochenwerte, Prüfungen und Statusänderungen unbefristet; Ergebnisse je URL 12 Wochen; Search Console 16 Monate
+# A19: Wochenwerte, Prüfungen, Empfehlungen und Statusänderungen unbefristet; Ergebnisse je URL 12 Wochen; Search Console 16 Monate
 url_ergebnisse_wochen = 12
 search_console_monate = 16
