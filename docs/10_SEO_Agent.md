@@ -137,12 +137,12 @@ Gesamt = (87,5 + 12,5 + 40 + 100) / 4 = **60** → „Mit Handlungsbedarf“, no
 
 ## 7. Zeitplan (Schweizer Zeit)
 
-| Auftrag | Wann | Dauer (geschätzt) |
+| Auftrag | Wann | Dauer (erster Lauf 17.12.2026, Saisonmitte) |
 |---|---|---|
 | Google Search Console (Suchanalyse, Sitemaps) | täglich 07:30 | < 1 min |
-| Website-Crawler | Sonntag 01:00 | ca. 30–40 min (ca. 3’300 Seiten, 2 je Sekunde) |
-| PageSpeed Insights | Sonntag 02:00 | ca. 15–30 min |
-| Indexierungsprüfung (URL-Prüfung) | Sonntag und Montag 05:00, je bis 1’600 Adressen | ca. 15–20 min |
+| Website-Crawler | Sonntag 01:00 | 13 min für 1’396 Seiten (2 je Sekunde); am Saisonende ca. 3’200 Seiten, ca. 30 min |
+| PageSpeed Insights | Sonntag 02:00 | 5 min (36 Messungen) |
+| Indexierungsprüfung (URL-Prüfung) | Sonntag und Montag 05:00, je bis 1’600 Adressen | 2 h 17 min für 1’146 Adressen (2 gescheitert): Google antwortet langsam, ca. 7 s je Adresse – Verbesserung für 0.41 offen |
 | SEO-Gesamtbericht (Wochenwert, Aufräumen) | Montag 05:45 | < 1 min |
 
 Keine Überschneidung mit dem Kontrolllauf (täglich 04:00), dem bedingten Neustart (Dienstag 02:30) und der Statusmail

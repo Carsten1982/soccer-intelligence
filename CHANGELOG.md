@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 17.12.2026 – SEO-Agent: erster vollständiger Lauf
+
+- **Carsten** · `seo_agent.lauf alles` von Hand (05:43–08:18): Crawler 1’396 Seiten (13 min), PageSpeed 36 Messungen (5 min), Indexierungsprüfung 1’144 von 1’146 Adressen (2 gescheitert, 2 h 17 min), Search Console Daten bis 15.12.2026 (19 Klicks in 28 Tagen), Gesamtbericht Woche 2026-W51: **Score 70**.
+- **Claude** · Laufzeiten in `10_SEO_Agent.md`, Abschnitt 7. Befund: Die URL-Prüfung braucht ca. 7 s je Adresse (Antwortzeit von Google, keine Zeitüberschreitungen); bei der heutigen Regel prüfen Sonntag und Montag je alle Adressen. Vorschlag für 0.41 offen.
+
 ## 17.12.2026 – SEO-Agent: Zugänge eingerichtet
 
 - **Carsten** · Zugänge nach `01`, Abschnitt 6.10: Dienstkonto in der Search Console („Eingeschränkt“), Search Console API und PageSpeed Insights API aktiviert, API-Schlüssel `seo-agent-pagespeed` (nur PageSpeed Insights API) in `.env`, `soccer-import` neu gestartet. `seo_agent.lauf pruefen`: alle vier Zugänge in Ordnung (Startseite /de/ indexiert, PageSpeed Desktop 100/100).
