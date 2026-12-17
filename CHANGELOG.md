@@ -5,6 +5,10 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 17.12.2026 – SEO-Agent: Zugänge eingerichtet
+
+- **Carsten** · Zugänge nach `01`, Abschnitt 6.10: Dienstkonto in der Search Console („Eingeschränkt“), Search Console API und PageSpeed Insights API aktiviert, API-Schlüssel `seo-agent-pagespeed` (nur PageSpeed Insights API) in `.env`, `soccer-import` neu gestartet. `seo_agent.lauf pruefen`: alle vier Zugänge in Ordnung (Startseite /de/ indexiert, PageSpeed Desktop 100/100).
+
 ## 15.12.2026 – Version 0.40 eingespielt
 
 - **Carsten** · Version 0.40 eingespielt (`868d1d4`, Pull Request #46). Tests bestanden, alle Container laufen, Adressen 302/200/200/401, 3 Testmails, GA4 lesbar, Prüfung im Browser in Ordnung. Die Zugangsprüfung des SEO-Agenten lief wie erwartet noch nicht mit (bisherige Fassung des Skripts); offen: Zugänge nach `01`, Abschnitt 6.10.
