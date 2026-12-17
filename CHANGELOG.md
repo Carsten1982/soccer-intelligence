@@ -5,6 +5,10 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 17.12.2026 – Version 0.40.1 eingespielt
+
+- **Carsten** · `einspielen.sh github`, Stand `17fa8f1`, bestätigt mit „j“. Erster Lauf brach in Schritt 4 ab (Hostinger-Terminal trennte die Verbindung während der Tests), der nächste Aufruf machte ab den Tests weiter; versehentlich liefen zwei Läufe in zwei `screen`-Sitzungen (gleicher Stand, unschädlich).
+
 ## 17.12.2026 – Version 0.40.1: Befunde des SEO-Agenten (Archiv-Pfeil, Sitemap)
 
 - **Carsten** · Screenshots des Reiters „SEO-Agent“, zwei Abfragen auf dem Server (Sitemap-Zeiten 15–24 s je Teil; Google sah 630 der 647 noindex-Seiten zuletzt im November), Freigabe 0.40.1.
