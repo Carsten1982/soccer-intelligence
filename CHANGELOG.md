@@ -7,7 +7,7 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ## 17.12.2026 – Version 0.40.1 eingespielt
 
-- **Carsten** · `einspielen.sh github`, Stand `17fa8f1`, bestätigt mit „j“. Erster Lauf brach in Schritt 4 ab (Hostinger-Terminal trennte die Verbindung während der Tests), der nächste Aufruf machte ab den Tests weiter; versehentlich liefen zwei Läufe in zwei `screen`-Sitzungen (gleicher Stand, unschädlich).
+- **Carsten** · `einspielen.sh github`, Stand `17fa8f1`, bestätigt mit „j“. Erster Lauf brach in Schritt 4 ab (Hostinger-Terminal trennte die Verbindung während der Tests), der nächste Aufruf machte ab den Tests weiter; versehentlich liefen zwei Läufe in zwei `screen`-Sitzungen (gleicher Stand, unschädlich). Sitemap-Teile danach 2,1–2,8 s statt 15–24 s (Messung Carsten 17.12.2026, erster Aufruf).
 
 ## 17.12.2026 – Version 0.40.1: Befunde des SEO-Agenten (Archiv-Pfeil, Sitemap)
 
