@@ -84,11 +84,11 @@ def test_r2_englisch_flag_statt_highlight():
 
 @pytest.mark.parametrize("pfad, titel, absaetze, beispiel", [
     ("/vorschau/de/methodik/", "Wann gilt ein Wert als auffällig?",
-     ["Nicht jede Abweichung ist automatisch auffällig.", "und in welcher Liga das Spiel stattfindet.",
+     ["Nicht jede Abweichung ist automatisch auffällig.", "eigene Schwellen festgelegt.</p>",  # seit 0.42 (Release_26)
       "Daraus ergibt sich die <b>Signalqualität</b>: stark, mittel oder gering."],
      "mehr als 15 % über oder mehr als 10 % unter dem Ligadurchschnitt"),
     ("/vorschau/en/methodology/", "When is a value considered a standout?",
-     ["Not every deviation is automatically a standout.", "and which league the match is played in.",
+     ["Not every deviation is automatically a standout.", "separate thresholds for each statistic.</p>",  # seit 0.42
       "This gives us the <b>signal quality</b>: high, medium or low."],
      "more than 15% above or more than 10% below the league average")])
 def test_r3_methodik_ebene1(dienst, pfad, titel, absaetze, beispiel):

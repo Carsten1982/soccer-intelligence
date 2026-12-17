@@ -421,6 +421,10 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
 - **Release_24 (0.39, Entscheide Carsten 13.12.2026):** Englisch „flag“ statt „highlight“ für markierte
   Auffälligkeiten (bleibt: „Highlighted tiles“ und markierte Formularfelder); Methodik spricht von „Abweichungen“ statt
   „Kombinationen“; Beispiel der Schwellen mit „mehr als“ (auffällig erst strikt über der Schwelle).
+- **Release_26 (0.42, Auftrag Carsten 17.12.2026):** Methodik, Ebene 1, „Wann gilt ein Wert als auffällig?“: der
+  zweite Satz des ersten Absatzes entfällt (DE „Diese hängen davon ab, …“, EN „They depend on …“). Der Absatz endet mit
+  „… eigene Schwellen festgelegt.“ bzw. „… separate thresholds for each statistic.“ Damit entfällt auch der offene
+  Punkt aus Release_24 zum Zusatz „in welcher Liga“ (er stand bereits im entfernten Satz).
 - **Kontakt** (Entwurf Kontakt): Formular mit Pflichtfeldern, Sicherheitsfrage und verstecktem Feld. **Seit 0.23 aktiv** (Versand über `info@`, Prüfung auf dem Server mit Fehlern je Feld, wechselnde Rechenaufgabe mit Prüfsumme, höchstens 3 Nachrichten pro Stunde, keine Speicherung; Spezifikation `09_Betrieb_EMail.md`, Abschnitt 6). Ohne eingerichteten Versand bleibt die Schaltfläche gesperrt.
 - **Impressum, Datenschutz** (Entwürfe): Betreiberangaben nur aus `.env` auf dem Server (`SI_IMPRESSUM_NAME`,
   `SI_IMPRESSUM_ADRESSE` mit „|“ getrennt, `SI_KONTAKT_EMAIL`); fehlen sie, steht ein Platzhalter. Juristische Prüfung
@@ -637,6 +641,7 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
 | 0.33 | Besuchermonitoring, Teil 2 (Abschnitt 13.3): täglicher Abruf aus GA4, Dashboard `/showcase/ki-automation/visitors` (DE/EN), Karte 02 verlinkt |
 | 0.36 | „Die auffälligsten Spiele“ mit Wetttyp-Mix: höchstens zwei je Kennzahl, Ersatz nur „stark“ (Regelwerk 2.6) |
 | 0.37 | Showcase KI und Projekt: Zurück-Link zur Übersichtsseite (Release_23) |
+| 0.42 | Showcase-Seite „SEO-Agent“ (DE/EN, `10_SEO_Agent.md`, Abschnitt 9.3), Karte 03 verlinkt; Methodik: zweiter Satz unter „Wann gilt ein Wert als auffällig?“ entfernt (Release_26) |
 | später | Besuchermonitoring Teil 2 (Abruf und Dashboard), Rückblick für Fans |
 
 ## 12. Showcase-Seiten (seit 0.30)
@@ -655,6 +660,7 @@ je Stil – die Sicherheitsrichtlinie erlaubt keine eingebetteten Stile).
 | KI-Agenten & Automatisierung | `/showcase/ki-automation` | `/en/showcase/ai-automation` |
 | Datenmonitoring (Dashboard) | `/showcase/ki-automation/data` | `/en/showcase/ai-automation/data` |
 | Besuchermonitoring (Dashboard, seit 0.33, Abschnitt 13) | `/showcase/ki-automation/visitors` | `/en/showcase/ai-automation/visitors` |
+| SEO-Agent (seit 0.42, `10_SEO_Agent.md`, Abschnitt 9.3) | `/showcase/ki-automation/seo-agent` | `/en/showcase/ai-automation/seo-agent` |
 
 - **Sichtbarkeit:** `noindex, nofollow` im HTML und im Kopf `X-Robots-Tag`; nicht in der Sitemap, nicht in robots.txt
   gesperrt; **keine Verlinkung von der Plattform** (Test S3) – nur der Showcase verlinkt auf die Plattform. Kein

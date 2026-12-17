@@ -1,6 +1,6 @@
 # Soccer Intelligence – SEO & Website Quality Agent
 
-**Stand:** 17.12.2026 · **Seit Version:** 0.40 (Etappe 1 „Messung“), 0.41 (Etappe 2 „Empfehlungen“) · **Grundlage:** Release_25 des Design-Chats
+**Stand:** 17.12.2026 · **Seit Version:** 0.40 (Etappe 1 „Messung“), 0.41 (Etappe 2 „Empfehlungen“), 0.42 (Showcase-Seite) · **Grundlage:** Release_25 des Design-Chats
 (Briefing „SEO & Website Quality Agent“, Entwurf der Showcase-Seite), Fragen und Entscheide mit Carsten 14./15.12.2026
 
 Diese Datei ist die einzige Stelle für den SEO-Agenten: Entscheide, Quellen, Prüfungen und Grenzwerte, Score,
@@ -48,7 +48,7 @@ Dashboard (ab 0.42 auch öffentlich im Showcase). Er **misst und meldet nur**; e
 | Nr. | Thema | Entscheid |
 |---|---|---|
 | A9 | Adresse | `/showcase/ki-automation/seo-agent` und `/en/showcase/ai-automation/seo-agent` |
-| A10 | Karte 03 auf der KI-Seite | bleibt „In Entwicklung“ ohne Link bis 0.42 |
+| A10 | Karte 03 auf der KI-Seite | bleibt „In Entwicklung“ ohne Link bis 0.42; **seit 0.42 verlinkt, Chip „Im Betrieb“** (Entscheid Carsten 17.12.2026) |
 | A11 | Einstufung | Gut ≥ 80 · Mit Handlungsbedarf 60–79 · Kritisch < 60; Ziel 85 |
 | A12 | Grenzwerte | nach der Prüftabelle (Abschnitt 5); Grundregel: Fehler = verhindert Erreichbarkeit oder Indexierung, Warnung = Qualitätsmangel |
 | A13 | PageSpeed | je Seitenart eine typische Seite, Deutsch und Englisch, mobil und Desktop (ca. 36 Messungen je Woche); Lighthouse über die PageSpeed-Insights-API |
@@ -68,7 +68,7 @@ Dashboard (ab 0.42 auch öffentlich im Showcase). Er **misst und meldet nur**; e
 |---|---|---|
 | **0.40 Messung** | Quellen (Crawler, Search Console, URL-Prüfung, PageSpeed), 20 Prüfungen, Score, Speicher, Zeitplan, Zugriffsprüfung beim Einspielen, interner Reiter „SEO-Agent“, Zeile in Statusmail und Reiter „Datenimport/API“ | nichts |
 | **0.41 Empfehlungen** | Regeln je Befund und Seitentyp, Formulierung mit OpenAI, Status bearbeiten im internen Reiter, Verlauf; Regel für veraltete Angaben von Google (B5), schnellere URL-Prüfung (B6), Kleinigkeiten im Reiter (B7); freigegeben von Carsten 17.12.2026 | nichts |
-| 0.42 Showcase-Seite | Seite nach dem Entwurf (Deutsch und Englisch, nur Desktop), Karte 03 verlinkt | ja |
+| **0.42 Showcase-Seite** | Seite nach dem Entwurf (Deutsch und Englisch, nur Desktop), Karte 03 verlinkt mit Chip „Im Betrieb“, Suchbegriffe öffentlich (Entscheide Carsten 17.12.2026); freigegeben von Carsten 17.12.2026 | ja |
 
 ## 4. Quellen und Kontingente
 
@@ -243,6 +243,38 @@ Reiter nennt den Grund. Hinweis im Reiter: „Formuliert mit OpenAI (Modell)“.
 - **Statusmail** (Montag 06:00, Abschnitt „SEO-AGENT“): Score mit Veränderung zur Vorwoche, Zusammenfassung der
   Prüfungen, fehlgeschlagene Läufe mit Meldung. **Kein Alarm-Mail** (A20).
 
+### 9.3 Öffentliche Showcase-Seite (seit 0.42)
+
+Adressen `/showcase/ki-automation/seo-agent` und `/en/showcase/ai-automation/seo-agent` (A9), erreichbar über Karte 03
+der Seite „KI & Automatisierung“. Code `app/website/seoagent.py`, Vorlage `vorlagen/showcase/seo.html`, Stile
+`statisch/showcase-seo.css`. Wie alle Showcase-Seiten noindex, nicht in der Sitemap, ohne Messung, höchstens eine
+Minute im Seitenspeicher.
+
+- **Daten:** liest `bericht.json` und `empfehlungen.json` aus `/import/seo` (in den Website-Containern nur lesbar); kein
+  Zugriff auf die Datenbank, nichts wird geschrieben (A1). Ohne Bericht steht ein Hinweis „Noch keine Ergebnisse“.
+- **Nie öffentlich:** Notizen zu Empfehlungen, Fehlertexte fehlgeschlagener Läufe (nur „Fehlgeschlagen“), Pfade,
+  Container- oder Servernamen. Adressen der eigenen Website erscheinen als Pfad.
+- **Aufbau nach dem Entwurf:** Kopf mit Rückweg zur KI-Seite, Lead mit dem Hinweis „misst Fehlerfreiheit und
+  Indexierung, nicht Rankings“; links „SEO-Control-Center“ mit 7 Bereichen und Zählern (nicht indexierte und nicht
+  indexierbare Seiten, technische Fehler, Seiten mit OnPage-Problemen, Seiten unter PageSpeed 90, offene Empfehlungen),
+  letzter Gesamtlauf und nächster Lauf; Mitte der Bereich; rechts die Detailspalte einer URL.
+- **Bereiche:** Übersicht (Score-Ring, Zielbalken, vier Teilwerte und Sichtbarkeit „nicht im Score“, sechs Kennzahlen,
+  fünf wichtigste Empfehlungen, 20 Prüfungen, Klicks 28 Tage mit Vorzeitraum, Prüfläufe); Indexierung (gestapelter
+  Balken, Gründe laut Google als Filter, Prüfstrategie, URL-Tabelle mit Filter nach Status); Technische SEO (Fehlerarten,
+  Liste mit Schweregrad, Befund und Empfehlung der Regel); OnPage (Filter je Kategorie, Zeichen Title/Description);
+  Google-Suchleistung (7/28/90 Tage, Kennzahlen mit Veränderung, Grafik, Seiten und Suchbegriffe der letzten 28 Tage);
+  Performance (Durchschnitt mobil/Desktop, Ampeln je gemessener Seite); Empfehlungen (Filter nach Priorität und Status,
+  Karten mit Befund, Maßnahme, betroffenen Seiten, „formuliert von KI“ oder „Regeltext“).
+- **Detailspalte** (`?url=/de/…`, nur geprüfte Seiten der Sitemap): Indexierung, technische Befunde, OnPage-Probleme,
+  PageSpeed (falls die Seite gemessen wurde), Google-Suche 28 Tage, Empfehlungen zu dieser Seite.
+- **Ohne JavaScript (A2):** Bereich, Filter, Zeitraum, Seite und Detail sind Links mit Parametern (`bereich`, `filter`,
+  `prio`, `status`, `grund`, `zeitraum`, `seite`, `bseite`, `url`). Nur erlaubte Werte zählen; alles andere fällt auf den
+  Standard zurück (auch im Seitenspeicher). Höchstens 50 Zeilen je Liste mit „Zurück/Weiter“ (A18).
+- **Sprache:** Deutsch mit „ß“ (T5; bekannte Wörter aus dem Bericht wie „ausserhalb“ werden umgestellt), Englisch
+  britisch. Die genauen Befundsätze des Berichts gibt es nur auf Deutsch; Englisch zeigt dafür die Regeltexte der
+  Empfehlungen, Prüfungsnamen und Gründe von Google (Begriffe der Search Console) auf Englisch und bei den Prüfungen
+  die Anzahl betroffener Einträge. Englische Texte entworfen von Claude (A21), Freigabe durch Carsten offen.
+
 ## 10. Sicherheit und Datenschutz
 
 - Schlüssel nur auf dem Server: Dienstkonto in `geheim/ga4-dienstkonto.json` (dasselbe wie das Besuchermonitoring,
@@ -283,14 +315,34 @@ externer Link mit 404, Sitemap-Teil einer alten Saison, Titel in einer SVG-Grafi
 Angepasst in `test_release_040.py`: Q6 (der Reihe nach, `parallel = 1`), Q7 (frisch geprüfte Methodik fällt weg), Q8
 (fünfte Zeile OpenAI).
 
+**0.42** (`tests/test_release_042.py`, Bericht aus einem Lauf gegen die Attrappe):
+
+| Test | Prüft |
+|---|---|
+| S1 | Adressen DE/EN, noindex, Lead mit „nicht Rankings“, kein eigenes Skript, keine eingebetteten Stile, keine Beispielwerte oder Bedienelemente; Karte 03 verlinkt, Chip „Im Betrieb“ |
+| S2 | Parameter: nur erlaubte Werte, Filter je Bereich, sichere Adressen; Links in fester Reihenfolge, Filter und Bereich beginnen von vorn; ungültige Parameter = Standardseite |
+| S3 | alle 7 Bereiche in beiden Sprachen (Englisch ohne deutsche Wörter, Deutsch mit ß); Übersicht mit Score 60, Ring, Ziel, 20 Prüfungen, 5 Empfehlungen; Notizen und Fehlertexte nie öffentlich |
+| S4 | 50 Zeilen je Seite, letzte Seite bei zu grosser Seitenzahl, Filter nach Status, Schweregrad und Priorität; eigene Adressen nur als Pfad |
+| S5 | Detailspalte (Befunde, Schliessen, unbekannte Adresse, Englisch) |
+| S6, S7 | ohne Bericht; Texte DE/EN vollständig und gleich, englische Prüfungsnamen und Gründe |
+| M1 | Methodik: zweiter Satz unter „Wann gilt ein Wert als auffällig?“ entfernt (Release_26) |
+
+Angepasst: `test_showcase_030.py` S2 (Karte 03 verlinkt, drei Chips „Im Betrieb“), `test_release_039.py` R3 (Absatz
+endet nach „eigene Schwellen festgelegt.“).
+
 ## 12. Abweichungen vom Entwurf des Design-Chats (Rückmeldung offen)
 
-Für die Showcase-Seite (0.42) vorgesehen, dem Design-Chat noch zu melden:
-- Status als **Chips** statt Schaltflächen (öffentlich nur lesend, A17).
-- Zusätzliche Zustände „Nicht geprüft“, „Zu wenig Daten“ und „Info“.
-- Balken „Google-Suchleistung“ mit dem Vermerk „nicht im Score“ (A4).
-- Listen mit Seitenwechsel (50 Zeilen, A18).
-- PageSpeed nur für eine typische Seite je Seitentyp (A13), nicht für alle Adressen.
+Umgesetzt in der Showcase-Seite (0.42), dem Design-Chat noch zu melden:
+- Status als **Chips** statt Schaltflächen (öffentlich nur lesend, A17); kein „Zur Freigabe vormerken“, keine
+  Textvorschläge der KI je URL (der Agent formuliert Befund und Maßnahme je Empfehlung, keine Titles).
+- Zusätzliche Zustände „Nicht geprüft“, „Wartet auf Google“, „Nicht indexierbar“, „Bewusst belassen“ und „Info“.
+- Balken „Sichtbarkeit“ ohne Zahl, mit dem Vermerk „nicht im Score“ (A4); Score aus vier statt fünf Bereichen.
+- Listen mit Seitenwechsel (50 Zeilen, A18); Filter, Bereiche und Detail als Links (A2, ohne JavaScript).
+- PageSpeed nur für eine typische Seite je Seitentyp (A13), nicht für alle Adressen; INP meist ohne Wert (nur
+  Felddaten, A14).
+- Kein Band „Prototyp – Beispielwerte“; stattdessen „Echte Daten, nur lesend“. Kein Block „Info-Kacheln“ (Sitemap,
+  Canonical, Noindex) in der Indexierung – diese Angaben stehen bei den Prüfungen.
+- Englisch: Befundsätze nur aus den Regeln (der Bericht schreibt sie Deutsch).
 
 ## 13. Befunde des ersten Laufs (17.12.2026, Woche 2026-W51, Score 70)
 
