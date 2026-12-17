@@ -5,7 +5,7 @@ Läufe den Import-Dienst nie aufhalten. Es läuft immer nur ein Auftrag (Sperre 
 Auftrag entsteht bericht.json neu; der wöchentliche Gesamtbericht hält zusätzlich die Wochenwerte fest und räumt auf.
 
 Aufruf (im Container soccer-import; Befehle auch in docs/01_Technisches_Setup.md, Abschnitt 6.10):
-    python -m seo_agent.lauf pruefen          Zugänge prüfen (Website, Search Console, URL-Prüfung, PageSpeed)
+    python -m seo_agent.lauf pruefen          Zugänge prüfen (Website, Search Console, URL-Prüfung, PageSpeed, OpenAI)
     python -m seo_agent.lauf crawler          ein Auftrag von Hand: crawler | pagespeed | inspektion |
                                               search_console | bericht
     python -m seo_agent.lauf alles            alle Aufträge nacheinander (ca. eine Stunde)
@@ -16,8 +16,10 @@ from __future__ import annotations
 import json
 import os
 import sys
+import threading
 import time
 import traceback
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -26,7 +28,9 @@ from core import settings
 
 from . import crawler as C
 from . import einstellungen as E
+from . import empfehlungen as EM
 from . import google as G
+from . import ki as K
 from . import pruefungen as P
 from . import speicher as S
 
@@ -175,9 +179,12 @@ def auftrag_pagespeed(konfig, db, jetzt, env=None, messen=None, **_) -> str:
 
 def kandidaten(crawl: dict, letzte: dict, konfig: dict, jetzt: datetime) -> list[str]:
     """Reihenfolge der Indexierungsprüfung (Prüfstrategie, Briefing Abschnitt 6): 1. noch nie geprüft (Kernseiten
-    zuerst), 2. Kernseiten, die älter als `kernseiten_alle_tage` sind, 3. alle übrigen, die älteste Prüfung zuerst."""
+    zuerst), 2. Kernseiten, die älter als `kernseiten_alle_tage` sind, 3. alle übrigen, die älteste Prüfung zuerst.
+    Seit 0.41 fallen Adressen weg, die jünger als `erneut_nach_tagen` geprüft sind: Der Montag prüft nur, was am
+    Sonntag nicht drankam (vorher prüfte er dieselben Adressen ein zweites Mal)."""
     kern = set(konfig.get("kernseiten", []))
     tage = konfig["inspektion"]["kernseiten_alle_tage"]
+    erneut = timedelta(days=konfig["inspektion"].get("erneut_nach_tagen", 0))
     seiten = {u: s for u, s in crawl.get("seiten", {}).items() if s.get("status") == 200 and s.get("indexierbar")}
 
     def rang(u):
@@ -189,34 +196,90 @@ def kandidaten(crawl: dict, letzte: dict, konfig: dict, jetzt: datetime) -> list
         if ist_kern and jetzt - alt >= timedelta(days=tage):
             return (1, False, r["zeit"], u)
         return (2, False, r["zeit"], u)
-    return sorted(seiten, key=rang)
+    faellig = [u for u in seiten if u not in letzte or jetzt - datetime.fromisoformat(letzte[u]["zeit"]) >= erneut]
+    return sorted(faellig, key=rang)
+
+
+class Takt:
+    """Gemeinsamer Takt für alle gleichzeitigen Anfragen: höchstens `pro_sekunde` Anfragen beginnen je Sekunde."""
+
+    def __init__(self, pro_sekunde: float, schlafen=time.sleep, uhr=time.monotonic):
+        self.abstand, self.schlafen, self.uhr = 1.0 / float(pro_sekunde), schlafen, uhr
+        self.naechste = None
+        self.sperre = threading.Lock()
+
+    def warten(self) -> None:
+        with self.sperre:
+            jetzt = self.uhr()
+            if self.naechste is not None and self.naechste > jetzt:
+                self.schlafen(self.naechste - jetzt)
+                jetzt = self.naechste
+            self.naechste = jetzt + self.abstand
 
 
 def auftrag_inspektion(konfig, db, jetzt, sitzung_bauen=None, inspizieren=None, schlafen=time.sleep, **_) -> str:
+    """URL-Prüfung, seit 0.41 mit `parallel` gleichzeitigen Anfragen (Google antwortet langsam, ca. 7 s je Adresse).
+    Jeder Arbeitsfaden hat eine eigene Sitzung; gespeichert wird nur im Hauptfaden. Die erste Abfrage läuft allein:
+    scheitert sie, fehlt der Zugang und der Lauf bricht ab. Bei erschöpftem Kontingent beginnt keine neue Anfrage."""
     k = konfig["inspektion"]
     crawl = S.letzter_crawl(db)
     if not crawl:
         raise G.Fehler("URL-Prüfung: Noch kein Crawler-Lauf (die Adressen kommen aus dem Crawler).")
     liste = kandidaten(crawl, S.inspektion_letzte(db), konfig, jetzt)[: int(k["pro_lauf"])]
-    s = None
+    if not liste:
+        return "Alle Adressen sind aktuell geprüft"
     if inspizieren is None:
-        s, _konto = (sitzung_bauen or G.sitzung)()
-        inspizieren = lambda url: G.inspizieren(s, konfig["search_console_property"], url, k["sprache"])  # noqa: E731
-    abstand = 1.0 / float(k["pro_sekunde"])
-    n = gescheitert = 0
-    for url in liste:
+        lokal = threading.local()
+        bauen = sitzung_bauen or G.sitzung
+
+        def inspizieren(url):
+            if not hasattr(lokal, "s"):
+                lokal.s, _konto = bauen()
+            return G.inspizieren(lokal.s, konfig["search_console_property"], url, k["sprache"])
+    takt = Takt(k["pro_sekunde"], schlafen)
+    stopp = threading.Event()
+
+    def eine(url):
+        if stopp.is_set():
+            return url, None, "uebersprungen"
+        takt.warten()
         try:
-            e = inspizieren(url)
+            return url, inspizieren(url), None
         except G.Kontingent:
-            return f"{n} Adressen geprüft – Tageskontingent erschöpft, Rest am nächsten Termin"
+            stopp.set()
+            return url, None, "kontingent"
         except G.Fehler:
-            if n == 0:                                     # erste Abfrage gescheitert: Zugang fehlt
-                raise
-            gescheitert += 1
-            continue
-        S.inspektion_speichern(db, url, jetzt, e)
-        n += 1
-        schlafen(abstand)
+            return url, None, "fehler"
+
+    takt.warten()
+    try:
+        e = inspizieren(liste[0])                          # G.Fehler geht weiter: Zugang fehlt, Lauf gescheitert
+    except G.Kontingent:
+        return "0 Adressen geprüft – Tageskontingent erschöpft, Rest am nächsten Termin"
+    S.inspektion_speichern(db, liste[0], jetzt, e)
+    n, gescheitert = 1, 0
+    with ThreadPoolExecutor(max_workers=max(1, int(k.get("parallel", 1)))) as pool:
+        offen = set()
+        rest = iter(liste[1:])
+        for url in rest:                                   # nicht alle auf einmal einreihen: Stopp greift sofort
+            offen.add(pool.submit(eine, url))
+            if len(offen) >= 2 * max(1, int(k.get("parallel", 1))):
+                break
+        while offen:
+            fertig, offen = wait(offen, return_when=FIRST_COMPLETED)
+            for f in fertig:
+                url, e, fehler = f.result()
+                if fehler is None:
+                    S.inspektion_speichern(db, url, jetzt, e)
+                    n += 1
+                elif fehler == "fehler":
+                    gescheitert += 1
+                if not stopp.is_set():
+                    naechste = next(rest, None)
+                    if naechste is not None:
+                        offen.add(pool.submit(eine, naechste))
+    if stopp.is_set():
+        return f"{n} Adressen geprüft – Tageskontingent erschöpft, Rest am nächsten Termin"
     return f"{n} Adressen geprüft" + (f", {gescheitert} gescheitert" if gescheitert else "")
 
 
@@ -272,9 +335,14 @@ def laeufe_liste(konfig: dict, db, jetzt: datetime, ordner: Path | None = None) 
     return out
 
 
-def bericht_schreiben(konfig: dict, db, jetzt: datetime, ordner: Path) -> dict:
+def bericht_schreiben(konfig: dict, db, jetzt: datetime, ordner: Path, env=None, ki_senden=None) -> dict:
+    """bericht.json neu schreiben, danach die Empfehlungen nachführen (seit 0.41, empfehlungen.json)."""
     b = P.erstellen(db, konfig, jetzt, laeufe_liste(konfig, db, jetzt, ordner))
     P.schreiben(ordner / E.BERICHT, b)
+    try:
+        EM.aktualisieren(db, konfig, b, jetzt, ordner, env=env, senden=ki_senden)
+    except Exception:  # noqa: BLE001 - Empfehlungen scheitern: der Bericht bleibt gültig
+        traceback.print_exc()
     return b
 
 
@@ -308,7 +376,7 @@ def ausfuehren(auftrag: str, base: Path | None = None, jetzt: datetime | None = 
             speichern(ordner / E.ZUSTAND, zustand)
             protokoll(f"SEO-Agent: {E.NAMEN[auftrag]} {'fertig' if ok else 'FEHLER'} – {meldung}")
             try:
-                bericht_schreiben(konfig, db, ende, ordner)
+                bericht_schreiben(konfig, db, ende, ordner, env=mittel.get("env"), ki_senden=mittel.get("ki_senden"))
             except Exception:  # noqa: BLE001 - Bericht scheitert: Ergebnis des Auftrags bleibt gespeichert
                 traceback.print_exc()
             return ok, meldung
@@ -321,8 +389,9 @@ def ausfuehren(auftrag: str, base: Path | None = None, jetzt: datetime | None = 
 # --- Zugänge prüfen (beim Einspielen) ---------------------------------------------------------------------------
 
 def pruefen(konfig: dict | None = None, env=None, holen=None, sitzung_bauen=None, messen=None,
-            ausgabe=print) -> int:
-    """Website, Search Console, URL-Prüfung und PageSpeed je mit einer kleinen Anfrage. 0 = alles in Ordnung."""
+            ausgabe=print, ki_senden=None) -> int:
+    """Website, Search Console, URL-Prüfung, PageSpeed und OpenAI je mit einer kleinen Anfrage. 0 = alles in Ordnung.
+    Fehlt der OpenAI-Schlüssel, ist das nur ein Hinweis (die Empfehlungen nutzen dann die Regeltexte)."""
     konfig = konfig or E.laden()
     domain = konfig["domain"].rstrip("/")
     site = konfig["search_console_property"]
@@ -356,6 +425,16 @@ def pruefen(konfig: dict | None = None, env=None, holen=None, sitzung_bauen=None
     except G.Fehler as e:
         fehler += 1
         ausgabe(f"FEHLER {e}")
+    schl, name = K.schluessel(env), K.modell(konfig, env)
+    if not schl:
+        ausgabe(f"OpenAI: nicht eingerichtet ({K.VAR} fehlt) – Empfehlungen mit den Regeltexten ({K.ANLEITUNG}).")
+    else:
+        try:
+            K.modell_pruefen(name, schl, senden=ki_senden)
+            ausgabe(f"OpenAI: in Ordnung – Modell {name} verfügbar.")
+        except K.Fehler as e:
+            fehler += 1
+            ausgabe(f"FEHLER {e}")
     return 0 if fehler == 0 else 1
 
 

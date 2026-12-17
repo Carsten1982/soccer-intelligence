@@ -26,6 +26,7 @@ die Statusmail (betrieb/status.py).
 
 Seit 0.40 (docs/10_SEO_Agent.md): jede Minute der Zeitplan des SEO-Agenten; fällige Aufträge laufen als eigener
 Prozess (seo_agent/zeitplan.py), der Dienst wartet nie auf sie.
+Seit 0.41: Anfragen „seo_status“ aus dem Reiter SEO-Agent trägt der Dienst in die Datenbank des Agenten ein.
 
 Aufruf: python -m importer.dienst            Dauerbetrieb im Container
         python -m importer.dienst --jetzt    sofort einen Lauf (z. B. nach dem Einspielen)
@@ -302,6 +303,17 @@ def process_requests(base: Path, data_dir: Path, backup_dir: Path, now: datetime
                 entscheide.add(base, entry)
                 print(now.isoformat(timespec="seconds"), "Entscheid", entry["art"], entry["id"], entry.get("spalte") or "",
                       "->", entry["entscheid"], flush=True)
+            elif req.get("aktion") == "seo_status":           # seit 0.41: Status einer Empfehlung (docs/10, Abschnitt 9)
+                import sqlite3
+
+                from seo_agent import empfehlungen as seo_empfehlungen
+                try:
+                    meldung = seo_empfehlungen.status_anfrage(base, req, now)
+                except sqlite3.OperationalError:
+                    print(now.isoformat(timespec="seconds"), "SEO-Status: Datenbank belegt, neuer Versuch in einer Minute",
+                          flush=True)
+                    continue                                  # Anfrage bleibt liegen
+                print(now.isoformat(timespec="seconds"), "SEO-Status", meldung, flush=True)
         except (ValueError, KeyError, OSError) as exc:
             print("Anfrage ungültig:", p.name, exc, flush=True)
         p.unlink(missing_ok=True)

@@ -1,6 +1,6 @@
 # Soccer Intelligence – SEO & Website Quality Agent
 
-**Stand:** 15.12.2026 · **Seit Version:** 0.40 (Etappe 1 „Messung“) · **Grundlage:** Release_25 des Design-Chats
+**Stand:** 17.12.2026 · **Seit Version:** 0.40 (Etappe 1 „Messung“), 0.41 (Etappe 2 „Empfehlungen“) · **Grundlage:** Release_25 des Design-Chats
 (Briefing „SEO & Website Quality Agent“, Entwurf der Showcase-Seite), Fragen und Entscheide mit Carsten 14./15.12.2026
 
 Diese Datei ist die einzige Stelle für den SEO-Agenten: Entscheide, Quellen, Prüfungen und Grenzwerte, Score,
@@ -40,7 +40,7 @@ Dashboard (ab 0.42 auch öffentlich im Showcase). Er **misst und meldet nur**; e
   ist für Nutzer in EWR/Schweiz/UK nicht erlaubt; Kosten bei GPT-5.4 mini rund 1 $ im Monat (nano rund 0,25 $).
   Regeln: Die KI **formuliert nur** Texte; Status und Einstufung kommen immer aus den Regeln; fällt die KI aus, gelten
   die Regeltexte. Eigenes OpenAI-Projekt, Schlüssel nur in `.env`, automatisches Aufladen aus. Auf der Seite der
-  Hinweis „Formuliert mit OpenAI“. Umsetzung mit 0.41.
+  Hinweis „Formuliert mit OpenAI“. Umgesetzt mit 0.41 (Abschnitt 9.1).
 - **Phase 2 freigegeben** (A9–A22 unten) und die Aufteilung in drei Releases (Abschnitt 3).
 
 ### 2.3 Vorschläge A9–A22 (freigegeben 15.12.2026)
@@ -67,7 +67,7 @@ Dashboard (ab 0.42 auch öffentlich im Showcase). Er **misst und meldet nur**; e
 | Version | Inhalt | Öffentlich |
 |---|---|---|
 | **0.40 Messung** | Quellen (Crawler, Search Console, URL-Prüfung, PageSpeed), 20 Prüfungen, Score, Speicher, Zeitplan, Zugriffsprüfung beim Einspielen, interner Reiter „SEO-Agent“, Zeile in Statusmail und Reiter „Datenimport/API“ | nichts |
-| 0.41 Empfehlungen | Regeln je Befund, Formulierung mit OpenAI, Status bearbeiten im internen Reiter, Verlauf | nichts |
+| **0.41 Empfehlungen** | Regeln je Befund und Seitentyp, Formulierung mit OpenAI, Status bearbeiten im internen Reiter, Verlauf; Regel für veraltete Angaben von Google (B5), schnellere URL-Prüfung (B6), Kleinigkeiten im Reiter (B7); freigegeben von Carsten 17.12.2026 | nichts |
 | 0.42 Showcase-Seite | Seite nach dem Entwurf (Deutsch und Englisch, nur Desktop), Karte 03 verlinkt | ja |
 
 ## 4. Quellen und Kontingente
@@ -96,7 +96,7 @@ nicht) · **Info** (nur Sichtbarkeit, zählt nie). Grenzwerte aus `seo.toml`, `[
 
 | Bereich | Prüfung | Fehler | Warnung |
 |---|---|---|---|
-| Indexierung | Indexierungsstatus (URL-Prüfung) | eine Kernseite (Start, Spieltag, Methodik, Glossar) nicht indexiert oder ein eigener Blocker (noindex, robots.txt, 4xx/5xx, Soft 404) | weniger als 80 % der geprüften indexierbaren Seiten indexiert |
+| Indexierung | Indexierungsstatus (URL-Prüfung) | eine Kernseite (Start, Spieltag, Methodik, Glossar) nicht indexiert oder ein eigener Blocker (noindex, robots.txt, 4xx/5xx, Soft 404) | weniger als 80 % der geprüften indexierbaren Seiten indexiert; seit 0.41 auch: Google meldet eine Sperre, war aber zuletzt **vor** dem letzten eigenen Crawler-Lauf da, der die Seite indexierbar fand („wartet auf erneuten Besuch von Google“, Regel B5) |
 | | Sitemap erreichbar | eine Sitemap-Datei im Umfang nicht lesbar oder Fehler in der Search Console | Warnungen in der Search Console |
 | | Sitemap-Inhalt | Adresse in der Sitemap mit 4xx/5xx | in der Sitemap, aber Weiterleitung, noindex oder fremder Canonical; indexierbare Seite fehlt in der Sitemap |
 | | robots.txt | nicht erreichbar (5xx/keine Antwort) oder sperrt Adressen aus der Sitemap | fehlt (404) oder ohne Verweis auf die Sitemap |
@@ -116,6 +116,12 @@ nicht) · **Info** (nur Sichtbarkeit, zählt nie). Grenzwerte aus `seo.toml`, `[
 | | Core Web Vitals (mobil) | ein Wert schlecht: LCP > 4,0 s, CLS > 0,25, TBT > 600 ms, INP > 500 ms | ein Wert mittel: LCP > 2,5 s, CLS > 0,1, TBT > 200 ms, INP > 200 ms |
 | Google-Suchleistung (Info) | Klicktrend (28 Tage gegen Vorzeitraum) | nur mit `bewerten = true`: unter −30 % | nur mit `bewerten = true`: unter −10 %; unter 50 Klicks „zu wenig Daten“ |
 | | Klickrate (CTR) | – | nur mit `bewerten = true`: Seite mit ≥ 100 Impressionen, Position ≤ 10 und CTR unter 1 % |
+
+**Regel B5 (seit 0.41, Befund 13 des ersten Laufs):** Meldet Google „noindex“, X-Robots-Tag oder robots.txt, liegt
+Googles letzter Besuch (`lastCrawlTime`, in Schweizer Zeit umgerechnet) aber vor dem letzten eigenen Crawler-Lauf und
+fand dieser die Seite indexierbar, ist der Stand bei Google veraltet: Warnung statt Fehler, Status „Wartet auf Google“
+in der Liste. Ohne Besuchsdatum, bei gescheitertem Abruf oder bei einem Besuch nach dem Crawler bleibt es ein eigener
+Blocker (Fehler). Eine Kernseite ohne Indexierung bleibt immer ein Fehler.
 
 Nur indexierbare Seiten (Status 200, ohne noindex) zählen für OnPage und Canonical. Seiten mit `noindex` in der
 Sitemap sind ein Befund; `noindex` selbst gilt als „beabsichtigt ausgeschlossen“ (z. B. Kontakt). INP gibt es nur aus
@@ -142,12 +148,16 @@ Gesamt = (87,5 + 12,5 + 40 + 100) / 4 = **60** → „Mit Handlungsbedarf“, no
 | Google Search Console (Suchanalyse, Sitemaps) | täglich 07:30 | < 1 min |
 | Website-Crawler | Sonntag 01:00 | 13 min für 1’396 Seiten (2 je Sekunde); am Saisonende ca. 3’200 Seiten, ca. 30 min |
 | PageSpeed Insights | Sonntag 02:00 | 5 min (36 Messungen) |
-| Indexierungsprüfung (URL-Prüfung) | Sonntag und Montag 05:00, je bis 1’600 Adressen | 2 h 17 min für 1’146 Adressen (2 gescheitert): Google antwortet langsam, ca. 7 s je Adresse – Verbesserung für 0.41 offen |
+| Indexierungsprüfung (URL-Prüfung) | Sonntag und Montag 05:00, je bis 1’600 Adressen | 2 h 17 min für 1’146 Adressen (2 gescheitert): Google antwortet langsam, ca. 7 s je Adresse. **Seit 0.41** 5 Anfragen gleichzeitig (höchstens 5 Starts je Sekunde): erwartet ca. 30 min; der Montag prüft nur, was am Sonntag nicht drankam |
 | SEO-Gesamtbericht (Wochenwert, Aufräumen) | Montag 05:45 | < 1 min |
 
 Keine Überschneidung mit dem Kontrolllauf (täglich 04:00), dem bedingten Neustart (Dienstag 02:30) und der Statusmail
 (Montag 06:00). **Reihenfolge der URL-Prüfung:** zuerst nie geprüfte Adressen (Kernseiten voran), dann Kernseiten, die
-älter als 6 Tage sind, dann die älteste Prüfung zuerst. So ist jede Adresse etwa einmal pro Woche geprüft.
+älter als 6 Tage sind, dann die älteste Prüfung zuerst. Seit 0.41 fallen Adressen weg, die vor weniger als 6 Tagen
+geprüft wurden (`erneut_nach_tagen`; vorher prüfte der Montag dieselben Adressen ein zweites Mal). So ist jede Adresse
+etwa einmal pro Woche geprüft. Gleichzeitig laufen `parallel` = 5 Anfragen mit je eigener Sitzung; gespeichert wird nur
+im Hauptfaden. Die erste Anfrage läuft allein (scheitert sie, fehlt der Zugang); bei erschöpftem Kontingent beginnt
+keine neue Anfrage mehr.
 
 **Ablauf:** Der Import-Dienst (`soccer-import`) fragt jede Minute, ob ein Auftrag fällig ist, und startet ihn als
 eigenen Prozess (`python -m seo_agent.lauf <auftrag> --geplant`); er wartet nie darauf. Es läuft immer nur ein Auftrag
@@ -163,16 +173,56 @@ Alles in `import/seo/` (nur der Container `soccer-import` schreibt):
 
 | Datei | Inhalt |
 |---|---|
-| `seo.sqlite` | Läufe, Crawls (komprimiert), Indexierungsprüfungen, PageSpeed-Messungen, Search Console je Tag/Seite/Suchbegriff, Sitemaps, Wochenwerte |
-| `bericht.json` | der fertige Bericht nach jedem Lauf – **das Einzige, was Dashboard und Website lesen** |
+| `seo.sqlite` | Läufe, Crawls (komprimiert), Indexierungsprüfungen, PageSpeed-Messungen, Search Console je Tag/Seite/Suchbegriff, Sitemaps, Wochenwerte; seit 0.41 Empfehlungen, Statusänderungen, Texte von OpenAI (je Fakten-Kennung) |
+| `bericht.json` | der fertige Bericht nach jedem Lauf (seit 0.41 mit den gebündelten Befunden und allen Wochenwerten) – Dashboard und Website lesen nur diese Datei und `empfehlungen.json` |
+| `empfehlungen.json` | seit 0.41: alle Empfehlungen mit Status und Text, Stand von OpenAI, letzte 300 Statusänderungen; schreiben der Agent nach jedem Lauf und der Import-Dienst nach einer Statusänderung (unter einer Schreibsperre der Datenbank, nie gleichzeitig) |
 | `zustand.json` | letzter Lauf je Auftrag (Beginn, Ende, in Ordnung, Meldung) |
 | `zeitplan.json` | Versuche je Termin (schreibt der Import-Dienst) |
 | `laeuft.json` | Sperre, solange ein Auftrag läuft |
 
-Aufbewahrung (A19, `[aufbewahrung]`): Wochenwerte unbefristet; Crawls, PageSpeed-Messungen und Indexierungsprüfungen
+Aufbewahrung (A19, `[aufbewahrung]`): Wochenwerte, Empfehlungen und Statusänderungen unbefristet; Crawls, PageSpeed-Messungen und Indexierungsprüfungen
 12 Wochen (der letzte Crawl bleibt immer); Search Console 16 Monate. Aufgeräumt wird mit dem Gesamtbericht am Montag.
 
-## 9. Anzeige (0.40)
+## 9. Empfehlungen (0.41) und Anzeige
+
+### 9.1 Empfehlungen
+
+Code: `app/seo_agent/empfehlungen.py` (Regeln, Status), `app/seo_agent/ki.py` (OpenAI). Nach **jedem** Auftrag:
+
+1. **Ableiten:** Die Befunde der Prüfungen werden **je Regel und Seitentyp gebündelt** (A15), z. B. „Titles zu lang“
+   für alle Spielseiten = eine Empfehlung mit Anzahl und bis zu 5 Beispielen. 34 Regeln: Indexierung (eigener Blocker,
+   Abruf gescheitert, Kernseite, wartet auf Google, von Google nicht indexiert – letzteres nur, wenn der Anteil unter
+   80 % liegt), Sitemap (Fehler, Meldung der Search Console, fehlende Seiten, unpassende Einträge), robots.txt,
+   Canonical (eigene Angabe, Google wählt anders), Technik (HTTP-Fehler, defekte interne/externe Links, Sprungmarken,
+   Weiterleitungsketten, verlinkte Weiterleitungen, verwaiste Seiten), OnPage (je Kategorie), Performance (HTTPS,
+   gemischte Inhalte, viewport, mobile Befunde, PageSpeed, Core Web Vitals). Ein verlinktes kaputtes Ziel gibt nur die
+   Empfehlung „Interne Links“, nicht zusätzlich „HTTP-Fehler“. Sichtbarkeit (Search Console) gibt keine Empfehlungen.
+2. **Dringlichkeit aus den Regeln:** hoch = Fehler (verhindert Erreichbarkeit oder Indexierung), mittel = Warnung,
+   niedrig = Warnung mit geringer Wirkung (externe Links, Sprungmarken, verwaiste Seiten, verlinkte Weiterleitungen,
+   robots.txt ohne Sitemap-Zeile, wartet auf Google).
+3. **Text aus den Regeln** (Befund und „Was tun“, Deutsch und Englisch; englische Texte von Claude entworfen, Freigabe
+   Carsten offen, A21). Deutsch steht mit „ß“ im Code (ab 0.42 öffentlich, T5); das Dashboard zeigt „ss“.
+4. **Status:** Offen · In Arbeit · Erledigt · Bewusst belassen. Neu erkannt → Offen. Fehlt ein Befund in neuen
+   vollständigen Daten seiner Quelle (Crawler, URL-Prüfung, PageSpeed; ein abgebrochener Crawl zählt nicht) →
+   „Erledigt (behoben erkannt am …)“, vom Agenten. Kommt er in Daten zurück, die **neuer** sind als „Erledigt“ →
+   wieder Offen (auch nach „Erledigt“ von Hand: so bleibt eine Korrektur bis zum nächsten Crawl erledigt und öffnet
+   sich nur, wenn der Crawl den Befund noch findet). In Arbeit und Bewusst belassen bleiben, solange der Befund
+   besteht. Jede Änderung steht unbefristet im Verlauf (Zeit, alt → neu, Agent oder Dashboard, Notiz).
+5. **Status von Hand** (A16): Der Reiter schreibt nur eine Anfrage `…_seo_status.json` nach `import/anfragen/`
+   (Empfehlung, Status, Notiz bis 300 Zeichen). Der Import-Dienst trägt sie innerhalb einer Minute ein und schreibt
+   `empfehlungen.json` neu; ist die Datenbank gerade belegt, bleibt die Anfrage liegen und wird eine Minute später
+   erneut versucht.
+
+**OpenAI** (Entscheid 2.2): formuliert nur Befund und „Was tun“ neu, in beiden Sprachen; Status, Dringlichkeit, Anzahl
+und Beispiele kommen nie von der KI. Neu formuliert wird nur, wenn sich die Fakten ändern (Kennung aus Regel,
+Seitentyp, Dringlichkeit, Einzelheiten und Regeltext – nicht Anzahl und Beispiele, die sich jede Woche ändern),
+höchstens 40 Anfragen je Lauf (`[ki]`). An OpenAI gehen nur Bereich, Seitentyp, Dringlichkeit, Einzelheiten (z. B.
+Längen), bis zu 3 öffentliche Beispieladressen und der Regeltext. Schnittstelle Chat Completions mit JSON-Antwort,
+ohne `temperature`; Modell `gpt-5.4-mini` (`[ki] modell`, überschreibbar mit `SI_OPENAI_MODELL` in `.env`). Fällt
+OpenAI aus (kein Schlüssel, ungültig, Guthaben/Limit erschöpft, unbrauchbare Antwort), gelten die Regeltexte und der
+Reiter nennt den Grund. Hinweis im Reiter: „Formuliert mit OpenAI (Modell)“.
+
+### 9.2 Anzeige
 
 - **Dashboard, Reiter „SEO-Agent“** (intern, ganz rechts, `app/views/seo_agent.py`): Stand des Berichts, Score mit
   Einstufung, Ziel, Vorwoche und Teilwerten, Kennzahlen (geprüfte Adressen, indexiert, nicht indexiert, technische
@@ -181,6 +231,13 @@ Aufbewahrung (A19, `[aufbewahrung]`): Wochenwerte unbefristet; Crawls, PageSpeed
   (Gründe, Seiten ohne Indexierung), Technische SEO (Probleme nach Schwere), OnPage (Befund je Seitentyp mit
   Beispielen), Performance (Messungen mit Ampeln), Google-Suchleistung (7/28/90 Tage, Seiten, Suchbegriffe). Höchstens
   100 Zeilen je Liste; die Zahlen darüber sind immer vollständig.
+- **Seit 0.41 im Reiter:** Block „Empfehlungen“ nach den Kennzahlen (offene und in Arbeit, nach Dringlichkeit und
+  Anzahl: Dringlichkeit, Bereich, Seitentyp, Befund, Seiten, Was tun, Beispiele, Status), Hinweis zu OpenAI,
+  aufklappbar „Status einer Empfehlung ändern“ (Auswahl, Status, Notiz; wartende Anfragen werden gezählt) und
+  „Erledigt und bewusst belassen“; aufklappbar „Verlauf“ (Score und Teilwerte je Woche, Statusänderungen);
+  vollständige Listen als CSV (Indexierung, Technik, OnPage, Empfehlungen; Semikolon, UTF-8 für Excel). Kennzahl
+  „Nicht indexiert“ mit „davon … warten auf Google“, Überschrift „Seiten ohne Indexierung“ mit Aufteilung (vorher
+  passten die beiden Zahlen scheinbar nicht zusammen); Teilwerte brechen nicht mehr mitten im Namen um.
 - **Reiter „Datenimport/API“**, Block Server: eine Zeile „SEO-Agent: Qualitätsscore … · Fehler · Warnungen“, rot bei
   einem fehlgeschlagenen Lauf.
 - **Statusmail** (Montag 06:00, Abschnitt „SEO-AGENT“): Score mit Veränderung zur Vorwoche, Zusammenfassung der
@@ -190,7 +247,9 @@ Aufbewahrung (A19, `[aufbewahrung]`): Wochenwerte unbefristet; Crawls, PageSpeed
 
 - Schlüssel nur auf dem Server: Dienstkonto in `geheim/ga4-dienstkonto.json` (dasselbe wie das Besuchermonitoring,
   zusätzlicher Bereich `webmasters.readonly`, nur lesend), PageSpeed-Schlüssel in `.env` (`SI_PAGESPEED_KEY`),
-  ab 0.41 OpenAI-Schlüssel in `.env`. Nie in Code, Konfiguration, Bericht, Protokoll oder Git (Test S2).
+  seit 0.41 OpenAI-Schlüssel in `.env` (`SI_OPENAI_KEY`, nur im Container `soccer-import`, nur im Kopf der Anfrage).
+  Nie in Code, Konfiguration, Bericht, Protokoll oder Git (Tests S2, S).
+- An OpenAI gehen keine Personendaten und keine Server-Einzelheiten, nur öffentliche Adressen und Regeltexte (9.1).
 - Fehlermeldungen nennen nie die angefragte Adresse einer API (sie könnte einen Schlüssel enthalten).
 - Der Bericht enthält nur öffentliche Adressen der Website; geschützte Bereiche werden nie gelesen (A1).
 
@@ -210,6 +269,20 @@ externer Link mit 404, Sitemap-Teil einer alten Saison, Titel in einer SVG-Grafi
 | Z1–Z6 | Zeitplan (Regeln, Nachholen, Pause, drei Versuche, Lauf von Hand, Notaus), Start als eigener Prozess, Sperre (auch verwaist), Wochenwert und Vorwoche |
 | M1–M2 | Statusmail und Zeile im Reiter Datenimport/API, interner Reiter |
 
+**0.41** (`tests/test_release_041.py`, OpenAI als Attrappe):
+
+| Test | Prüft |
+|---|---|
+| B5 | veralteter Stand bei Google: Warnung statt Fehler, Zeitzone (UTC → Schweizer Zeit), ohne Besuchsdatum oder bei gescheitertem Abruf weiter Fehler, Kernseite bleibt Fehler, Status „wartet“ in der Liste |
+| A1 | 18 Empfehlungen auf der Attrappe (je Regel und Seitentyp, Dringlichkeit, Anzahl, Reihenfolge, Regeltexte mit gefundenen Längen); alle Regeln mit Texten DE/EN ohne offene Platzhalter |
+| A3 | Lebenszyklus (neu, in Arbeit, behoben erkannt, wieder offen, „Erledigt“ von Hand bis zum nächsten Crawl, belassen, abgebrochener Crawl schliesst nichts) mit Verlauf; Anfrage über den Import-Dienst (auch bei belegter Datenbank); behoben nach Korrektur der Website |
+| A2 | OpenAI: Schlüssel nur im Kopf, ohne temperature, Texte übernommen, Status aus den Regeln, keine neue Anfrage bei gleichen Fakten, Schlüssel in keiner Datei; Ausfall (ungültiger Schlüssel, unbrauchbare Antwort, Höchstzahl) → Regeltexte; Zugangsprüfung (fehlend = Hinweis, ungültig = FEHLER) |
+| B6 | parallele URL-Prüfung (gleichzeitig, alle gespeichert), Montag ohne zweiten Durchgang, Kontingent stoppt neue Anfragen, fehlender Zugang, gemeinsamer Takt |
+| B7, S | Reiter (Teilwerte, Empfehlungen in Schweizer Schreibweise, Aufteilung, CSV, Verlauf, nur Anfragen), Compose und Schlüssel |
+
+Angepasst in `test_release_040.py`: Q6 (der Reihe nach, `parallel = 1`), Q7 (frisch geprüfte Methodik fällt weg), Q8
+(fünfte Zeile OpenAI).
+
 ## 12. Abweichungen vom Entwurf des Design-Chats (Rückmeldung offen)
 
 Für die Showcase-Seite (0.42) vorgesehen, dem Design-Chat noch zu melden:
@@ -228,8 +301,8 @@ Teilwerte: Indexierung 50, Technische SEO 50, OnPage SEO 80, Performance 100. Ur
 |---|---|---|
 | 2× 404 (HTTP-Statuscodes, Interne Links): LaLiga Spieltag 22 DE/EN | Spieltag 23 hat ein vorgezogenes Spiel und darum schon eine Archivseite, Spieltag 22 hat noch nicht begonnen; der Pfeil zurück führte trotzdem ins Archiv | **0.40.1:** Pfeil zurück wie der nach vorn auf die Spieltag-Seite (`08`, Abschnitt 10) |
 | Sitemap `serie-a-2026-27.xml` „nicht lesbar: Zeitüberschreitung“, dadurch 292 Seiten „fehlen in der Sitemap“ (Folgefehler) | Teile je Liga brauchten auf dem Server 15–24 s (Messung Carsten); der Agent wartet 20 s. Das Fenster der Spieltag-Seite wurde für jedes Spiel neu gerechnet | **0.40.1:** Fenster einmal je Liga und Tag, Sitemap im Speicher (`08`, Abschnitt 4.2) |
-| Indexierungsstatus: 647 Spielseiten „Durch noindex ausgeschlossen“ (Fehler „eigener Blocker“) | Google-Stand veraltet: 630 zuletzt im November besucht (vor 0.35 waren Spiele vor dem Livegang noindex), 17 im Dezember, als das Spiel noch nicht im Tab stand. Heute sind alle indexierbar | Bereinigt sich mit dem nächsten Besuch von Google. **Vorschlag 0.41:** Google-Besuch älter als der eigene Crawl → Warnung „wartet auf erneuten Besuch“ statt Fehler |
-| Title-Länge (1’136 Seiten): Spiel, Archiv, Spieltag zu lang (bis 85 Zeichen), Kontakt 29 Zeichen | Textvorlagen (Beschluss 19.11.2026) | Textentscheid Carsten, mit den Empfehlungen in 0.41 |
+| Indexierungsstatus: 647 Spielseiten „Durch noindex ausgeschlossen“ (Fehler „eigener Blocker“) | Google-Stand veraltet: 630 zuletzt im November besucht (vor 0.35 waren Spiele vor dem Livegang noindex), 17 im Dezember, als das Spiel noch nicht im Tab stand. Heute sind alle indexierbar | Bereinigt sich mit dem nächsten Besuch von Google. **0.41:** Regel B5 (Abschnitt 5): Warnung „wartet auf erneuten Besuch“ statt Fehler |
+| Title-Länge (1’136 Seiten): Spiel, Archiv, Spieltag zu lang (bis 85 Zeichen), Kontakt 29 Zeichen | Textvorlagen (Beschluss 19.11.2026) | Textentscheid Carsten offen; erscheint seit 0.41 als Empfehlung je Seitentyp (kann „Bewusst belassen“ werden) |
 | Description-Länge (137 Seiten): Archiv, Spieltag, Kontakt, Impressum unter 120; Methodik 168/162 | Textvorlagen | wie oben |
 
 Erwartung nach 0.40.1: Technische SEO 100, Indexierung 80 → Score etwa 90 (mit der Regel aus 0.41 etwa 93).

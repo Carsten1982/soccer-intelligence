@@ -25,6 +25,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from pathlib import Path
 
+from core import settings
+
 from . import einstellungen as E
 
 BEREICHE = {"indexierung": "Indexierung", "technik": "Technische SEO", "onpage": "OnPage SEO",
@@ -35,7 +37,7 @@ STATUS_TEXT = {"bestanden": "Bestanden", "warnung": "Warnung", "fehler": "Fehler
                "info": "Info"}
 EINSTUFUNG = {"gut": "Gut", "handlungsbedarf": "Mit Handlungsbedarf", "kritisch": "Kritisch"}
 SCHWERE = ("hoch", "mittel", "niedrig")
-HOECHSTENS_JE_ART = 200                     # Einträge je Problemart im Bericht (Anzahl immer vollständig)
+HOECHSTENS_JE_ART = 1000                    # Einträge je Problemart im Bericht (Anzahl immer vollständig; seit 0.41 1000)
 BLOCKIERT_INDEX = {"BLOCKED_BY_META_TAG", "BLOCKED_BY_HTTP_HEADER", "BLOCKED_BY_ROBOTS_TXT"}
 BLOCKIERT_ABRUF = {"SOFT_404", "BLOCKED_ROBOTS_TXT", "NOT_FOUND", "ACCESS_DENIED", "SERVER_ERROR", "REDIRECT_ERROR",
                    "ACCESS_FORBIDDEN", "BLOCKED_4XX", "INVALID_URL"}
@@ -67,8 +69,13 @@ def _pruefung(pid, bereich, name, status, befund, urls=None, probleme=None) -> d
             "befund": befund, "urls": list(urls or [])[:20], "probleme": probleme or []}
 
 
-def _problem(art, schwere, url, befund) -> dict:
-    return {"art": art, "schweregrad": schwere, "url": url, "befund": befund}
+def _problem(art, schwere, url, befund, regel=None) -> dict:
+    """Ein Einzelbefund. `regel` (seit 0.41) nennt die Empfehlungsregel, wo sie nicht aus der Art folgt
+    (empfehlungen.py)."""
+    p = {"art": art, "schweregrad": schwere, "url": url, "befund": befund}
+    if regel:
+        p["regel"] = regel
+    return p
 
 
 def _fehlerstatus(s: dict | None) -> bool:
@@ -85,6 +92,59 @@ def _indexierbar(crawl: dict) -> dict[str, dict]:
     return {u: s for u, s in (crawl or {}).get("seiten", {}).items() if s.get("status") == 200 and s.get("indexierbar")}
 
 
+def google_besuch(r: dict) -> datetime | None:
+    """Letzter Besuch von Google (lastCrawlTime, UTC) in Schweizer Zeit ohne Zeitzone, wie die eigenen Zeiten."""
+    text = (r or {}).get("letzter_crawl")
+    if not text:
+        return None
+    try:
+        t = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if t.tzinfo is not None:
+        from zoneinfo import ZoneInfo
+        t = t.astimezone(ZoneInfo(settings.TIMEZONE)).replace(tzinfo=None)
+    return t
+
+
+def google_veraltet(r: dict, crawl_zeit: str | None) -> bool:
+    """Regel B5 (seit 0.41): Google meldet eine Sperre (noindex, X-Robots-Tag, robots.txt), hat die Seite aber
+    zuletzt **vor** dem letzten eigenen Crawler-Lauf besucht, und dieser fand sie indexierbar (das prüft der Aufrufer).
+    Dann ist der Stand bei Google veraltet: Warnung „wartet auf erneuten Besuch von Google“ statt Fehler."""
+    if not crawl_zeit or (r or {}).get("indexierung") not in BLOCKIERT_INDEX or r.get("abruf") in BLOCKIERT_ABRUF:
+        return False
+    besuch = google_besuch(r)
+    try:
+        return besuch is not None and besuch < datetime.fromisoformat(crawl_zeit)
+    except ValueError:
+        return False
+
+
+def index_einteilung(crawl, insp, konfig) -> dict[str, list[str]]:
+    """Geprüfte, indexierbare Seiten ohne Indexierung nach Ursache: blocker (eigene Sperre), abruf (Google kann die
+    Seite nicht abrufen), kern (Kernseite aus anderem Grund), wartet (Regel B5), uebrige (Google entscheidet)."""
+    kandidaten = _indexierbar(crawl) if crawl else {u: {} for u in insp}
+    crawl_zeit = (crawl or {}).get("zeit")
+    kern = set(konfig.get("kernseiten", []))
+    out: dict[str, list[str]] = {"blocker": [], "abruf": [], "kern": [], "wartet": [], "uebrige": []}
+    for u in kandidaten:
+        r = insp.get(u)
+        if not r or r.get("verdict") == "PASS":
+            continue
+        veraltet = google_veraltet(r, crawl_zeit)
+        if r.get("indexierung") in BLOCKIERT_INDEX and not veraltet:
+            out["blocker"].append(u)
+        elif r.get("abruf") in BLOCKIERT_ABRUF:
+            out["abruf"].append(u)
+        elif (kandidaten[u].get("art") or E.seitenart(u, konfig["domain"])["art"]) in kern:
+            out["kern"].append(u)
+        elif veraltet:
+            out["wartet"].append(u)
+        else:
+            out["uebrige"].append(u)
+    return out
+
+
 def p_indexierungsstatus(crawl, insp, konfig) -> dict:
     g = konfig["grenzwerte"]
     kandidaten = _indexierbar(crawl) if crawl else {u: {} for u in insp}
@@ -96,13 +156,15 @@ def p_indexierungsstatus(crawl, insp, konfig) -> dict:
     indexiert = [u for u, r in geprueft.items() if r.get("verdict") == "PASS"]
     nicht = [u for u in geprueft if u not in indexiert]
     offen = len(kandidaten) - len(geprueft)
-    blocker = [u for u in nicht if geprueft[u].get("indexierung") in BLOCKIERT_INDEX
-               or geprueft[u].get("abruf") in BLOCKIERT_ABRUF]
+    e = index_einteilung(crawl, insp, konfig)
+    blocker = e["blocker"] + e["abruf"]
     kern = set(konfig.get("kernseiten", []))
-    kern_nicht = [u for u in nicht if E.seitenart(u, konfig["domain"])["art"] in kern]
+    kern_nicht = [u for u in nicht if (kandidaten[u].get("art") or E.seitenart(u, konfig["domain"])["art"]) in kern]
     anteil = Fraction(len(indexiert), len(geprueft)) * 100
     befund = (f"{zahl(len(indexiert))} von {zahl(len(geprueft))} geprüften Seiten indexiert ({runden(anteil)} %)"
               + (f", {zahl(offen)} noch nicht geprüft" if offen else ""))
+    if e["wartet"]:
+        befund += f"; {zahl(len(e['wartet']))} warten auf erneuten Besuch von Google (Stand bei Google veraltet)"
     if kern_nicht or blocker:
         teile = []
         if kern_nicht:
@@ -111,8 +173,8 @@ def p_indexierungsstatus(crawl, insp, konfig) -> dict:
             teile.append(f"{len(blocker)} durch einen eigenen Blocker")
         return _pruefung("indexierungsstatus", "indexierung", name, "fehler", befund + "; " + ", ".join(teile),
                          kern_nicht + blocker)
-    if anteil < g["indexiert_mindestens_prozent"]:
-        return _pruefung("indexierungsstatus", "indexierung", name, "warnung", befund, nicht)
+    if e["wartet"] or anteil < g["indexiert_mindestens_prozent"]:
+        return _pruefung("indexierungsstatus", "indexierung", name, "warnung", befund, e["wartet"] + e["uebrige"])
     return _pruefung("indexierungsstatus", "indexierung", name, "bestanden", befund)
 
 
@@ -122,8 +184,8 @@ def p_sitemap_erreichbar(crawl, gsc_sitemaps) -> dict:
         return _pruefung("sitemap_erreichbar", "indexierung", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
     teile = [t for t in crawl.get("sitemaps", []) if t.get("im_umfang")]
     kaputt = [t for t in teile if t.get("status") != 200 or t.get("fehler")]
-    probleme = [_problem("Sitemap", "hoch", t["url"], f"nicht lesbar: {t.get('fehler') or 'HTTP ' + str(t.get('status'))}")
-                for t in kaputt]
+    probleme = [_problem("Sitemap", "hoch", t["url"], f"nicht lesbar: {t.get('fehler') or 'HTTP ' + str(t.get('status'))}",
+                         "sitemap_fehler") for t in kaputt]
     adressen = len(crawl.get("sitemap_urls", []))
     befund = f"/sitemap.xml erreichbar, {len(teile) - 1} Teile im Umfang, {zahl(adressen)} Adressen"
     fehler_gsc = sum(s.get("fehler") or 0 for s in gsc_sitemaps)
@@ -131,13 +193,15 @@ def p_sitemap_erreichbar(crawl, gsc_sitemaps) -> dict:
     if gsc_sitemaps:
         befund += f"; Search Console: {fehler_gsc} Fehler, {warn_gsc} Warnungen"
     if fehler_gsc:
-        probleme.append(_problem("Sitemap", "hoch", crawl["sitemaps"][0]["url"], f"Search Console meldet {fehler_gsc} Fehler"))
+        probleme.append(_problem("Sitemap", "hoch", crawl["sitemaps"][0]["url"], f"Search Console meldet {fehler_gsc} Fehler",
+                                 "sitemap_gsc"))
     if kaputt or fehler_gsc:
         if kaputt:
             befund = f"{len(kaputt)} Sitemap-Datei(en) nicht lesbar" + (f"; Search Console: {fehler_gsc} Fehler" if fehler_gsc else "")
         return _pruefung("sitemap_erreichbar", "indexierung", name, "fehler", befund, [t["url"] for t in kaputt], probleme)
     if warn_gsc:
-        probleme.append(_problem("Sitemap", "mittel", crawl["sitemaps"][0]["url"], f"Search Console meldet {warn_gsc} Warnungen"))
+        probleme.append(_problem("Sitemap", "mittel", crawl["sitemaps"][0]["url"], f"Search Console meldet {warn_gsc} Warnungen",
+                                 "sitemap_gsc"))
         return _pruefung("sitemap_erreichbar", "indexierung", name, "warnung", befund, [], probleme)
     return _pruefung("sitemap_erreichbar", "indexierung", name, "bestanden", befund)
 
@@ -153,16 +217,17 @@ def p_sitemap_inhalt(crawl) -> dict:
         if s is None:
             continue                                            # nicht besucht (Laufzeit): nicht bewerten
         if _fehlerstatus(s):
-            fehler.append(_problem("Sitemap", "hoch", u, f"in der Sitemap, aber {_status_text(s)}"))
+            fehler.append(_problem("Sitemap", "hoch", u, f"in der Sitemap, aber {_status_text(s)}", "sitemap_fehler"))
         elif s.get("kette"):
-            warn.append(_problem("Sitemap", "mittel", u, "in der Sitemap, leitet aber weiter"))
+            warn.append(_problem("Sitemap", "mittel", u, "in der Sitemap, leitet aber weiter", "sitemap_unpassend"))
         elif s.get("noindex"):
-            warn.append(_problem("Sitemap", "mittel", u, "in der Sitemap, aber noindex"))
+            warn.append(_problem("Sitemap", "mittel", u, "in der Sitemap, aber noindex", "sitemap_unpassend"))
         elif s.get("canonical") and s["canonical"] != u:
-            warn.append(_problem("Sitemap", "mittel", u, f"in der Sitemap, Canonical zeigt auf {s['canonical']}"))
+            warn.append(_problem("Sitemap", "mittel", u, f"in der Sitemap, Canonical zeigt auf {s['canonical']}",
+                                 "sitemap_unpassend"))
     for u, s in _indexierbar(crawl).items():
         if not s.get("in_sitemap") and s.get("canonical") in (None, u) and s.get("art") != "cookie":
-            warn.append(_problem("Sitemap", "mittel", u, "indexierbar, fehlt aber in der Sitemap"))
+            warn.append(_problem("Sitemap", "mittel", u, "indexierbar, fehlt aber in der Sitemap", "sitemap_fehlt"))
     teile = []
     if fehler:
         teile.append(f"{len(fehler)} Adresse(n) mit Fehler")
@@ -600,15 +665,21 @@ def _gekappt(probleme: list[dict]) -> tuple[list[dict], dict]:
 
 
 def indexierung_liste(crawl, insp, konfig) -> list[dict]:
-    """Je Seite im Umfang: Status (indexiert, nicht indexiert, beabsichtigt, noch nicht geprüft), Grund, Prüfdatum."""
+    """Je Seite im Umfang: Status (indexiert, nicht indexiert, wartet auf Google, beabsichtigt, noch nicht geprüft),
+    Grund, Prüfdatum."""
     from .google import abdeckung_deutsch
     out = []
+    crawl_zeit = (crawl or {}).get("zeit")
     for u, s in (crawl or {}).get("seiten", {}).items():
         r = insp.get(u)
         if s.get("status") == 200 and s.get("noindex"):
             st, grund = "beabsichtigt", "noindex (beabsichtigt)"
         elif r and r.get("verdict") == "PASS":
             st, grund = "indexiert", abdeckung_deutsch(r.get("abdeckung"))
+        elif r and s.get("status") == 200 and s.get("indexierbar") and google_veraltet(r, crawl_zeit):
+            besuch = google_besuch(r)
+            st, grund = "wartet", (f"{abdeckung_deutsch(r.get('abdeckung'))} – Stand von Google vom {besuch:%d.%m.%Y}, "
+                                   "heute indexierbar")
         elif r:
             st, grund = "nicht_indexiert", abdeckung_deutsch(r.get("abdeckung"))
         elif s.get("status") == 200 and s.get("indexierbar"):
@@ -617,8 +688,10 @@ def indexierung_liste(crawl, insp, konfig) -> list[dict]:
             st, grund = "nicht_indexierbar", _status_text(s) if _fehlerstatus(s) else ("Weiterleitung" if s.get("kette") else "")
         out.append({"url": u, "art": s.get("art"), "lang": s.get("lang"), "status": st, "grund": grund,
                     "geprueft": (r or {}).get("zeit"), "letzter_crawl": (r or {}).get("letzter_crawl")})
-    return sorted(out, key=lambda x: ({"nicht_indexiert": 0, "nicht_indexierbar": 1, "ungeprueft": 2, "indexiert": 3,
-                                       "beabsichtigt": 4}[x["status"]], x["url"]))
+    return sorted(out, key=lambda x: (INDEX_REIHENFOLGE.index(x["status"]), x["url"]))
+
+
+INDEX_REIHENFOLGE = ("nicht_indexiert", "nicht_indexierbar", "wartet", "ungeprueft", "indexiert", "beabsichtigt")
 
 
 def erstellen(db, konfig: dict, jetzt: datetime, laeufe: list[dict] | None = None) -> dict:
@@ -645,8 +718,11 @@ def erstellen(db, konfig: dict, jetzt: datetime, laeufe: list[dict] | None = Non
     technik, technik_arten = _gekappt(probleme_alle)
     idx = indexierung_liste(crawl, insp, konfig)
     n_idx = Counter(x["status"] for x in idx)
-    gruende = Counter((x["grund"], x["status"]) for x in idx if x["status"] in ("nicht_indexiert", "beabsichtigt"))
+    gruende = Counter((x["grund"].split(" – Stand von Google")[0] + (" (wartet auf erneuten Besuch)" if x["status"] == "wartet" else ""),
+                       x["status"]) for x in idx if x["status"] in ("nicht_indexiert", "wartet", "beabsichtigt"))
     befunde = onpage_befunde(crawl, konfig) if crawl else {}
+    from . import empfehlungen
+    befunde_liste = empfehlungen.ableiten(crawl, insp, psi, pr, probleme_alle, konfig, befunde)
     seiten = (crawl or {}).get("seiten", {})
     onp_gruppen = Counter((k, seiten[u].get("art")) for u, ks in befunde.items() for k in ks)
     beispiele: dict = defaultdict(list)
@@ -665,14 +741,17 @@ def erstellen(db, konfig: dict, jetzt: datetime, laeufe: list[dict] | None = Non
         "zusammenfassung": {k: sum(1 for p in pr if p["status"] == k and p["bereich"] in SCORE_BEREICHE)
                             for k in ("fehler", "warnung", "bestanden", "nicht_geprueft")},
         "kennzahlen": {
-            "gepruefte_urls": len(seiten), "indexiert": n_idx["indexiert"], "nicht_indexiert": n_idx["nicht_indexiert"],
+            "gepruefte_urls": len(seiten), "indexiert": n_idx["indexiert"],
+            "nicht_indexiert": n_idx["nicht_indexiert"] + n_idx["wartet"], "wartet_auf_google": n_idx["wartet"],
+            "nicht_indexierbar": n_idx["nicht_indexierbar"],
             "beabsichtigt": n_idx["beabsichtigt"], "noch_nicht_geprueft": n_idx["ungeprueft"],
             "technische_fehler": sum(technik_arten.values()), "meta_probleme": sum(
                 1 for ks in befunde.values() if {"t_fehlt", "t_laenge", "t_doppelt", "d_fehlt", "d_laenge", "d_doppelt"} & set(ks)),
             "pagespeed_mobil": runden(Fraction(sum(psi_mobil), len(psi_mobil))) if psi_mobil else None,
             "pagespeed_desktop": runden(Fraction(sum(psi_desktop), len(psi_desktop))) if psi_desktop else None},
-        "indexierung": {"urls": idx, "gruende": [{"grund": gr or "ohne Angabe", "anzahl": n, "beabsichtigt": st == "beabsichtigt"}
-                                                 for (gr, st), n in gruende.most_common()]},
+        "indexierung": {"urls": idx, "anzahl": {k: n_idx[k] for k in INDEX_REIHENFOLGE},
+                        "gruende": [{"grund": gr or "ohne Angabe", "anzahl": n, "beabsichtigt": st == "beabsichtigt"}
+                                    for (gr, st), n in gruende.most_common()]},
         "technik": {"probleme": technik, "arten": technik_arten},
         "onpage": {"kategorien": {k: sum(1 for ks in befunde.values() if k in ks) for k in ONP_KATEGORIEN},
                    "gruppen": [{"kategorie": k, "kategorie_text": ONP_KATEGORIEN[k], "art": a, "anzahl": n,
@@ -680,10 +759,12 @@ def erstellen(db, konfig: dict, jetzt: datetime, laeufe: list[dict] | None = Non
                    "urls": [{"url": u, "art": seiten[u].get("art"), "lang": seiten[u].get("lang"), "probleme": ks,
                              "title": seiten[u].get("title"), "title_laenge": len(seiten[u].get("title") or ""),
                              "description_laenge": len(seiten[u].get("description") or ""), "h1": seiten[u].get("h1")}
-                            for u, ks in sorted(befunde.items())][:500]},
+                            for u, ks in sorted(befunde.items())]},
         "performance": {"messungen": [{**r, "ampeln": cwv_ampeln(r, g)} for r in psi]},
         "suche": suche,
         "laeufe": laeufe or [],
+        "wochen": speicher.wochen_alle(db),                     # Verlauf, unbefristet (A19)
+        "befunde": {"liste": befunde_liste, "quellen": empfehlungen.quellen(crawl, insp, psi)},
     }
     return bericht
 

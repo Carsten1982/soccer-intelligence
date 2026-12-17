@@ -69,6 +69,9 @@ services:
       # SEO-Agent (seit 0.40, docs/10): Schlüssel für PageSpeed Insights NUR in .env; SI_SEO_AGENT=0 schaltet ihn ab
       - SI_PAGESPEED_KEY=${SI_PAGESPEED_KEY:-}
       - SI_SEO_AGENT=${SI_SEO_AGENT:-1}
+      # seit 0.41: OpenAI formuliert die Texte der Empfehlungen; Schlüssel NUR in .env, Modell optional (sonst seo.toml)
+      - SI_OPENAI_KEY=${SI_OPENAI_KEY:-}
+      - SI_OPENAI_MODELL=${SI_OPENAI_MODELL:-}
       # Mailversand für Alarme und Statusmail (seit 0.23, docs/09): Zugangsdaten des Postfachs NUR in .env, nie in Git
       - SI_SMTP_HOST=${SI_SMTP_HOST:-}
       - SI_SMTP_PORT=${SI_SMTP_PORT:-}
