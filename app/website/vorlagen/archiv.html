@@ -14,7 +14,7 @@
       <h1>{{ t('archiv.kopf', liga=t('liga.' ~ seite.liga_key), n=seite.spieltag, saison=saison_text) }}</h1>
       <p>{{ t('archiv.intro') }}</p>
       <nav class="archiv-pfeile" aria-label="{{ t('archiv.blaettern') }}">
-        {% if seite.vorher %}<a href="{{ link('archiv', liga=seite.liga, saison=seite.saison, nr=seite.vorher) }}">{{ pfeil_zurueck() }}{{ t('archiv.spieltag', n=seite.vorher) }}</a>{% else %}<span></span>{% endif %}
+        {% if seite.vorher %}<a href="{{ link('spieltag', liga=seite.liga) if seite.vorher_aktuell else link('archiv', liga=seite.liga, saison=seite.saison, nr=seite.vorher) }}">{{ pfeil_zurueck() }}{{ t('archiv.spieltag', n=seite.vorher) }}</a>{% else %}<span></span>{% endif %}
         {% if seite.nachher %}<a href="{{ link('spieltag', liga=seite.liga) if seite.nachher_aktuell else link('archiv', liga=seite.liga, saison=seite.saison, nr=seite.nachher) }}">{{ t('archiv.spieltag', n=seite.nachher) }}{{ pfeil_weiter() }}</a>{% endif %}
       </nav>
     </div>

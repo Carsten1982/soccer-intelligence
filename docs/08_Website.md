@@ -189,7 +189,12 @@ Regeln:
 - **robots.txt:** alles erlaubt (noindex-Seiten werden nicht gesperrt, sonst sähe Google das noindex nicht), Verweis auf
   die Sitemap. **Sitemap:** `/sitemap.xml` ist ein Index mit `/sitemaps/seiten.xml` (Startseite, Spieltag je Liga,
   Methodik, Glossar, Kontakt, Impressum, Datenschutz) und je Liga und Saison `/sitemaps/<liga>-<2026-27>.xml`; jeder
-  Eintrag mit beiden Sprachfassungen und x-default.
+  Eintrag mit beiden Sprachfassungen und x-default. **Seit 0.40.1** (Befund des SEO-Agenten, 17.12.2026: 15–24 s je
+  Teil auf dem Server, der Agent wartet 20 s): Das Fenster der Spieltag-Seite (`Daten.fenster`, Grundlage für „im
+  Fenster“) rechnet der Dienst je Liga, Tag und Importstand einmal statt für jedes Spiel neu (Serie A lokal 8,6 s →
+  2,1 s), und die fertige Sitemap bleibt im Speicher, bis sich die Daten ändern, höchstens bis zur nächsten vollen
+  Stunde (eigener Speicher mit eigener Sperre, hält keine Seite auf). Vollvergleich vorher/nachher: 6’396 Datensätze
+  gleich (alle Sitemap-Teile, Spiel- und Archivdaten zu vier Zeitpunkten).
 - **Caching:** HTML `Cache-Control: public, max-age=300` (Vorschau und Fehlerseiten `no-store`); CSS, JS, Schriften und
   Icons 30 Tage; Excel 1 Tag; Weiterleitungen `no-store`. **Dateifehler:** Start-, Spieltag-, Archiv- und Spielseiten
   antworten mit **503**, `Retry-After: 600` und `no-store`; Inhaltsseiten bleiben mit 200 erreichbar.
@@ -421,7 +426,9 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
   `SI_IMPRESSUM_ADRESSE` mit „|“ getrennt, `SI_KONTAKT_EMAIL`); fehlen sie, steht ein Platzhalter. Juristische Prüfung
   vor dem Livegang offen.
 - **Archivseite je Spieltag** (ohne Entwurf, aus der Spieltag-Seite abgeleitet): Kopf „<Liga> · Spieltag <nr> · Saison
-  <saison>“, Pfeile zum vorherigen und nächsten Spieltag (der aktuelle führt auf die Spieltag-Seite), Kacheln mit
+  <saison>“, Pfeile zum vorherigen und nächsten Spieltag (der aktuelle führt auf die Spieltag-Seite; seit 0.40.1 auch
+  der Pfeil zurück, wenn der vorherige Spieltag noch nicht begonnen hat – dieser hat dann ein vorgezogenes Spiel, und die
+  Archivseite des vorherigen gäbe 404; Befund des SEO-Agenten, LaLiga Spieltag 22/23), Kacheln mit
   Endstand und Signalqualität der Werte vor dem Spiel; „Zurück“ der Spielseite führt bei gespielten Spielen hierher.
 - **Seite nicht gefunden** (Entwurf Fehler_404): drei Schaltflächen (Startseite, Spieltag, Methodik), 404, noindex.
 
@@ -446,7 +453,7 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
 | W15 | Startseite | Ranking wie Dashboard (Prognosewert, Betrag, Liga-Mix, seit 0.36 Wetttyp-Mix, höchstens 4, einer je Spiel, ohne vorläufige und verschobene, nur vor dem Anpfiff); Zustände Spielpause, Winterpause, Sommerpause, Saisonstart, unbekannt (veraltet), keine, gesperrt; Tage-Zähler; seit 0.20 gespielte bleiben ausgegraut (kein Nachrücken), Endstand |
 | W16 | Sicherheit | keine Inline-Stile und -Skripte (Content-Security-Policy; JSON-LD ist Daten), jede Balkenbreite hat eine CSS-Klasse |
 | W17 | Adressen (0.21, `tests/test_website_021.py`) | Slugs, Pfade je Sprache, Erkennen mit 200/301/302/404, Sprachwechsel auf dieselbe Seite, alte Saisons 404 |
-| W18 | Archiv | Kopf, Endstand „Gespielt · 2:1“, Pfeile, nicht begonnener Spieltag 404, „Zurück“ der Spielseite ins Archiv |
+| W18 | Archiv | Kopf, Endstand „Gespielt · 2:1“, Pfeile, nicht begonnener Spieltag 404, „Zurück“ der Spielseite ins Archiv; seit 0.40.1 Pfeil zurück bei vorgezogenem Spiel auf die Spieltag-Seite (`tests/test_release_0401.py`, F1–F3 mit Fenster und Sitemap-Speicher) |
 | W19 | Indexierung, Sitemap | Index-Regeln (Livegang, Fenster, Status, Werte ab, bewertete Kennzahl, Saison), robots.txt, Sitemap-Index, hreflang je Eintrag, vor dem Livegang leer |
 | W20 | Kopfbereich | canonical, hreflang, og:locale, Title; JSON-LD lesbar; 404 ohne canonical; Description höchstens 155 Zeichen ohne Wett-Wörter (Fehler gefunden: „Zu wenig Daten“ und Status wurden nicht gekürzt) |
 | W21 | Englisch | gleiche Schlüssel und Platzhalter in `de.json` und `en.json`, Formate, Anzeigenamen mit Rückfall auf die Datenquelle |

@@ -5,6 +5,24 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 17.12.2026 – Version 0.40.1: Befunde des SEO-Agenten (Archiv-Pfeil, Sitemap)
+
+- **Carsten** · Screenshots des Reiters „SEO-Agent“, zwei Abfragen auf dem Server (Sitemap-Zeiten 15–24 s je Teil; Google sah 630 der 647 noindex-Seiten zuletzt im November), Freigabe 0.40.1.
+- **Claude** · Befunde eingeordnet (`10_SEO_Agent.md`, Abschnitt 13). Archiv: Pfeil zurück auf die Spieltag-Seite, wenn der vorherige Spieltag noch nicht begonnen hat (vorher 404 bei vorgezogenen Spielen, LaLiga 22/23). Website: Fenster der Spieltag-Seite je Liga und Tag einmal statt je Spiel (`Daten.fenster`; Sitemap Serie A lokal 8,6 s → 2,1 s), fertige Sitemap im Speicher bis zur nächsten vollen Stunde (eigener Speicher mit eigener Sperre). Vollvergleich vorher/nachher: 6’396 Datensätze gleich. Tests F1–F3 (`tests/test_release_0401.py`); `08`, Abschnitte 4.2 und 10, W18.
+
+## 17.12.2026 – SEO-Agent: erster vollständiger Lauf
+
+- **Carsten** · `seo_agent.lauf alles` von Hand (05:43–08:18): Crawler 1’396 Seiten (13 min), PageSpeed 36 Messungen (5 min), Indexierungsprüfung 1’144 von 1’146 Adressen (2 gescheitert, 2 h 17 min), Search Console Daten bis 15.12.2026 (19 Klicks in 28 Tagen), Gesamtbericht Woche 2026-W51: **Score 70**.
+- **Claude** · Laufzeiten in `10_SEO_Agent.md`, Abschnitt 7. Befund: Die URL-Prüfung braucht ca. 7 s je Adresse (Antwortzeit von Google, keine Zeitüberschreitungen); bei der heutigen Regel prüfen Sonntag und Montag je alle Adressen. Vorschlag für 0.41 offen.
+
+## 17.12.2026 – SEO-Agent: Zugänge eingerichtet
+
+- **Carsten** · Zugänge nach `01`, Abschnitt 6.10: Dienstkonto in der Search Console („Eingeschränkt“), Search Console API und PageSpeed Insights API aktiviert, API-Schlüssel `seo-agent-pagespeed` (nur PageSpeed Insights API) in `.env`, `soccer-import` neu gestartet. `seo_agent.lauf pruefen`: alle vier Zugänge in Ordnung (Startseite /de/ indexiert, PageSpeed Desktop 100/100).
+
+## 15.12.2026 – Version 0.40 eingespielt
+
+- **Carsten** · Version 0.40 eingespielt (`868d1d4`, Pull Request #46). Tests bestanden, alle Container laufen, Adressen 302/200/200/401, 3 Testmails, GA4 lesbar, Prüfung im Browser in Ordnung. Die Zugangsprüfung des SEO-Agenten lief wie erwartet noch nicht mit (bisherige Fassung des Skripts); offen: Zugänge nach `01`, Abschnitt 6.10.
+
 ## 15.12.2026 – Version 0.40: SEO-Agent Teil 1 (Messung), Sitemap mit der ganzen Saison
 
 - **Carsten** · Release_25 des Design-Chats (SEO & Website Quality Agent) übergeben. Entscheide 14.12.: öffentlich im Showcase mit echten Daten (A1), eigene Seite der Website (A2), Score aus den Prüfungen (A3), Sichtbarkeit nicht im Score (A4), Regeln + KI (A5), laufende Saison (A6), Deutsch und Englisch (A7), nur Desktop, Bing später (A8).
