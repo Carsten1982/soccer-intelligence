@@ -69,7 +69,7 @@ def test_s1_adressen_und_rahmen(dienst, agent):  # noqa: F811
         assert t("showcase.seo.lead2", lang) in html                              # ehrlicher Hinweis: nicht Rankings
         assert 'hreflang="de" href="https://soccer-intelligence.com/showcase/ki-automation/seo-agent"' in html
         # A2: ohne eigenes Skript (nur site.js für das Sprachmenü), ohne eingebettete Stile (Sicherheitsrichtlinie)
-        assert re.findall(r"<script[^>]*>", html) == [f'<script src="{re.search(r"/vorschau/statisch/site.js[^\"]*", html).group(0)}" defer>']
+        assert re.findall(r"<script[^>]*>", html, re.IGNORECASE) == [f'<script src="{re.search(r"/vorschau/statisch/site.js[^\"]*", html).group(0)}" defer>']
         assert " style=" not in html and "<style" not in html
         # A1: keine Beispielwerte, kein Prototyp-Band, keine Bedienung
         for verboten in ("Beispielwerte", "Sample values", "Prototyp", "vormerken", "<form", "<button"):
