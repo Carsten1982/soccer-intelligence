@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 17.12.2026 – Version 0.40.1: Befunde des SEO-Agenten (Archiv-Pfeil, Sitemap)
+
+- **Carsten** · Screenshots des Reiters „SEO-Agent“, zwei Abfragen auf dem Server (Sitemap-Zeiten 15–24 s je Teil; Google sah 630 der 647 noindex-Seiten zuletzt im November), Freigabe 0.40.1.
+- **Claude** · Befunde eingeordnet (`10_SEO_Agent.md`, Abschnitt 13). Archiv: Pfeil zurück auf die Spieltag-Seite, wenn der vorherige Spieltag noch nicht begonnen hat (vorher 404 bei vorgezogenen Spielen, LaLiga 22/23). Website: Fenster der Spieltag-Seite je Liga und Tag einmal statt je Spiel (`Daten.fenster`; Sitemap Serie A lokal 8,6 s → 2,1 s), fertige Sitemap im Speicher bis zur nächsten vollen Stunde (eigener Speicher mit eigener Sperre). Vollvergleich vorher/nachher: 6’396 Datensätze gleich. Tests F1–F3 (`tests/test_release_0401.py`); `08`, Abschnitte 4.2 und 10, W18.
+
 ## 17.12.2026 – SEO-Agent: erster vollständiger Lauf
 
 - **Carsten** · `seo_agent.lauf alles` von Hand (05:43–08:18): Crawler 1’396 Seiten (13 min), PageSpeed 36 Messungen (5 min), Indexierungsprüfung 1’144 von 1’146 Adressen (2 gescheitert, 2 h 17 min), Search Console Daten bis 15.12.2026 (19 Klicks in 28 Tagen), Gesamtbericht Woche 2026-W51: **Score 70**.

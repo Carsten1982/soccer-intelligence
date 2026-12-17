@@ -1,44 +1,25 @@
-# Release: Version 0.40 – SEO-Agent Teil 1 (Messung)
+# Release: Version 0.40.1 – Befunde des SEO-Agenten (Archiv-Pfeil, Sitemap)
 
-**Stand:** 15.12.2026 · Version 0.40 · Release_25 des Design-Chats (SEO & Website Quality Agent) · Phase 2 freigegeben
-von Carsten 15.12.2026 (Entscheide A1–A22, OpenAI, Sichtbarkeit nur Info; `docs/10_SEO_Agent.md`)
+**Stand:** 17.12.2026 · Version 0.40.1 · freigegeben von Carsten 17.12.2026 nach dem ersten Lauf des SEO-Agenten
+(Befunde und Ursachen: `docs/10_SEO_Agent.md`, Abschnitt 13)
 
-**Commit:** Version 0.40: SEO-Agent Teil 1 (Messung), Sitemap mit der ganzen Saison
+**Commit:** Version 0.40.1: Befunde des SEO-Agenten – Pfeil zurück im Archiv, Sitemap schneller und im Speicher
 
 ## Was ändert sich?
 
-- **SEO-Agent, Etappe 1 „Messung“** (`docs/10_SEO_Agent.md`). Öffentlich ändert sich nichts; die Showcase-Seite folgt
-  mit 0.42, die Empfehlungen mit OpenAI mit 0.41.
-  - Eigener **Crawler** (Sonntag 01:00): robots.txt, Sitemap, alle Seiten der laufenden Saison und die festen Seiten
-    (ca. 3’300 Adressen, 2 je Sekunde, `/vorschau` und `/dashboard` nie).
-  - **Google Search Console** (täglich 07:30), **URL-Prüfung** (Sonntag und Montag 05:00, je bis 1’600 Adressen),
-    **PageSpeed Insights** (Sonntag 02:00, eine typische Seite je Seitentyp, DE/EN, mobil/Desktop),
-    **Gesamtbericht** mit Wochenwert (Montag 05:45).
-  - **20 Prüfungen** in fünf Bereichen, **Qualitätsscore** 0–100 aus 18 davon (Bestanden 100, Warnung 50, Fehler 0;
-    Gut ≥ 80, Mit Handlungsbedarf 60–79, Kritisch < 60, Ziel 85). Klicktrend und Klickrate nur zur Information.
-  - Läuft im Container `soccer-import` als eigener Prozess, immer nur ein Auftrag; Daten in `import/seo/`.
-  - **Dashboard:** neuer Reiter **„SEO-Agent“** (ganz rechts, intern) mit Score, Kennzahlen, allen Prüfungen, den
-    Prüfläufen und Einzelheiten je Bereich. Im Reiter „Datenimport/API“ (Block Server) eine Zeile „SEO-Agent: …“.
-  - **Statusmail:** neuer Abschnitt „SEO-AGENT“. **Keine Alarm-Mails** (Entscheid A20).
-  - Einspiel-Skript prüft ab dem nächsten Release die Zugänge (`seo_agent.lauf pruefen`, nur Hinweis).
-- **Fehler F1 behoben (Sitemap, seit 0.35):** Seit 0.35 sind die Spielseiten der Saison 2026/27 auch mit Anstoss vor
-  dem Livegang indexierbar, die Sitemap filterte aber weiter nach „Anstoss ab 26.11.2026“. Dadurch fehlten die
-  indexierbaren Spielseiten von August bis November (mehrere Hundert je Sprache) in der Sitemap. Jetzt nutzen Seite und
-  Sitemap dieselbe Regel. Gefunden beim Bau des Crawlers; Test F1.
-- Kleiner Fehler im neuen Code vor dem Einspielen gefunden und behoben (Sperre mit Prozessnummer 0 galt als „läuft“); die Sicherheitsprüfung (CodeQL) fand zwei Stellen, beide behoben
-  (Zertifikatsprüfung jetzt mindestens TLS 1.2).
-
-## Vorher (empfohlen, geht auch danach) – Zugänge einrichten
-
-Anleitung mit allen Klicks: `docs/01_Technisches_Setup.md`, **Abschnitt 6.10**, Schritte 1–4:
-1. Dienstkonto `ga4-leser@…` in der Search Console als Nutzer **„Eingeschränkt“** eintragen.
-2. Im Cloud-Projekt `soccer-intelligence-ga` die **Google Search Console API** und die **PageSpeed Insights API**
-   aktivieren.
-3. API-Schlüssel erstellen, eingeschränkt auf die PageSpeed Insights API.
-4. Schlüssel mit dem Befehl aus 6.10 als `SI_PAGESPEED_KEY` in `.env` eintragen (erscheint nicht auf dem Bildschirm).
-
-Ohne diese Schritte läuft der Crawler trotzdem; Search Console, URL-Prüfung und PageSpeed erscheinen dann als
-„Fehlgeschlagen“ mit dem Hinweis auf 6.10, die zugehörigen Prüfungen als „Nicht geprüft“.
+- **Fehler im Archiv behoben (404):** Hat ein Spieltag ein vorgezogenes Spiel, gibt es seine Archivseite schon, die des
+  vorherigen Spieltags aber noch nicht. Der Pfeil zurück führte trotzdem dorthin und landete auf „Seite nicht gefunden“
+  (gefunden vom SEO-Agenten: LaLiga Spieltag 23 → 22, Deutsch und Englisch). Jetzt führt er in diesem Fall wie der Pfeil
+  nach vorn auf die Spieltag-Seite der Liga. Test F1.
+- **Sitemap schneller:** Die Teile je Liga brauchten auf dem Server 15–24 Sekunden (deine Messung); der SEO-Agent wartet
+  20 Sekunden, darum war die Sitemap von Serie A „nicht lesbar“ und 292 Seiten fehlten scheinbar. Ursache: Für jedes
+  der bis zu 380 Spiele wurde die ganze Spieltag-Übersicht der Liga neu gerechnet. Jetzt einmal je Liga und Tag
+  (lokal: Serie A 8,6 s → 2,1 s). Zusätzlich bleibt die fertige Sitemap im Speicher, bis sich die Daten ändern,
+  höchstens bis zur nächsten vollen Stunde. Inhalt unverändert: Vollvergleich vorher/nachher mit 6’396 Datensätzen
+  (alle Sitemap-Teile, Spiel- und Archivdaten zu vier Zeitpunkten) gleich. Tests F2, F3.
+- Auch die Spielseiten werden dadurch etwas schneller (gleiche Rechnung); sichtbar ändert sich dort nichts.
+- Die 647 Seiten „Durch noindex ausgeschlossen“ sind kein Fehler der Website (Google-Stand vom November, vor 0.35);
+  sie bereinigen sich mit den nächsten Besuchen von Google. Die Regel des Agenten dafür kommt mit 0.41.
 
 ## Einspielen
 
@@ -50,35 +31,33 @@ bash /docker/football-dashboard/tools/einspielen.sh github
 
 ## Erwartungswerte
 
-- Alle Tests bestanden, keine Fehler (lokal 1022; auf dem Server wie gewohnt etwas weniger, weil Tests mit echten
-  Daten dort mitlaufen und andere übersprungen werden). Dashboard-Fusszeile: „Version 0.40 – SEO-Agent Teil 1 (Messung)“.
-- Die Zugangsprüfung des SEO-Agenten erscheint beim Einspielen von 0.40 **noch nicht** (das Skript läuft in der
-  bisherigen Fassung). Nach dem Einspielen von Hand:
-  ```bash
-  docker exec soccer-import python -m seo_agent.lauf pruefen
-  ```
-  Erwartet vier Zeilen „… in Ordnung“ (Website, Search Console, URL-Prüfung, PageSpeed). Fehlt ein Zugang: Zeile
-  „FEHLER …“ mit dem Schritt aus 6.10.
-- **Der Agent startet innerhalb einer Minute von selbst** und holt die verpassten Termine nach: zuerst der Crawler
-  (ca. 30–40 Minuten), dann PageSpeed, URL-Prüfung, Search Console und Gesamtbericht – zusammen rund eine Stunde. In
-  dieser Zeit etwas mehr Last auf `soccer-website` (2 Seiten je Sekunde); keine Alarme erwartet.
-- **Vor dem „j“ ein bis zwei Minuten warten** und im Dashboard „Datenimport/API“ Systemstatus und Alarme ansehen: keine
-  neuen Alarme.
+- Alle Tests bestanden, keine Fehler (lokal 1044, ganze Suite wie auf GitHub; auf dem Server wie gewohnt etwas weniger, weil Tests mit echten
+  Daten dort mitlaufen und andere übersprungen werden). Dashboard-Fusszeile: „Version 0.40.1 – Befunde des SEO-Agenten
+  (Archiv-Pfeil, Sitemap)“.
+- **Neu beim Einspielen** (Schritt aus 0.40, läuft jetzt zum ersten Mal): Zugangsprüfung des SEO-Agenten mit vier
+  Zeilen „… in Ordnung“ (Website, Search Console, URL-Prüfung, PageSpeed). Nur ein Hinweis, bricht nie ab.
+- Keine neuen Alarme. Der SEO-Agent läuft wie bisher nach Zeitplan (nächster Crawler Sonntag 20.12. 01:00).
 
 ## Im Browser prüfen
 
-1. **Dashboard → Reiter „SEO-Agent“** (ganz rechts, neben „Datenimport/API“):
-   - Direkt nach dem Einspielen: „Noch keine Ergebnisse …“ (der Crawler läuft). Nach etwa 30–40 Minuten neu laden.
-   - Danach: Score-Karte (Zahl, Einstufung, Ziel 85, „noch kein Wert der Vorwoche“), Teilwerte der vier Bereiche,
-     Kennzahlen, Tabelle mit **20 Prüfungen** (Google-Suchleistung mit „nicht im Score“), Tabelle „Prüfläufe“ mit
-     fünf Quellen, darunter fünf aufklappbare Bereiche.
-   - Bei „Weiterleitungen“, „Verwaiste Seiten“, „Title-Tags“ usw. sind echte Befunde möglich – das ist der Zweck. Bitte
-     einen Blick darauf werfen; wir besprechen sie vor 0.41.
-   - Ohne Zugänge: Prüfläufe „Fehlgeschlagen“ mit Hinweis auf 01, Abschnitt 6.10 (erwartet).
-2. **Reiter „Datenimport/API“**, Block Server: unten die Zeile „SEO-Agent: Qualitätsscore … · … Fehler · …“ (rot,
-   solange ein Lauf fehlgeschlagen ist).
-3. **Sitemap:** `https://soccer-intelligence.com/sitemaps/bundesliga-2026-27.xml` öffnen – jetzt stehen auch Spielseiten
-   vom August 2026 darin (`/de/spiel/bundesliga/…` des 1. Spieltags). Die Statusmail zählt entsprechend mehr Seiten.
-4. **Statusmail am Montag 21.12.:** neuer Abschnitt „SEO-AGENT“ mit Score und Zusammenfassung.
-5. Optional, nach dem Einrichten der Zugänge: Search Console → Einstellungen → Nutzer und Berechtigungen zeigt das
-   Dienstkonto als „Eingeschränkt“.
+1. **Archiv-Pfeil:** `https://soccer-intelligence.com/de/spieltag/la-liga/2026-27/23/` öffnen. Oben der Pfeil
+   „← Spieltag 22“ führt auf die Spieltag-Seite `…/de/spieltag/la-liga/` (vorher: „Seite nicht gefunden“). Gleich auf
+   Englisch: `…/en/matchday/la-liga/2026-27/23/`. Ein normaler Spieltag, z. B. `…/de/spieltag/bundesliga/2026-27/14/`:
+   Pfeil zurück führt wie bisher auf das Archiv von Spieltag 13.
+2. **Sitemap-Zeiten** auf dem Server, wieder zweimal hintereinander:
+   ```bash
+   for t in bundesliga premier-league serie-a la-liga; do curl -s -o /dev/null -w "$t: %{http_code} in %{time_total} s\n" https://soccer-intelligence.com/sitemaps/$t-2026-27.xml; done
+   ```
+   Erwartet: überall 200. Erster Durchlauf je Teil deutlich unter 10 s (vorher 15–24 s), zweiter Durchlauf jeweils
+   unter 1 s (aus dem Speicher).
+3. **Optional, Ergebnis sofort statt am Montag:** Crawler und Bericht von Hand (Crawler ca. 13 min):
+   ```bash
+   docker exec soccer-import python -m seo_agent.lauf crawler
+   ```
+   ```bash
+   docker exec soccer-import python -m seo_agent.lauf bericht
+   ```
+   Danach im Dashboard → „SEO-Agent“: „HTTP-Statuscodes“, „Interne Links“ und „Sitemap erreichbar“ **Bestanden**,
+   „Sitemap-Inhalt“ voraussichtlich Bestanden; Technische SEO 100, Indexierung 80, Score etwa **90** (vorher 70).
+   „Indexierungsstatus“ bleibt Fehler, bis Google die Spielseiten wieder besucht hat (Regel dafür in 0.41).
+   Ohne diesen Schritt kommt das Ergebnis mit dem Bericht am Montag 21.12. 05:45.

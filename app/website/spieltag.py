@@ -257,7 +257,7 @@ def archiv_daten(daten: Daten, web: W.WebLiga, saison: str, nr: int, zp: Zeitpun
              "jetzt": zp.jetzt.isoformat(timespec="minutes"),
              "stand": zp.stand.isoformat(timespec="minutes") if zp.stand else None, "zeitreise": zp.zeitreise,
              "gesperrt": b.gesperrt, "veraltet": A.is_stale(zp.stand, zp.jetzt), "spiele": [], "vorher": None,
-             "nachher": None, "nachher_aktuell": False, "beginn": None, "partien": 0, "auffaellig": 0,
+             "vorher_aktuell": False, "nachher": None, "nachher_aktuell": False, "beginn": None, "partien": 0, "auffaellig": 0,
              "abgeschlossen": False,
              "sonderspiele": {"nachholspiel": 0, "vorgezogen": 0}}
     fixtures = b.fx.leagues.get(web.name)
@@ -296,6 +296,10 @@ def archiv_daten(daten: Daten, web: W.WebLiga, saison: str, nr: int, zp: Zeitpun
     nummern = sorted({int(x) for x in fxp.loc[fxp["saison"] == saison, "spieltag"]})
     if int(nr) - 1 in nummern:
         seite["vorher"] = int(nr) - 1
+        # Seit 0.40.1: Hat der vorherige Spieltag noch nicht begonnen (dieser hier hat ein vorgezogenes Spiel), gibt
+        # es seine Archivseite noch nicht (404); der Pfeil führt dann wie der nach vorn auf die Spieltag-Seite.
+        vorige = fxp[(fxp["saison"] == saison) & (fxp["spieltag"] == int(nr) - 1)]
+        seite["vorher_aktuell"] = bool(vorige["datum_von"].min() > zp.jetzt.date())
     if int(nr) + 1 in nummern:
         seite["nachher"] = int(nr) + 1
         naechste = fxp[(fxp["saison"] == saison) & (fxp["spieltag"] == int(nr) + 1)]

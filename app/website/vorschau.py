@@ -156,6 +156,8 @@ class Seitenspeicher:
 
 
 SEITEN = Seitenspeicher()
+# Seit 0.40.1: eigener Speicher für die Sitemap, damit ihre Rechnung keine Seite aufhält (eigene Sperre)
+SITEMAPS = Seitenspeicher()
 
 
 def _manifest(prefix: str) -> Antwort:
@@ -354,10 +356,19 @@ def _daten_json(rest: str, daten: Daten, zp) -> Antwort:
 
 
 def _sitemap(rest: str, daten: Daten) -> Antwort:
-    xml = SM.sitemap(rest, daten)
-    if xml is None:
-        return Antwort(404, b"nicht gefunden", "text/plain; charset=utf-8")
-    return Antwort(200, xml.encode("utf-8"), "application/xml; charset=utf-8", **{"Cache-Control": "public, max-age=3600"})
+    """Seit 0.40.1 bleibt die fertige Sitemap im Speicher, bis sich die Daten ändern, höchstens bis zur nächsten vollen
+    Stunde (wie Cache-Control). Ein Spiel, das indexierbar wird, erscheint so spätestens eine Stunde später."""
+    def rechnen() -> Antwort:
+        xml = SM.sitemap(rest, daten)
+        if xml is None:
+            return Antwort(404, b"nicht gefunden", "text/plain; charset=utf-8")
+        return Antwort(200, xml.encode("utf-8"), "application/xml; charset=utf-8",
+                       **{"Cache-Control": "public, max-age=3600"})
+    zp = daten.zeitpunkt()
+    stand_daten = daten.dateistand() if hasattr(daten, "dateistand") else None     # Test-Attrappen haben keinen
+    schluessel = ("sitemap", id(daten), rest, stand_daten, zp.stand,
+                  zp.jetzt.replace(minute=0, second=0, microsecond=0), W.VORSCHAU)
+    return SITEMAPS.holen(schluessel, rechnen)
 
 
 class Handler(BaseHTTPRequestHandler):

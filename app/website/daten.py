@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from core import settings
-from core.anzeige import results_index
+from core.anzeige import is_stale, results_index, upcoming
 from core.config import League, load_leagues, load_teams
 from core.files import file_key
 from core.importstand import last_successful_run
@@ -43,6 +43,13 @@ DATUM = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?$")
 def jetzt_echt() -> datetime:
     """Jetzt in Europe/Zurich, ohne Zeitzonenangabe (wie die Anstosszeiten im Spielplan)."""
     return datetime.now(TZ).replace(tzinfo=None)
+
+
+def fenster_rechnen(fixtures: pd.DataFrame, zp: Zeitpunkt) -> frozenset[int]:
+    """Reihenfolge-Nummern der Spiele, die die Spieltag-Seite der Liga in ihren Tabs zeigt (core/anzeige.upcoming):
+    Grundlage für „im Fenster“ der Index-Regel (seo.spiel_indexierbar)."""
+    sicht = upcoming(fixtures, zp.jetzt, zp.stand)
+    return frozenset(int(x) for sec in sicht.sections for x in sec.games["reihenfolge"])
 
 
 # --- Zeitpunkt und Zeitreise ----------------------------------------------------------------------------
@@ -218,6 +225,14 @@ class Daten:
             (g.season, g.home, g.away): g for g in (self.prepared(liga, bis).itertuples(index=False)
                                                    if self.prepared(liga, bis) is not None else [])})
         return index.get((saison, heim, gast))
+
+    def fenster(self, liga: str, zp: Zeitpunkt) -> frozenset[int]:
+        """Wie fenster_rechnen, seit 0.40.1 einmal je Liga, Tag und Importstand statt für jedes Spiel neu: Die Sitemap
+        einer Liga rechnete die Spieltag-Übersicht so 380-mal und brauchte auf dem Server 15–24 Sekunden. Die Tabs
+        hängen nur vom Spielplan, vom Tag und vom Importstand ab (veralteter Stand blendet Pausenhinweise aus)."""
+        self.bestand()
+        schluessel = ("fenster", self._schluessel, liga, zp.jetzt.date(), zp.stand, is_stale(zp.stand, zp.jetzt))
+        return self._merken(schluessel, lambda: fenster_rechnen(self.bestand().fx.leagues[liga], zp))
 
     def werte(self, liga: str, row, zp: Zeitpunkt):
         """Die Werte, die die Seiten für ein Spiel zeigen (seit 0.20, core/schnappschuss.shown_values): vor dem

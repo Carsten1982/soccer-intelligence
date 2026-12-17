@@ -218,3 +218,18 @@ Für die Showcase-Seite (0.42) vorgesehen, dem Design-Chat noch zu melden:
 - Balken „Google-Suchleistung“ mit dem Vermerk „nicht im Score“ (A4).
 - Listen mit Seitenwechsel (50 Zeilen, A18).
 - PageSpeed nur für eine typische Seite je Seitentyp (A13), nicht für alle Adressen.
+
+## 13. Befunde des ersten Laufs (17.12.2026, Woche 2026-W51, Score 70)
+
+Teilwerte: Indexierung 50, Technische SEO 50, OnPage SEO 80, Performance 100. Ursachen mit Carsten besprochen am
+17.12.2026; Abfragen auf dem Server (nur lesend) bestätigten sie.
+
+| Befund | Ursache | Massnahme |
+|---|---|---|
+| 2× 404 (HTTP-Statuscodes, Interne Links): LaLiga Spieltag 22 DE/EN | Spieltag 23 hat ein vorgezogenes Spiel und darum schon eine Archivseite, Spieltag 22 hat noch nicht begonnen; der Pfeil zurück führte trotzdem ins Archiv | **0.40.1:** Pfeil zurück wie der nach vorn auf die Spieltag-Seite (`08`, Abschnitt 10) |
+| Sitemap `serie-a-2026-27.xml` „nicht lesbar: Zeitüberschreitung“, dadurch 292 Seiten „fehlen in der Sitemap“ (Folgefehler) | Teile je Liga brauchten auf dem Server 15–24 s (Messung Carsten); der Agent wartet 20 s. Das Fenster der Spieltag-Seite wurde für jedes Spiel neu gerechnet | **0.40.1:** Fenster einmal je Liga und Tag, Sitemap im Speicher (`08`, Abschnitt 4.2) |
+| Indexierungsstatus: 647 Spielseiten „Durch noindex ausgeschlossen“ (Fehler „eigener Blocker“) | Google-Stand veraltet: 630 zuletzt im November besucht (vor 0.35 waren Spiele vor dem Livegang noindex), 17 im Dezember, als das Spiel noch nicht im Tab stand. Heute sind alle indexierbar | Bereinigt sich mit dem nächsten Besuch von Google. **Vorschlag 0.41:** Google-Besuch älter als der eigene Crawl → Warnung „wartet auf erneuten Besuch“ statt Fehler |
+| Title-Länge (1’136 Seiten): Spiel, Archiv, Spieltag zu lang (bis 85 Zeichen), Kontakt 29 Zeichen | Textvorlagen (Beschluss 19.11.2026) | Textentscheid Carsten, mit den Empfehlungen in 0.41 |
+| Description-Länge (137 Seiten): Archiv, Spieltag, Kontakt, Impressum unter 120; Methodik 168/162 | Textvorlagen | wie oben |
+
+Erwartung nach 0.40.1: Technische SEO 100, Indexierung 80 → Score etwa 90 (mit der Regel aus 0.41 etwa 93).

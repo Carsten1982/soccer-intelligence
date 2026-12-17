@@ -36,7 +36,7 @@ from core.top import TOP_KPIS
 
 from . import adressen as AD
 from . import einstellungen as W
-from .daten import Daten, Zeitpunkt
+from .daten import Daten, Zeitpunkt, fenster_rechnen
 from .spieltag import SONDERSPIEL, _termin, spielzeile
 
 # Kennzahlen in der festen Reihenfolge des Datensatzes (Übergabe 4.3) mit Symbol des Entwurfs
@@ -196,8 +196,9 @@ def spiel_daten(daten: Daten, spiel_id: int, zp: Zeitpunkt) -> dict | None:
     bilanz = {"n": len(bewertet), "ok": sum(k["ergebnis"] == AW.BESTAETIGT for k in bewertet),
               "folgt": sum(k["ergebnis"] == AW.FOLGT for k in bewertet)}
 
-    sicht = A.upcoming(b.fx.leagues[liga], zp.jetzt, zp.stand)
-    im_fenster = any(int(row.reihenfolge) in set(sec.games["reihenfolge"].astype(int)) for sec in sicht.sections)
+    # Seit 0.40.1 einmal je Liga und Tag gerechnet (daten.fenster); Test-Attrappen ohne Zwischenspeicher rechnen direkt
+    nummern = daten.fenster(liga, zp) if hasattr(daten, "fenster") else fenster_rechnen(b.fx.leagues[liga], zp)
+    im_fenster = int(row.reihenfolge) in nummern
     return {
         "seite": "spiel", "id": int(spiel_id), "liga": web.slug, "liga_key": web.key,
         "slug": AD.spiel_slug(row.heim, row.gast, int(spiel_id)),
