@@ -5,6 +5,10 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 17.12.2026 – Version 0.41 eingespielt
+
+- **Carsten** · OpenAI-Projekt mit Schlüssel eingerichtet (`SI_OPENAI_KEY` in `.env`), `einspielen.sh github`, Stand `82b7c8c` (Pull Request #48), bestätigt mit „j“. Container laufen, Adressen 302/200/200/401, 3 Testmails, GA4 lesbar, Zugänge des SEO-Agenten alle fünf in Ordnung (OpenAI: Modell `gpt-5.4-mini` verfügbar).
+
 ## 17.12.2026 – Version 0.41: SEO-Agent Teil 2 (Empfehlungen)
 
 - **Carsten** · Vorschlag für 0.41 freigegeben („0.41 freigeben“, 17.12.2026): Empfehlungen aus Regeln, OpenAI formuliert nur, Status im internen Reiter, Verlauf; Regel für veraltete Angaben von Google, schnellere URL-Prüfung, Kleinigkeiten im Reiter.
