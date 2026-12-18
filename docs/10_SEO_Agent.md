@@ -358,3 +358,63 @@ Teilwerte: Indexierung 50, Technische SEO 50, OnPage SEO 80, Performance 100. Ur
 | Description-Länge (137 Seiten): Archiv, Spieltag, Kontakt, Impressum unter 120; Methodik 168/162 | Textvorlagen | wie oben |
 
 Erwartung nach 0.40.1: Technische SEO 100, Indexierung 80 → Score etwa 90 (mit der Regel aus 0.41 etwa 93).
+
+## 14. Vorschlag 0.43: Prüfungen hreflang und strukturierte Daten, `lastmod` (zur Freigabe)
+
+Ausgearbeitet 18.12.2026 (Entscheid Carsten 18.12.2026: `lastmod` zusammen mit diesen Prüfungen in 0.43). Der Teil
+`lastmod` (Website, Schnappschuss-Lauf) steht in `08_Website.md`, Abschnitt 10, und ist beschlossen; hier nur, was
+der Agent daran prüft. Zur Freigabe stehen die beiden neuen Prüfungen.
+
+**Neue Prüfung 21 „hreflang“ (Bereich Indexierung)** – der Crawler liest hreflang schon heute (Abschnitt 4), bewertet
+es aber nicht. Bewertet werden indexierbare Seiten im Umfang, je Seite die Angaben im Kopf und in der Sitemap:
+
+| Fehler | Warnung |
+|---|---|
+| ein Ziel antwortet mit 4xx/5xx oder gar nicht; Rückverweis fehlt (DE nennt EN, EN nennt DE nicht – Google verwirft dann beide Angaben) | `de`, `en` oder `x-default` fehlt; kein Verweis auf sich selbst; Ziel leitet weiter, ist noindex oder hat einen fremden Canonical; Kopf und Sitemap nennen verschiedene Ziele; ungültiger Sprachcode |
+
+Ziele, die der Crawler nicht besucht hat (Laufzeit), werden nicht bewertet. Kein neuer Abruf: beide Sprachfassungen
+sind schon im Umfang.
+
+**Neue Prüfung 22 „Strukturierte Daten“ (Bereich OnPage SEO)** – zwei Quellen ohne zusätzliches Kontingent:
+
+- *Eigener Crawler:* liest jeden `<script type="application/ld+json">`. Erwartete Typen je Seitentyp in `seo.toml`
+  (heute so ausgeliefert, `08`, Abschnitt 4.2): Startseite `Organization` und `WebSite`; Kontakt `BreadcrumbList` und
+  `ContactPage`; alle übrigen indexierbaren Seiten `BreadcrumbList` und `WebPage`.
+- *URL-Prüfung (Google):* dieselbe Antwort, die der Agent schon für die Indexierung abholt, enthält das Ergebnis der
+  Rich-Results-Prüfung (`richResultsResult`: erkannte Elemente, Fehler, Warnungen). Neu gespeichert; kein zusätzlicher
+  Aufruf.
+
+| Fehler | Warnung |
+|---|---|
+| JSON nicht lesbar; Google meldet einen Fehler in einem erkannten Element (z. B. „Navigationspfade“) | erwarteter Typ fehlt; Pflichtfelder fehlen (BreadcrumbList: `position`, `name`, `item`; Organization, WebSite, WebPage: `name`, `url`); Adresse in `url`/`item` nicht auf der eigenen Domain; letzter Navigationspunkt ≠ Canonical; Google meldet eine Warnung |
+
+**`lastmod` in „Sitemap-Inhalt“ (Prüfung 3, keine neue Prüfung):** Warnung, wenn ein `lastmod` in der Zukunft liegt
+oder bei einer Seite fehlt, die schon länger als einen Tag in der Sitemap steht. Der Bericht zeigt zusätzlich, wann
+Google die Sitemap zuletzt gelesen hat (`lastDownloaded`, liegt schon vor).
+
+**Folgen:**
+- 22 statt 20 Prüfungen; Teilwerte Indexierung (6 statt 5) und OnPage SEO (6 statt 5) ändern sich. Der Verlauf
+  vermerkt „ab 0.43: 22 Prüfungen“, damit der Sprung zur Vorwoche erklärt ist. Erwartung: beide neuen Prüfungen
+  bestehen (die Website liefert hreflang und JSON-LD seit 0.20/0.21) – der Score steigt leicht oder bleibt.
+- Empfehlungen (Abschnitt 9.1): neue Regeln `hreflang_ziel`, `hreflang_rueckverweis`, `hreflang_unvollstaendig`,
+  `jsonld_ungueltig`, `jsonld_typ`, `jsonld_google`, `sitemap_lastmod` mit Texten Deutsch und Englisch (Englisch zur
+  Freigabe, A21).
+- Interner Reiter und Showcase-Seite: die zwei Prüfungen erscheinen in den Listen (Namen `pr_hreflang`,
+  `pr_strukturierte_daten` in `texte/de.json` und `en.json`); kein neuer Bereich, kein neues Layout.
+- Doku: Abschnitte 4, 5 (Tabelle), 6 (Rechenbeispiel P2 neu), 9.1, 11; „20 Prüfungen“ in `CLAUDE.md`, `01`
+  und auf der Showcase-Seite auf 22.
+
+**Tests (Entwurf, `tests/test_release_043.py`, Attrappe `tests/seo_attrappe.py` erweitert):** hreflang vollständig und
+gegenseitig → bestanden; fehlender Rückverweis → Fehler; Ziel 404 → Fehler; `x-default` fehlt, Ziel noindex,
+Sitemap ≠ Kopf → Warnung; JSON-LD kaputt → Fehler; Typ fehlt, `item` fremde Domain → Warnung; Google-Rich-Result mit
+Fehler → Fehler (Antwort der URL-Prüfung als Beispiel-JSON); Score mit 22 Prüfungen (neues Rechenbeispiel);
+`lastmod` in der Zukunft → Warnung; Website: die Tests aus `08`, Abschnitt 10 (Fingerabdruck, fehlende Datei, Index =
+Maximum).
+
+**Zu entscheiden (Carsten):**
+1. Prüfung 21 hreflang im Bereich Indexierung (Empfehlung; Alternative Technische SEO).
+2. Google-Meldungen zu Rich Results als Fehler werten (Empfehlung: ja, Google zeigt die Navigationspfade sonst nicht)
+   oder nur als Warnung.
+3. Den Sprung im Score zur Vorwoche nur vermerken (Empfehlung) oder die Vorwoche mit 22 Prüfungen neu rechnen
+   (geht nicht vollständig: die Rich-Results-Daten fehlen für die alten Läufe).
+

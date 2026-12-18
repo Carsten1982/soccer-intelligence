@@ -5,10 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
-## 18.12.2026 – Vorschlag 0.43: lastmod in der Sitemap
+## 18.12.2026 – Vorschlag 0.43: lastmod in der Sitemap, Prüfungen hreflang und strukturierte Daten
 
 - **Carsten** · Fragen zur Sitemap und zur Indexierung; Auftrag „den lastmod ausarbeiten und fürs Release 0.43 vormerken“.
-- **Claude** · Vorschlag in `08`, Abschnitt 10 (Fingerabdruck des Hauptinhalts im stündlichen Schnappschuss-Lauf, Speicher `import/seo/lastmod.json`, Alternative Regeln, Tests, drei offene Entscheide); `01`, Abschnitt 0 „Als Nächstes“.
+- **Carsten** · Entscheide 18.12.2026: Variante B „Fingerabdruck“, Startseite und Spieltag-Seite mit `lastmod`, zusammen mit den Prüfungen hreflang und JSON-LD in 0.43.
+- **Claude** · Vorschlag in `08`, Abschnitt 10 (Fingerabdruck des Hauptinhalts im stündlichen Schnappschuss-Lauf, Speicher `import/seo/lastmod.json`, Alternative Regeln, Tests, drei offene Entscheide); `01`, Abschnitt 0 „Als Nächstes“. Vorschlag der Prüfungen 21 „hreflang“ und 22 „Strukturierte Daten“ (Rich-Results-Ergebnis aus der URL-Prüfung, ohne zusätzliches Kontingent) und der `lastmod`-Prüfung in `10`, Abschnitt 14.
 
 ## 18.12.2026 – Version 0.42 eingespielt
 

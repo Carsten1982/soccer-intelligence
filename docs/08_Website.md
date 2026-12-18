@@ -611,8 +611,10 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
 - Methodik-Seite: eine oder zwei (Übergabe 10, Punkt 9).
 - Livegang: Impressum, Datenschutz, rechtliche Prüfung „keine Wettberatung“, statischer Export und nginx, Weiterleitung `/` statt Platzhalter.
 - Mehrsprachigkeit: Englisch zum Livegang (Abschnitt 4.1); IT und ES später.
-- **Vorschlag 0.43: `lastmod` in der Sitemap** (ausgearbeitet 18.12.2026, Freigabe Carsten offen; Auftrag Carsten
-  18.12.2026: „den lastmod ausarbeiten und fürs Release 0.43 vormerken“).
+- **Für 0.43 beschlossen: `lastmod` in der Sitemap** (ausgearbeitet 18.12.2026; Auftrag Carsten 18.12.2026: „den
+  lastmod ausarbeiten und fürs Release 0.43 vormerken“; **Entscheide Carsten 18.12.2026:** Variante B „Fingerabdruck“,
+  Startseite und Spieltag-Seite mit `lastmod`, zusammen mit den Prüfungen hreflang und JSON-LD in 0.43,
+  `10_SEO_Agent.md`, Abschnitt 14).
   - *Ziel:* Google schneller zu neuen und geänderten Seiten führen. Stand Bericht SEO-Agent 18.12.2026: 70 Adressen
     „Google unbekannt“, 38 „Gefunden – zurzeit nicht indexiert“, 647 „wartet auf erneuten Besuch“. Google nutzt
     `lastmod`, wenn die Angaben nachweislich stimmen; falsche Angaben (z. B. immer „heute“) ignoriert Google für die
@@ -620,7 +622,7 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
     nicht: Google entscheidet weiter selbst, wann es eine Seite besucht.
   - *Bedeutung:* `lastmod` = Zeitpunkt, an dem sich der **sichtbare Hauptinhalt** der Adresse zuletzt geändert hat (je
     Sprachfassung). Nicht: Neustart, Release ohne Textänderung, Kopf/Fuss, Cookie-Hinweis, Uhrzeit-abhängige Angaben.
-  - *Verfahren (Empfehlung, Variante B „Fingerabdruck“):* Der stündliche Schnappschuss-Lauf in `soccer-import` (`06`,
+  - *Verfahren (Variante B „Fingerabdruck“, beschlossen):* Der stündliche Schnappschuss-Lauf in `soccer-import` (`06`,
     Abschnitt 10) rechnet danach für jede Adresse der Sitemap einen Fingerabdruck (SHA-256) des Hauptinhalts – mit
     denselben Funktionen wie die Website: Spielseite aus `spiel_daten`, Archiv aus `archiv_daten`, Startseite,
     Spieltag und Inhaltsseiten aus dem gerenderten Hauptinhalt. Weicht er vom gespeicherten ab, gilt die Stunde als
@@ -632,7 +634,7 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
   - *Was das abdeckt:* neue Spiele im Fenster, Werte vor dem Anstoss (neue Ergebnisse vor dem Stichtag), „Gespielt“,
     Endstand und Auswertung, Korrekturen im Korrekturfenster, Archiv mit neuen Endständen, täglich wechselnde Startseite
     und Spieltag-Seite, Textänderungen eines Releases (z. B. Methodik) – ohne Pflege von Hand.
-  - *Variante A „Regeln“ (nicht empfohlen):* `lastmod` aus den Daten ableiten (z. B. Spielseite = spätester Import
+  - *Variante A „Regeln“ (verworfen):* `lastmod` aus den Daten ableiten (z. B. Spielseite = spätester Import
     eines Ergebnisses vor dem Stichtag, Anstoss, Endstand; Inhaltsseiten = Datum von Hand in `website.toml`). Kein
     Speicher, aber viele Einzelregeln, und jede vergessene Ursache (Korrektur, Text, Namenstabelle) ergibt ein falsches
     Datum.
@@ -645,9 +647,6 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
   - *Tests (Entwurf):* gleicher Inhalt zu zwei Uhrzeiten → gleicher Fingerabdruck; neues Ergebnis vor dem Stichtag,
     Endstand, Textänderung → neuer `lastmod`, andere Adressen unverändert; Datei fehlt → Sitemap ohne `lastmod`, sonst
     gleich wie heute; kein `lastmod` in der Zukunft; Index = Maximum der Teile.
-  - *Zu entscheiden (Carsten):* (1) Variante B oder A; (2) Startseite und Spieltag-Seite mit täglichem `lastmod`
-    (empfohlen: ja, ihr Inhalt wechselt wirklich täglich); (3) zusammen mit den Prüfungen hreflang und JSON-LD in
-    0.43 oder als eigenes Release vorher.
 
 ## 11. Versionen
 
