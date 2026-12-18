@@ -34,7 +34,7 @@ Schritt kurz erklären, was gemacht wurde.
 | docs/07_Spielplan_Anzeige.md | Spielplan aus der API (Status, Termin, Nachholspiele, Zuordnung) und Anzeige kommender Spieltage (Spezifikation v2.1) |
 | docs/08_Website.md | Öffentliche Website: Entscheidungen, Technik, Seiten, Zeitreise, Annahmen, Testfälle |
 | docs/09_Betrieb_EMail.md | E-Mail, Alarme, Statusmail, Server-Überwachung, Laufzeiten, Versand des Kontaktformulars (ab 0.23) |
-| docs/10_SEO_Agent.md | SEO-Agent (ab 0.40): Entscheide, Quellen, 20 Prüfungen und Grenzwerte, Score, Zeitplan, Speicher, Anzeige |
+| docs/10_SEO_Agent.md | SEO-Agent (ab 0.40): Entscheide, Quellen, 22 Prüfungen und Grenzwerte, Score, Zeitplan, Speicher, Anzeige |
 | docs/tests/test_kpi*.md | Bestätigte Testfälle mit erwarteten Ergebnissen (JSON) – Referenz für die Korrektheit |
 | docs/tests/pruefprotokoll_*.md | Prüfprotokolle grösserer Etappen (Gegenrechnung, Vollvergleich) |
 | CHANGELOG.md | Änderungsprotokoll: jede Änderung mit Datum und wer |

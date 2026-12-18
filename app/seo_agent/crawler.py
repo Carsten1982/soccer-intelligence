@@ -12,12 +12,17 @@ Ablauf eines Laufs (wöchentlich, Sonntag 01:00):
 4. Externe Ziele je einmal (HEAD, notfalls GET), Sprungmarken gegen die Kennungen (id) der Zielseite.
 5. HTTPS: Weiterleitung von http auf https und Gültigkeit des Zertifikats.
 
+Seit 0.43 zusätzlich: strukturierte Daten (`<script type="application/ld+json">`, gelesen und zerlegt) je Seite und
+je Eintrag der Sitemap `lastmod` und die Sprachverweise (`xhtml:link hreflang`), für die Prüfungen „hreflang“,
+„Strukturierte Daten“ und „Sitemap-Inhalt“.
+
 Der Crawler liest nur; er ruft die öffentliche Adresse auf, wie eine Suchmaschine. Netzzugriffe kommen über die
 Funktion `holen` (für die Tests austauschbar). Ergebnis: ein dict, das der Speicher als Ganzes ablegt.
 """
 
 from __future__ import annotations
 
+import json
 import time
 import xml.etree.ElementTree as ET
 from collections import Counter, deque
@@ -32,7 +37,9 @@ from . import einstellungen as E
 WEITERLEITUNG = (301, 302, 303, 307, 308)
 SPRUENGE_HOECHSTENS = 5
 NS = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+XHTML = "{http://www.w3.org/1999/xhtml}"
 MAX_HTML = 5_000_000
+MAX_JSONLD = 20_000                         # Zeichen je Block, die der Crawler aufbewahrt (die Website liefert ≈ 600)
 
 
 @dataclass
@@ -128,6 +135,8 @@ class Leser(HTMLParser):
         self.ids: set[str] = set()
         self.gemischt: list[str] = []
         self.basis: str | None = None
+        self.jsonld: list[str] = []                   # seit 0.43: Inhalt je <script type="application/ld+json">
+        self.im_jsonld = False
 
     def handle_starttag(self, tag, attrs):  # noqa: C901 - eine Stelle je Element ist hier am klarsten
         a = {k.lower(): (v or "") for k, v in attrs}
@@ -168,6 +177,9 @@ class Leser(HTMLParser):
                 self.ohne_alt.append(a.get("src", ""))
         elif tag == "a" and a.get("href") is not None:
             self.links.append(a["href"].strip())
+        elif tag == "script" and a.get("type", "").strip().lower() == "application/ld+json":
+            self.im_jsonld = True
+            self.jsonld.append("")
         if tag in self.GEMISCHT and a.get(self.GEMISCHT[tag], "").startswith("http://"):
             self.gemischt.append(a[self.GEMISCHT[tag]])
 
@@ -181,10 +193,14 @@ class Leser(HTMLParser):
             self.svg -= 1
         elif tag == "title":
             self.im_title = False
+        elif tag == "script":
+            self.im_jsonld = False
 
     def handle_data(self, data):
         if self.im_title and not self.svg and self.titles:
             self.titles[-1] += data
+        if self.im_jsonld and self.jsonld:
+            self.jsonld[-1] += data
 
 
 def lesen(html: str) -> Leser:
@@ -201,6 +217,20 @@ def _norm(text: str) -> str:
     return " ".join((text or "").split())
 
 
+def jsonld_lesen(bloecke: list[str]) -> list[dict]:
+    """Seit 0.43: je Block {"ok": True, "daten": …} oder {"ok": False, "fehler": „…“}. Zu grosse Blöcke werden
+    nicht aufbewahrt (nur „ok“)."""
+    out = []
+    for text in bloecke:
+        try:
+            daten = json.loads(text)
+        except ValueError as e:
+            out.append({"ok": False, "fehler": f"ungültiges JSON ({e.msg}, Zeichen {e.pos})"})
+            continue
+        out.append({"ok": True, "daten": daten if len(text) <= MAX_JSONLD else None})
+    return out
+
+
 # --- Sitemap ----------------------------------------------------------------------------------------------------
 
 def sitemap_lesen(xml: str) -> tuple[str, list[str]]:
@@ -215,6 +245,25 @@ def sitemap_lesen(xml: str) -> tuple[str, list[str]]:
     if art == "urlset":
         return "urlset", [(u.findtext(f"{NS}loc") or "").strip() for u in wurzel.findall(f"{NS}url")]
     raise ValueError(f"unbekanntes Sitemap-Format <{art}>")
+
+
+def sitemap_angaben(xml: str) -> dict[str, dict]:
+    """Seit 0.43: je Eintrag eines Sitemap-Teils `lastmod` (Text oder None) und die Sprachverweise
+    {hreflang: Adresse}. Ungültiges XML → {} (das meldet sitemap_lesen)."""
+    try:
+        wurzel = ET.fromstring(xml.encode("utf-8") if isinstance(xml, str) else xml)
+    except ET.ParseError:
+        return {}
+    out: dict[str, dict] = {}
+    for u in wurzel.findall(f"{NS}url"):
+        loc = (u.findtext(f"{NS}loc") or "").strip()
+        if not loc:
+            continue
+        lm = (u.findtext(f"{NS}lastmod") or "").strip() or None
+        alt = {(x.get("hreflang") or "").lower(): (x.get("href") or "") for x in u.findall(f"{XHTML}link")
+               if (x.get("rel") or "") == "alternate" and x.get("hreflang")}
+        out[loc] = {"lastmod": lm, "hreflang": alt}
+    return out
 
 
 def laufende_saisons(teile: list[str]) -> dict[str, str]:
@@ -309,12 +358,14 @@ def crawlen(konfig: dict, holen, jetzt: datetime, zertifikat=zertifikat_pruefen,
     saisons = laufende_saisons(teile)
     seeds: list[str] = []
     sitemap_urls: set[str] = set()
+    sm_angaben: dict[str, dict] = {}                        # seit 0.43: lastmod und hreflang je Eintrag
     for t in teile:
         m = E.SITEMAP_TEIL.search(urlsplit(t).path)
         umfang = not m or saisons.get(m["liga"]) == m["saison"]
         if t == eintrag["url"]:                               # einfache Sitemap ohne Index
             _, locs = sitemap_lesen(index.text)
             sitemaps[0]["im_umfang"] = True
+            xml_teil = index.text
         else:
             a = zaehlend(t)
             te = {"url": t, "status": a.status, "art": None, "anzahl": 0, "fehler": a.fehler, "im_umfang": umfang}
@@ -327,7 +378,9 @@ def crawlen(konfig: dict, holen, jetzt: datetime, zertifikat=zertifikat_pruefen,
             except ValueError as e:
                 te["fehler"] = str(e)
                 continue
+            xml_teil = a.text
         if umfang:
+            sm_angaben.update(sitemap_angaben(xml_teil))
             for u in locs:
                 if u and u not in sitemap_urls:
                     sitemap_urls.add(u)
@@ -375,6 +428,7 @@ def crawlen(konfig: dict, holen, jetzt: datetime, zertifikat=zertifikat_pruefen,
             "hreflang": le.hreflang, "viewport": le.viewport, "h1": le.h1, "bilder": le.bilder,
             "ohne_alt": le.ohne_alt[:10], "ohne_alt_anzahl": len(le.ohne_alt),
             "gemischt": le.gemischt[:10] if a.url.startswith("https://") else [],
+            "jsonld": jsonld_lesen(le.jsonld),
         })
         s["indexierbar"] = not kette and not s["noindex"]
         ids[url] = le.ids
@@ -450,6 +504,7 @@ def crawlen(konfig: dict, holen, jetzt: datetime, zertifikat=zertifikat_pruefen,
 
     out.update({"seiten": seiten, "status_ziele": status_ziele, "externe": externe, "kaputte_anker": kaputte_anker[:500],
                 "inlinks": dict(inlinks), "inlink_beispiele": beispiele, "sitemap_urls": sorted(sitemap_urls),
+                "sitemap_angaben": {u: sm_angaben[u] for u in sorted(sm_angaben) if u in sitemap_urls},
                 "anfragen": zaehler["n"]})
     protokoll(f"Crawler: {len(seiten)} Seiten, {len(status_ziele)} weitere interne Ziele, {len(externe)} externe, "
               f"{zaehler['n']} Anfragen" + (f" – abgebrochen: {out['abgebrochen']}" if out["abgebrochen"] else ""))

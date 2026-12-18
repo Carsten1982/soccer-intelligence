@@ -194,7 +194,10 @@ Regeln:
   Fenster“) rechnet der Dienst je Liga, Tag und Importstand einmal statt für jedes Spiel neu (Serie A lokal 8,6 s →
   2,1 s), und die fertige Sitemap bleibt im Speicher, bis sich die Daten ändern, höchstens bis zur nächsten vollen
   Stunde (eigener Speicher mit eigener Sperre, hält keine Seite auf). Vollvergleich vorher/nachher: 6’396 Datensätze
-  gleich (alle Sitemap-Teile, Spiel- und Archivdaten zu vier Zeitpunkten).
+  gleich (alle Sitemap-Teile, Spiel- und Archivdaten zu vier Zeitpunkten). **Seit 0.43:** jeder Eintrag mit
+  `lastmod` (gemessen: Zeitpunkt der letzten Änderung des Hauptinhalts, `website/lastmod.py`, Abschnitt 10), der Index
+  je Teil mit dem spätesten `lastmod`; ohne Angabe in `import/seo/lastmod.json` bleibt der Eintrag ohne. Der
+  Sitemap-Speicher erneuert sich auch, sobald die Datei neu geschrieben ist.
 - **Caching:** HTML `Cache-Control: public, max-age=300` (Vorschau und Fehlerseiten `no-store`); CSS, JS, Schriften und
   Icons 30 Tage; Excel 1 Tag; Weiterleitungen `no-store`. **Dateifehler:** Start-, Spieltag-, Archiv- und Spielseiten
   antworten mit **503**, `Retry-After: 600` und `no-store`; Inhaltsseiten bleiben mit 200 erreichbar.
@@ -611,6 +614,45 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
 - Methodik-Seite: eine oder zwei (Übergabe 10, Punkt 9).
 - Livegang: Impressum, Datenschutz, rechtliche Prüfung „keine Wettberatung“, statischer Export und nginx, Weiterleitung `/` statt Platzhalter.
 - Mehrsprachigkeit: Englisch zum Livegang (Abschnitt 4.1); IT und ES später.
+- **Seit 0.43 umgesetzt: `lastmod` in der Sitemap** (ausgearbeitet 18.12.2026, freigegeben mit „0.43 freigeben“; Auftrag Carsten 18.12.2026: „den
+  lastmod ausarbeiten und fürs Release 0.43 vormerken“; **Entscheide Carsten 18.12.2026:** Variante B „Fingerabdruck“,
+  Startseite und Spieltag-Seite mit `lastmod`, zusammen mit den Prüfungen hreflang und JSON-LD in 0.43,
+  `10_SEO_Agent.md`, Abschnitt 14).
+  - *Ziel:* Google schneller zu neuen und geänderten Seiten führen. Stand Bericht SEO-Agent 18.12.2026: 70 Adressen
+    „Google unbekannt“, 38 „Gefunden – zurzeit nicht indexiert“, 647 „wartet auf erneuten Besuch“. Google nutzt
+    `lastmod`, wenn die Angaben nachweislich stimmen; falsche Angaben (z. B. immer „heute“) ignoriert Google für die
+    ganze Website. `priority` und `changefreq` wertet Google nicht aus, sie kommen nicht dazu. Eine Garantie gibt es
+    nicht: Google entscheidet weiter selbst, wann es eine Seite besucht.
+  - *Bedeutung:* `lastmod` = Zeitpunkt, an dem sich der **sichtbare Hauptinhalt** der Adresse zuletzt geändert hat (je
+    Sprachfassung). Nicht: Neustart, Release ohne Textänderung, Kopf/Fuss, Cookie-Hinweis, Uhrzeit-abhängige Angaben.
+  - *Verfahren (Variante B „Fingerabdruck“, beschlossen):* Der stündliche Schnappschuss-Lauf in `soccer-import` (`06`,
+    Abschnitt 10) startet danach `python -m website.lastmod` (eigener Prozess). Er rechnet für jede Adresse der
+    Sitemap einen Fingerabdruck (SHA-256) des Hauptinhalts – die Seite wird mit denselben Funktionen wie auf der
+    Website erzeugt, gezählt wird nur `<main id="inhalt">` ohne Versionsnummern der Dateien (`?v=…`); beim Kontakt
+    ohne die wechselnde Rechenaufgabe. *Beim Bau präzisiert:* für alle Seitenarten der gerenderte Hauptinhalt (statt
+    der Datensätze für Spiel und Archiv), damit auch Textänderungen der Vorlagen zählen. Weicht er vom gespeicherten
+    ab, gilt der Zeitpunkt des Laufs (auf die Minute) als neuer `lastmod`. Speicher `import/seo/lastmod.json` (Adresse → Fingerabdruck, Zeitpunkt); nur `soccer-import`
+    schreibt, die Website liest (`/import` ist dort schon nur lesend eingebunden, keine Änderung an Compose). Fehlt
+    eine Adresse in der Datei oder ist die Datei nicht lesbar, steht der Eintrag **ohne** `lastmod` (nie geraten).
+    Erster Lauf: alle Adressen mit dem Zeitpunkt des ersten Laufs (Google besucht dann einmal alles, unschädlich).
+    Aufwand je Lauf: alle Seiten der Sitemap einmal erzeugen (Testdaten: 26 Adressen in 0,5 s; auf dem Server nach dem
+    Einspielen zu messen, Zeile „lastmod: … (x s)“ im Protokoll von `soccer-import`). Gesperrte Daten: Datei bleibt.
+  - *Was das abdeckt:* neue Spiele im Fenster, Werte vor dem Anstoss (neue Ergebnisse vor dem Stichtag), „Gespielt“,
+    Endstand und Auswertung, Korrekturen im Korrekturfenster, Archiv mit neuen Endständen, täglich wechselnde Startseite
+    und Spieltag-Seite, Textänderungen eines Releases (z. B. Methodik) – ohne Pflege von Hand.
+  - *Variante A „Regeln“ (verworfen):* `lastmod` aus den Daten ableiten (z. B. Spielseite = spätester Import
+    eines Ergebnisses vor dem Stichtag, Anstoss, Endstand; Inhaltsseiten = Datum von Hand in `website.toml`). Kein
+    Speicher, aber viele Einzelregeln, und jede vergessene Ursache (Korrektur, Text, Namenstabelle) ergibt ein falsches
+    Datum.
+  - *Form:* W3C-Datum mit Uhrzeit und Zeitzone (`2026-12-18T14:00:00+01:00`); im Sitemap-Index je Teil der späteste
+    `lastmod` seiner Einträge.
+  - *SEO-Agent:* Prüfung „Sitemap-Inhalt“ meldet zusätzlich `lastmod` in der Zukunft oder fehlend als Warnung (keine
+    neue Prüfung, Score-Regeln unverändert); Bericht zeigt, wann Google die Sitemap zuletzt gelesen hat (liegt aus der
+    Search Console schon vor, `lastDownloaded`). Wirkung messen: „Google unbekannt“ und „wartet auf erneuten Besuch“
+    im Wochenverlauf.
+  - *Tests (Entwurf):* gleicher Inhalt zu zwei Uhrzeiten → gleicher Fingerabdruck; neues Ergebnis vor dem Stichtag,
+    Endstand, Textänderung → neuer `lastmod`, andere Adressen unverändert; Datei fehlt → Sitemap ohne `lastmod`, sonst
+    gleich wie heute; kein `lastmod` in der Zukunft; Index = Maximum der Teile.
 
 ## 11. Versionen
 
@@ -642,6 +684,7 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
 | 0.36 | „Die auffälligsten Spiele“ mit Wetttyp-Mix: höchstens zwei je Kennzahl, Ersatz nur „stark“ (Regelwerk 2.6) |
 | 0.37 | Showcase KI und Projekt: Zurück-Link zur Übersichtsseite (Release_23) |
 | 0.42 | Showcase-Seite „SEO-Agent“ (DE/EN, `10_SEO_Agent.md`, Abschnitt 9.3), Karte 03 verlinkt; Methodik: zweiter Satz unter „Wann gilt ein Wert als auffällig?“ entfernt (Release_26) |
+| 0.43 | `lastmod` in der Sitemap, gemessen über einen Fingerabdruck des Hauptinhalts im stündlichen Lauf von `soccer-import` (Abschnitte 4.2 und 10); Prüfungen hreflang und strukturierte Daten im SEO-Agenten (`10_SEO_Agent.md`, Abschnitt 14) |
 | später | Besuchermonitoring Teil 2 (Abruf und Dashboard), Rückblick für Fans |
 
 ## 12. Showcase-Seiten (seit 0.30)

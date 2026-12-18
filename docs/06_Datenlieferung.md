@@ -208,7 +208,8 @@ Montag da, Montagsspiele am Dienstag, Spiele unter der Woche am Folgetag, also i
 **Seit 0.20 zusätzlich stündlich:** der Schnappschuss-Lauf im selben Container (`importer/schnappschuss.py`): Werte jedes
 Spiels ab einer Stunde vor dem Anpfiff einfrieren, fehlende nachholen, erstes Ergebnis festhalten; nach jeder Übernahme
 sofort ein weiterer Lauf. Er liest nur `data/` und schreibt nur nach `/import/schnappschuesse/` (Regeln: `07`, 4.9).
-Keine Abfragen bei API-Football.
+Keine Abfragen bei API-Football. Seit 0.43 startet der Dienst danach `python -m website.lastmod` als eigenen Prozess (lastmod der
+Sitemap, schreibt nur `/import/seo/lastmod.json`; `08_Website.md`, Abschnitt 10).
 
 **Ablauf je Lauf:**
 

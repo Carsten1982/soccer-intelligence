@@ -5,6 +5,21 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 18.12.2026 – Version 0.43: lastmod in der Sitemap, Prüfungen hreflang und strukturierte Daten
+
+- **Carsten** · „Variante B freigeben“ (lastmod per Fingerabdruck), Startseite und Spieltag mit lastmod, zusammen mit den Prüfungen in 0.43; „0.43 freigeben“ mit den drei Empfehlungen (hreflang in der Indexierung, Google-Fehler zu Rich Results = Fehler, Sprung im Score nur vermerken).
+- **Claude** · Website: `website/lastmod.py` (Fingerabdruck von `<main id="inhalt">` ohne `?v=`, Kontakt ohne wechselnde Aufgabe; Speicher `import/seo/lastmod.json`; gesperrte Daten lassen die Datei unverändert), `sitemap.py` mit `<lastmod>` je Eintrag und je Teil im Index (`ziele_je_teil`), Sitemap-Speicher neu bei neuer Datei; Import-Dienst startet `python -m website.lastmod` nach jedem stündlichen Schnappschuss-Lauf als eigenen Prozess (nie doppelt). SEO-Agent: Crawler liest JSON-LD sowie `lastmod` und Sprachverweise der Sitemap; URL-Prüfung speichert das Rich-Results-Ergebnis (neue Spalte `rich`, alte Datenbanken werden ergänzt); Prüfungen 21 „hreflang“ und 22 „Strukturierte Daten“, `lastmod` in „Sitemap-Inhalt“ (fehlend nur bei Adressen aus dem vorigen Lauf), „von Google zuletzt gelesen“ in „Sitemap erreichbar“ und im Bericht; 8 neue Empfehlungsregeln (DE/EN, Englisch zur Freigabe A21); `seo.toml` mit `[hreflang]` und `[strukturierte_daten]`; Namen der Prüfungen in `texte/de.json`/`en.json`. Score ab der ersten Woche nach dem Einspielen mit 22 statt 20 Prüfungen (Vorwoche nicht neu gerechnet). Beim Bau gefunden und mit Test belegt: überdeckte Variable im Crawler (leere Sitemap-Angaben). Attrappe mit hreflang, JSON-LD und lastmod wie die Website; Tests `tests/test_release_043.py` (21), angepasst 040 P1/P2/Z6/M1/M2, 041 A2/B7, 042 S3/S7; `08`, Abschnitte 4.2, 10, 11; `10`, Abschnitte 3–6, 9.1, 11, 14; `06`, Abschnitt 10; `01`, Abschnitte 0, 4 und 7; `CLAUDE.md`.
+
+## 18.12.2026 – Vorschlag 0.43: lastmod in der Sitemap, Prüfungen hreflang und strukturierte Daten
+
+- **Carsten** · Fragen zur Sitemap und zur Indexierung; Auftrag „den lastmod ausarbeiten und fürs Release 0.43 vormerken“.
+- **Carsten** · Entscheide 18.12.2026: Variante B „Fingerabdruck“, Startseite und Spieltag-Seite mit `lastmod`, zusammen mit den Prüfungen hreflang und JSON-LD in 0.43.
+- **Claude** · Vorschlag in `08`, Abschnitt 10 (Fingerabdruck des Hauptinhalts im stündlichen Schnappschuss-Lauf, Speicher `import/seo/lastmod.json`, Alternative Regeln, Tests, drei offene Entscheide); `01`, Abschnitt 0 „Als Nächstes“. Vorschlag der Prüfungen 21 „hreflang“ und 22 „Strukturierte Daten“ (Rich-Results-Ergebnis aus der URL-Prüfung, ohne zusätzliches Kontingent) und der `lastmod`-Prüfung in `10`, Abschnitt 14.
+
+## 18.12.2026 – Version 0.42 eingespielt
+
+- **Carsten** · `einspielen.sh github`, Stand `43eac09`. Alle Schritte bis zur Abschlussfrage durchgelaufen (SEO-Agent: alle Zugänge in Ordnung); die Abschlussfrage blieb unbeantwortet, weil die SSH-Verbindung mit „keepalive ping timeout“ trennte (der neue Stand lief bereits). Stand danach auf dem Server mit `git log -1` bestätigt; die 3 Testmails sind angekommen (Carsten 18.12.2026).
+
 ## 17.12.2026 – Version 0.42: Showcase-Seite „SEO-Agent“, Methodik-Text (Release_26)
 
 - **Carsten** · Release_26 (Methodik, Satz streichen) geschickt und 0.42 mit Showcase-Seite in Auftrag gegeben; Vorschlag freigegeben („0.42 freigeben“, 17.12.2026) mit Chip „Im Betrieb“ für Karte 03 und öffentlichen Suchbegriffen.

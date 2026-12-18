@@ -3,10 +3,15 @@
 Die Website hat bewusst Fehler, die der Agent finden muss: ein defekter interner Link (404), eine Weiterleitungskette,
 eine verwaiste Seite, eine noindex-Seite in der Sitemap, eine indexierbare Seite ausserhalb der Sitemap, eine fehlende
 Description, zwei H1, ein Bild ohne alt, eine kaputte Sprungmarke, ein defekter externer Link.
+
+Seit 0.43 tragen Seiten mit Canonical korrekte hreflang-Angaben (de, en, x-default) und strukturierte Daten wie die
+echte Website (Startseite Organization + WebSite, sonst BreadcrumbList + WebPage); die Tests von 0.43 bauen die
+Fehler dazu gezielt ein (tests/test_release_043.py).
 """
 
 from __future__ import annotations
 
+import json
 from urllib.parse import urlsplit
 
 from seo_agent.crawler import Antwort
@@ -14,8 +19,35 @@ from seo_agent.crawler import Antwort
 D = "https://soccer-intelligence.com"
 
 
+def sprachen(canonical: str) -> dict:
+    """hreflang wie die Website: de, en, x-default (= de) zur Adresse."""
+    pfad = canonical.removeprefix(D)
+    de = pfad.replace("/en/", "/de/", 1) if pfad.startswith("/en/") else pfad
+    en = pfad.replace("/de/", "/en/", 1) if pfad.startswith("/de/") else pfad
+    return {"de": D + de, "en": D + en, "x-default": D + de}
+
+
+def strukturiert(canonical: str, titel: str) -> dict:
+    """JSON-LD wie die Website (website/seo.py)."""
+    if canonical.removeprefix(D) in ("/de/", "/en/"):
+        teile = [{"@type": "Organization", "@id": f"{D}/#org", "name": "Soccer Intelligence", "url": f"{D}/"},
+                 {"@type": "WebSite", "@id": f"{D}/#website", "name": "Soccer Intelligence", "url": canonical}]
+    else:
+        start = D + ("/en/" if "/en/" in canonical else "/de/")
+        teile = [{"@type": "BreadcrumbList", "itemListElement": [
+                     {"@type": "ListItem", "position": 1, "name": "Start", "item": start},
+                     {"@type": "ListItem", "position": 2, "name": titel, "item": canonical}]},
+                 {"@type": "WebPage", "@id": canonical, "url": canonical, "name": titel}]
+    return {"@context": "https://schema.org", "@graph": teile}
+
+
 def html(title="Soccer Intelligence – Fussball-Analysen mit Statistik", desc=None, canonical=None, links=(), h1=1,
-         robots="index,follow", bilder=(), viewport=True, ids=(), svg_title=False) -> str:
+         robots="index,follow", bilder=(), viewport=True, ids=(), svg_title=False, hreflang=None, jsonld=None) -> str:
+    """hreflang/jsonld: None = wie die Website (nur mit Canonical), {} bzw. "" = keine, sonst die Angabe selbst."""
+    if hreflang is None:
+        hreflang = sprachen(canonical) if canonical else {}
+    if jsonld is None:
+        jsonld = json.dumps(strukturiert(canonical, title or ""), ensure_ascii=False) if canonical else ""
     desc = desc if desc is not None else ("Statistische Auffälligkeiten der Bundesliga, Premier League, Serie A und "
                                          "LaLiga verständlich erklärt – jede Woche neu für alle Spiele.")
     kopf = [f"<title>{title}</title>" if title is not None else "",
@@ -23,6 +55,9 @@ def html(title="Soccer Intelligence – Fussball-Analysen mit Statistik", desc=N
             f'<meta name="robots" content="{robots}">' if robots else "",
             f'<link rel="canonical" href="{canonical}">' if canonical else "",
             '<meta name="viewport" content="width=device-width, initial-scale=1">' if viewport else ""]
+    kopf += [f'<link rel="alternate" hreflang="{c}" href="{h}">' for c, h in hreflang.items()]
+    if jsonld:
+        kopf.append(f'<script type="application/ld+json">{jsonld}</script>')
     rumpf = ["<h1>Titel</h1>" * h1]
     if svg_title:
         rumpf.append("<svg><title>Logo</title></svg>")
@@ -32,9 +67,13 @@ def html(title="Soccer Intelligence – Fussball-Analysen mit Statistik", desc=N
     return f"<!doctype html><html><head>{''.join(kopf)}</head><body>{''.join(rumpf)}</body></html>"
 
 
-def urlset(pfade) -> str:
+LASTMOD = "2026-12-12T10:00:00+01:00"              # seit 0.43: wie die Website (gemessen, vor dem Crawler-Lauf)
+
+
+def urlset(pfade, lastmod: str | None = LASTMOD) -> str:
+    lm = f"<lastmod>{lastmod}</lastmod>" if lastmod else ""
     return ('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-            + "".join(f"<url><loc>{D}{p}</loc></url>" for p in pfade) + "</urlset>")
+            + "".join(f"<url><loc>{D}{p}</loc>{lm}</url>" for p in pfade) + "</urlset>")
 
 
 def index(teile) -> str:

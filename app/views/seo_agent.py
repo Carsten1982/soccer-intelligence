@@ -1,7 +1,7 @@
 """Bereich „SEO-Agent“ (intern, seit 0.40 „Messung“, seit 0.41 „Empfehlungen“; docs/10_SEO_Agent.md, Abschnitt 9).
 
 Zeigt den Bericht des SEO-Agenten aus /import/seo/bericht.json und die Empfehlungen aus /import/seo/empfehlungen.json
-(nur lesend): Qualitätsscore mit Teilwerten, Kennzahlen, Empfehlungen mit Status, die 20 Prüfungen, die Prüfläufe,
+(nur lesend): Qualitätsscore mit Teilwerten, Kennzahlen, Empfehlungen mit Status, die 22 Prüfungen (seit 0.43; bis 0.42: 20), die Prüfläufe,
 die Einzelheiten je Bereich und den Verlauf. Beide Dateien schreibt der Container soccer-import; das Dashboard
 rechnet nichts selbst. Einen Status ändert der Reiter nur über eine Anfrage nach /import/anfragen/ (A16), die der
 Import-Dienst innerhalb einer Minute einträgt. Die öffentliche Showcase-Seite folgt mit 0.42.

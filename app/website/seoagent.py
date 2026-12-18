@@ -51,7 +51,8 @@ ART_EN = {"Defekter interner Link": "Broken internal link", "Defekter externer L
           "Defekte Sprungmarke": "Broken anchor link", "Weiterleitungskette": "Redirect chain",
           "Weiterleitung": "Linked redirect", "Verwaiste Seite": "Orphan page", "HTTPS": "HTTPS",
           "Gemischte Inhalte": "Mixed content", "Sitemap": "Sitemap", "robots.txt": "robots.txt",
-          "Canonical": "Canonical", "Nicht erreichbar": "Not reachable"}
+          "Canonical": "Canonical", "Nicht erreichbar": "Not reachable", "hreflang": "hreflang",
+          "Strukturierte Daten": "Structured data"}
 # Ausschlussgründe von Google (Deutsch im Bericht) zurück auf Englisch (Begriffe der Search Console)
 GRUND_EN = {"Eingereicht und indexiert": "Submitted and indexed",
             "Indexiert, nicht in der Sitemap eingereicht": "Indexed, not submitted in sitemap",

@@ -124,6 +124,32 @@ REGELN: dict[str, dict] = {
         "Inhalte der beiden Adressen vergleichen; Dubletten vermeiden oder die Seiten bewusst zusammenführen."), en=(
         "Google picks a different canonical address than the page declares.",
         "Compare the content of both addresses; avoid duplicates or merge the pages deliberately.")),
+    # --- seit 0.43: lastmod, hreflang (Quelle: Crawler) ---
+    "sitemap_lastmod": dict(bereich="indexierung", quelle="crawl", dringlichkeit="niedrig", de=(
+        "In der Sitemap fehlt bei Adressen das Änderungsdatum (lastmod) oder es liegt in der Zukunft.",
+        "Prüfen, ob der stündliche Messlauf für lastmod läuft (Container soccer-import, Datei import/seo/lastmod.json) "
+        "und ob die Uhr des Servers stimmt. lastmod nie von Hand setzen."), en=(
+        "Sitemap entries lack a modification date (lastmod) or it lies in the future.",
+        "Check that the hourly lastmod run is working (container soccer-import, file import/seo/lastmod.json) and that "
+        "the server clock is correct. Never set lastmod by hand.")),
+    "hreflang_ziel": dict(bereich="indexierung", quelle="crawl", dringlichkeit=None, de=(
+        "Sprachverweise (hreflang) zeigen auf Seiten, die nicht erreichbar sind, weiterleiten oder nicht indexiert "
+        "werden sollen.",
+        "hreflang nur auf die endgültige, indexierbare Adresse der anderen Sprachfassung setzen."), en=(
+        "Language references (hreflang) point to pages that are unreachable, redirect or should not be indexed.",
+        "Point hreflang only to the final, indexable address of the other language version.")),
+    "hreflang_rueckverweis": dict(bereich="indexierung", quelle="crawl", dringlichkeit="hoch", de=(
+        "Sprachfassungen verweisen nicht gegenseitig aufeinander; Google verwirft solche hreflang-Angaben.",
+        "Jede Sprachfassung nennt alle Fassungen, auch sich selbst, mit denselben Adressen."), en=(
+        "Language versions do not reference each other; Google ignores such hreflang annotations.",
+        "Every language version lists all versions, including itself, with identical addresses.")),
+    "hreflang_unvollstaendig": dict(bereich="indexierung", quelle="crawl", dringlichkeit="mittel", de=(
+        "hreflang-Angaben sind unvollständig, ungültig oder weichen zwischen Seite und Sitemap ab.",
+        "Im Kopf jeder Seite de, en und x-default angeben, den Verweis auf sich selbst nicht vergessen und in der "
+        "Sitemap dieselben Ziele nennen."), en=(
+        "hreflang annotations are incomplete, invalid or differ between page and sitemap.",
+        "List de, en and x-default in every page head, include the self-reference and use the same targets in the "
+        "sitemap.")),
     # --- Technik (Quelle: Crawler) ---
     "http_fehler": dict(bereich="technik", quelle="crawl", dringlichkeit="hoch", de=(
         "Interne Adressen antworten mit einem Fehler (z. B. 404) oder gar nicht.",
@@ -205,6 +231,33 @@ REGELN: dict[str, dict] = {
         "Inhaltliche Bilder kurz beschreiben (alt); rein schmückende Bilder mit leerem alt=\"\" kennzeichnen."), en=(
         "Images have no alt text.",
         "Describe content images briefly (alt); mark purely decorative images with an empty alt=\"\".")),
+    # --- seit 0.43: strukturierte Daten (Quelle: Crawler bzw. URL-Prüfung) ---
+    "jsonld_ungueltig": dict(bereich="onpage", quelle="crawl", dringlichkeit="hoch", de=(
+        "Strukturierte Daten (JSON-LD) sind nicht lesbar; Google ignoriert sie.",
+        "Den Block <script type=\"application/ld+json\"> mit einem JSON-Prüfer oder dem Rich-Results-Test von Google "
+        "prüfen und den Fehler beheben."), en=(
+        "Structured data (JSON-LD) cannot be parsed; Google ignores it.",
+        "Check the <script type=\"application/ld+json\"> block with a JSON validator or Google’s Rich Results Test and "
+        "fix the error.")),
+    "jsonld_typ": dict(bereich="onpage", quelle="crawl", dringlichkeit="mittel", de=(
+        "Erwartete strukturierte Daten fehlen (z. B. Navigationspfad oder Seitenbeschreibung).",
+        "Die fehlenden Typen ergänzen (Liste je Seitenart in seo.toml, Abschnitt [strukturierte_daten])."), en=(
+        "Expected structured data is missing (e.g. breadcrumb or page description).",
+        "Add the missing types (list per page type in seo.toml, section [strukturierte_daten]).")),
+    "jsonld_angaben": dict(bereich="onpage", quelle="crawl", dringlichkeit="mittel", de=(
+        "In den strukturierten Daten fehlen Pflichtfelder oder Adressen passen nicht zur Seite.",
+        "Pflichtfelder füllen (name, url; im Navigationspfad position, name, item), nur Adressen der eigenen Domain "
+        "verwenden und den Navigationspfad mit der Seite selbst enden lassen."), en=(
+        "Structured data lacks required fields or contains addresses that do not match the page.",
+        "Fill the required fields (name, url; in breadcrumbs position, name, item), use only own-domain addresses and "
+        "end the breadcrumb with the page itself.")),
+    "jsonld_google": dict(bereich="onpage", quelle="inspektion", dringlichkeit=None, de=(
+        "Google meldet Probleme in den strukturierten Daten (Rich Results).",
+        "Die Meldung in der Search Console unter „Verbesserungen“ bzw. in der URL-Prüfung lesen, beheben und danach "
+        "„Korrektur prüfen“ wählen."), en=(
+        "Google reports issues in the structured data (rich results).",
+        "Read the message under “Enhancements” or in the URL inspection in Search Console, fix it and then choose "
+        "“Validate fix”.")),
     # --- Performance (Quelle: Crawler bzw. PageSpeed) ---
     "https": dict(bereich="performance", quelle="crawl", dringlichkeit=None, de=(
         "HTTPS ist nicht vollständig in Ordnung (Weiterleitung von http:// oder Zertifikat).",
@@ -338,7 +391,7 @@ def ableiten(crawl, insp, psi, pr, probleme_alle, konfig, onpage=None) -> list[d
         regel = regel_fuer(p)
         if regel is None or (regel == "http_fehler" and p["url"] in links_kaputt):
             continue                         # ein verlinktes kaputtes Ziel: eine Empfehlung („Interne Links“) genügt
-        if regel == "canonical_google":
+        if regel in ("canonical_google", "jsonld_google"):
             stand = (insp.get(p["url"]) or {}).get("zeit")
         else:
             stand = crawl_zeit

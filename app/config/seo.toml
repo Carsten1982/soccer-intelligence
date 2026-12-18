@@ -69,6 +69,17 @@ tbt_schlecht_ms = 600
 inp_gut_ms = 200
 inp_schlecht_ms = 500
 
+[hreflang]
+# Seit 0.43 (Prüfung 21): Diese Sprachcodes muss jede indexierbare Seite im Kopf nennen.
+sprachen = ["de", "en", "x-default"]
+
+[strukturierte_daten]
+# Seit 0.43 (Prüfung 22): erwartete JSON-LD-Typen je Seitenart (so liefert die Website sie seit 0.21, 08, Abschnitt 4.2).
+# "standard" gilt für alle Seitenarten ohne eigenen Eintrag.
+start = ["Organization", "WebSite"]
+kontakt = ["BreadcrumbList", "ContactPage"]
+standard = ["BreadcrumbList", "WebPage"]
+
 [sichtbarkeit]
 # Entscheid Carsten 15.12.2026: Klicktrend und Klickrate nur zur Information (kaum Besuche, keine Alarme).
 # Mit bewerten = true gelten die Grenzen unten (Warnung/Fehler), ohne Codeänderung. Nie im Score (A4).
