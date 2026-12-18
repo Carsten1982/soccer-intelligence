@@ -7,7 +7,7 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ## 18.12.2026 – Version 0.42 eingespielt
 
-- **Carsten** · `einspielen.sh github`, Stand `43eac09`. Alle Schritte bis zur Abschlussfrage durchgelaufen (SEO-Agent: alle Zugänge in Ordnung); die Abschlussfrage blieb unbeantwortet, weil die SSH-Verbindung mit „keepalive ping timeout“ trennte (der neue Stand lief bereits). Stand danach auf dem Server mit `git log -1` bestätigt.
+- **Carsten** · `einspielen.sh github`, Stand `43eac09`. Alle Schritte bis zur Abschlussfrage durchgelaufen (SEO-Agent: alle Zugänge in Ordnung); die Abschlussfrage blieb unbeantwortet, weil die SSH-Verbindung mit „keepalive ping timeout“ trennte (der neue Stand lief bereits). Stand danach auf dem Server mit `git log -1` bestätigt; die 3 Testmails sind angekommen (Carsten 18.12.2026).
 
 ## 17.12.2026 – Version 0.42: Showcase-Seite „SEO-Agent“, Methodik-Text (Release_26)
 
