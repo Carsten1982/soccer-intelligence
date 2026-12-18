@@ -5,6 +5,10 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 18.12.2026 – Version 0.42 eingespielt
+
+- **Carsten** · `einspielen.sh github`, Stand `43eac09`. Alle Schritte bis zur Abschlussfrage durchgelaufen (SEO-Agent: alle Zugänge in Ordnung); die Abschlussfrage blieb unbeantwortet, weil die SSH-Verbindung mit „keepalive ping timeout“ trennte (der neue Stand lief bereits). Stand danach auf dem Server mit `git log -1` bestätigt.
+
 ## 17.12.2026 – Version 0.42: Showcase-Seite „SEO-Agent“, Methodik-Text (Release_26)
 
 - **Carsten** · Release_26 (Methodik, Satz streichen) geschickt und 0.42 mit Showcase-Seite in Auftrag gegeben; Vorschlag freigegeben („0.42 freigeben“, 17.12.2026) mit Chip „Im Betrieb“ für Karte 03 und öffentlichen Suchbegriffen.
