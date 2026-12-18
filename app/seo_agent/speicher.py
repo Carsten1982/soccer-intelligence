@@ -50,6 +50,10 @@ def verbinden(pfad: Path, timeout: float = 60) -> sqlite3.Connection:
     db = sqlite3.connect(str(pfad), timeout=timeout)
     db.row_factory = sqlite3.Row
     db.executescript(SCHEMA)
+    spalten = {r["name"] for r in db.execute("PRAGMA table_info(inspektion)")}
+    if "rich" not in spalten:                       # seit 0.43: Rich-Results-Ergebnis der URL-Prüfung (JSON)
+        with db:
+            db.execute("ALTER TABLE inspektion ADD COLUMN rich TEXT")
     return db
 
 
@@ -89,21 +93,33 @@ def letzter_crawl(db) -> dict | None:
     return json.loads(zlib.decompress(r["daten"]).decode("utf-8")) if r else None
 
 
+def vorletzter_crawl(db) -> dict | None:
+    """Seit 0.43: der Lauf vor dem letzten (Prüfung „Sitemap-Inhalt“: stand die Adresse schon damals in der Sitemap?)."""
+    r = db.execute("SELECT daten FROM crawls ORDER BY id DESC LIMIT 1 OFFSET 1").fetchone()
+    return json.loads(zlib.decompress(r["daten"]).decode("utf-8")) if r else None
+
+
 # --- Indexierungsprüfung -----------------------------------------------------------------------------------------
 
 def inspektion_speichern(db, url: str, zeit: datetime, e: dict) -> None:
     with db:
-        db.execute("INSERT OR REPLACE INTO inspektion VALUES (?,?,?,?,?,?,?,?,?,?)",
+        db.execute("INSERT OR REPLACE INTO inspektion (url, zeit, verdict, abdeckung, indexierung, abruf, robots, "
+                   "google_canonical, eigener_canonical, letzter_crawl, rich) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                    (url, zeit.isoformat(timespec="seconds"), e.get("verdict"), e.get("abdeckung"), e.get("indexierung"),
                     e.get("abruf"), e.get("robots"), e.get("google_canonical"), e.get("eigener_canonical"),
-                    e.get("letzter_crawl")))
+                    e.get("letzter_crawl"), json.dumps(e["rich"], ensure_ascii=False) if e.get("rich") else None))
 
 
 def inspektion_letzte(db) -> dict[str, dict]:
     """Je URL das letzte Ergebnis."""
     out = {}
     for r in db.execute("SELECT * FROM inspektion ORDER BY zeit"):
-        out[r["url"]] = dict(r)
+        e = dict(r)
+        try:
+            e["rich"] = json.loads(e["rich"]) if e.get("rich") else None
+        except ValueError:
+            e["rich"] = None
+        out[r["url"]] = e
     return out
 
 

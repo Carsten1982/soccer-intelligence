@@ -1,4 +1,4 @@
-"""Die 20 Prüfungen, der Qualitätsscore und der Bericht des SEO-Agenten (seit 0.40; docs/10_SEO_Agent.md, Abschnitt 4).
+"""Die 22 Prüfungen (seit 0.43; bis 0.42: 20), der Qualitätsscore und der Bericht des SEO-Agenten (seit 0.40; docs/10_SEO_Agent.md, Abschnitt 4).
 
 Grundregel (Entscheid A12, Carsten 15.12.2026):
 - **Fehler** = etwas verhindert Erreichbarkeit oder Indexierung,
@@ -9,7 +9,7 @@ Grundregel (Entscheid A12, Carsten 15.12.2026):
   (Entscheide A4 und 15.12.2026; mit [sichtbarkeit] bewerten = true in seo.toml umstellbar).
 
 Qualitätsscore (A3): je Prüfung Bestanden 100, Warnung 50, Fehler 0; Teilwert = Mittel der Prüfungen eines Bereichs;
-Gesamt = Mittel der Teilwerte der vier Bereiche Indexierung, Technik, OnPage, Performance (18 Prüfungen). Gerechnet
+Gesamt = Mittel der Teilwerte der vier Bereiche Indexierung, Technik, OnPage, Performance (20 Prüfungen). Gerechnet
 wird mit Brüchen, gerundet erst am Schluss kaufmännisch auf eine ganze Zahl.
 
 Alle Grenzwerte aus app/config/seo.toml, [grenzwerte], [sichtbarkeit], [score].
@@ -19,8 +19,10 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
+from urllib.parse import urlsplit
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from pathlib import Path
@@ -178,6 +180,26 @@ def p_indexierungsstatus(crawl, insp, konfig) -> dict:
     return _pruefung("indexierungsstatus", "indexierung", name, "bestanden", befund)
 
 
+def _schweizer_zeit(text: str | None) -> datetime | None:
+    """ISO-Zeit (auch mit Z oder Zeitzone) → Schweizer Zeit ohne Zeitzone; None, wenn nicht lesbar."""
+    if not text:
+        return None
+    try:
+        t = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if t.tzinfo is not None:
+        from zoneinfo import ZoneInfo
+        t = t.astimezone(ZoneInfo(settings.TIMEZONE)).replace(tzinfo=None)
+    return t
+
+
+def sitemap_gelesen(gsc_sitemaps) -> datetime | None:
+    """Seit 0.43: wann Google die Sitemap zuletzt gelesen hat (lastDownloaded, spätester Wert), in Schweizer Zeit."""
+    zeiten = [t for t in (_schweizer_zeit(s.get("geladen")) for s in gsc_sitemaps or []) if t]
+    return max(zeiten) if zeiten else None
+
+
 def p_sitemap_erreichbar(crawl, gsc_sitemaps) -> dict:
     name = "Sitemap erreichbar"
     if not crawl:
@@ -192,6 +214,9 @@ def p_sitemap_erreichbar(crawl, gsc_sitemaps) -> dict:
     warn_gsc = sum(s.get("warnungen") or 0 for s in gsc_sitemaps)
     if gsc_sitemaps:
         befund += f"; Search Console: {fehler_gsc} Fehler, {warn_gsc} Warnungen"
+        gelesen = sitemap_gelesen(gsc_sitemaps)
+        if gelesen:
+            befund += f", von Google zuletzt gelesen am {gelesen:%d.%m.%Y}"
     if fehler_gsc:
         probleme.append(_problem("Sitemap", "hoch", crawl["sitemaps"][0]["url"], f"Search Console meldet {fehler_gsc} Fehler",
                                  "sitemap_gsc"))
@@ -206,7 +231,27 @@ def p_sitemap_erreichbar(crawl, gsc_sitemaps) -> dict:
     return _pruefung("sitemap_erreichbar", "indexierung", name, "bestanden", befund)
 
 
-def p_sitemap_inhalt(crawl) -> dict:
+def lastmod_befunde(crawl, vorher: dict | None) -> list[dict]:
+    """Seit 0.43: `lastmod` in der Zukunft (später als der Crawler-Lauf) oder fehlend bei einer Adresse, die schon im
+    vorigen Crawler-Lauf in der Sitemap stand (neue Adressen bekommen ihren Wert erst mit dem nächsten Messlauf)."""
+    angaben = crawl.get("sitemap_angaben") or {}
+    lauf = _schweizer_zeit(crawl.get("zeit"))
+    frueher = set((vorher or {}).get("sitemap_urls", []))
+    out = []
+    for u in crawl.get("sitemap_urls", []):
+        lm = (angaben.get(u) or {}).get("lastmod")
+        if lm:
+            t = _schweizer_zeit(lm if "T" in lm else lm + "T00:00:00")
+            if t is None:
+                out.append(_problem("Sitemap", "niedrig", u, f"lastmod nicht lesbar ({lm})", "sitemap_lastmod"))
+            elif lauf is not None and t > lauf:
+                out.append(_problem("Sitemap", "niedrig", u, f"lastmod in der Zukunft ({lm})", "sitemap_lastmod"))
+        elif u in frueher:
+            out.append(_problem("Sitemap", "niedrig", u, "lastmod fehlt", "sitemap_lastmod"))
+    return out
+
+
+def p_sitemap_inhalt(crawl, vorher: dict | None = None) -> dict:
     name = "Sitemap-Inhalt"
     if not crawl:
         return _pruefung("sitemap_inhalt", "indexierung", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
@@ -228,6 +273,7 @@ def p_sitemap_inhalt(crawl) -> dict:
     for u, s in _indexierbar(crawl).items():
         if not s.get("in_sitemap") and s.get("canonical") in (None, u) and s.get("art") != "cookie":
             warn.append(_problem("Sitemap", "mittel", u, "indexierbar, fehlt aber in der Sitemap", "sitemap_fehlt"))
+    lm = lastmod_befunde(crawl, vorher) if crawl.get("sitemap_angaben") is not None else []
     teile = []
     if fehler:
         teile.append(f"{len(fehler)} Adresse(n) mit Fehler")
@@ -236,6 +282,9 @@ def p_sitemap_inhalt(crawl) -> dict:
         teile.append(f"{zahl(n_fehlt)} indexierbare Seite(n) fehlen")
     if len(warn) - n_fehlt:
         teile.append(f"{zahl(len(warn) - n_fehlt)} Adresse(n) mit Weiterleitung, noindex oder fremdem Canonical")
+    if lm:
+        teile.append(f"{zahl(len(lm))} Adresse(n) mit fehlendem oder unplausiblem lastmod")
+    warn += lm
     befund = "; ".join(teile) or f"Alle {zahl(len(crawl.get('sitemap_urls', [])))} Adressen in Ordnung"
     status = "fehler" if fehler else ("warnung" if warn else "bestanden")
     return _pruefung("sitemap_inhalt", "indexierung", name, status, befund, [p["url"] for p in fehler + warn],
@@ -302,6 +351,68 @@ def p_canonical(crawl, insp, konfig) -> dict:
         teile.append(f"{len(google)}× wählt Google eine andere Adresse")
     befund = "; ".join(teile) or f"Alle {zahl(len(seiten))} indexierbaren Seiten verweisen auf sich selbst"
     return _pruefung("canonical", "indexierung", name, status, befund, [p["url"] for p in alle_probleme], alle_probleme)
+
+
+SPRACHCODE = re.compile(r"^(x-default|[a-z]{2,3}(-[a-z0-9]{2,8})?)$")
+
+
+def p_hreflang(crawl, konfig) -> dict:
+    """Seit 0.43 (Prüfung 21): Sprachverweise der indexierbaren Seiten im Kopf und in der Sitemap. Google verwirft
+    Angaben ohne Rückverweis; Ziele, die der Crawler nicht besucht hat, werden nicht bewertet."""
+    name = "hreflang"
+    if not crawl:
+        return _pruefung("hreflang", "indexierung", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
+    pflicht = [c.lower() for c in konfig.get("hreflang", {}).get("sprachen", ["de", "en", "x-default"])]
+    seiten = _indexierbar(crawl)
+    alle = _verlinkt(crawl)
+    angaben = crawl.get("sitemap_angaben") or {}
+    fehler, warn = [], []
+    for u, s in seiten.items():
+        hl = {k.lower(): v for k, v in (s.get("hreflang") or {}).items()}
+        fehlt = [c for c in pflicht if c not in hl]
+        if fehlt:
+            warn.append(_problem("hreflang", "mittel", u, "fehlt: " + ", ".join(fehlt), "hreflang_unvollstaendig"))
+        falsch = [c for c in hl if not SPRACHCODE.match(c)]
+        if falsch:
+            warn.append(_problem("hreflang", "mittel", u, "ungültiger Sprachcode: " + ", ".join(falsch),
+                                 "hreflang_unvollstaendig"))
+        if hl and u not in hl.values():
+            warn.append(_problem("hreflang", "mittel", u, "kein Verweis auf die Seite selbst", "hreflang_unvollstaendig"))
+        sm = (angaben.get(u) or {}).get("hreflang")
+        if sm and hl and {k.lower(): v for k, v in sm.items()} != hl:          # ohne Angaben in der Sitemap: nichts
+            warn.append(_problem("hreflang", "mittel", u, "Kopf und Sitemap nennen verschiedene Ziele",
+                                 "hreflang_unvollstaendig"))
+        for code, ziel in sorted(hl.items()):
+            if ziel == u:
+                continue
+            z = alle.get(ziel)
+            if z is None:
+                continue                                   # nicht besucht: nicht bewerten
+            if _fehlerstatus(z):
+                fehler.append(_problem("hreflang", "hoch", u, f"Ziel „{code}“ {ziel}: {_status_text(z)}", "hreflang_ziel"))
+            elif z.get("kette"):
+                warn.append(_problem("hreflang", "mittel", u, f"Ziel „{code}“ {ziel} leitet weiter", "hreflang_ziel"))
+            elif z.get("noindex"):
+                warn.append(_problem("hreflang", "mittel", u, f"Ziel „{code}“ {ziel} ist noindex", "hreflang_ziel"))
+            elif z.get("canonical") and z["canonical"] != ziel:
+                warn.append(_problem("hreflang", "mittel", u, f"Ziel „{code}“ {ziel} hat einen fremden Canonical",
+                                     "hreflang_ziel"))
+            elif code != "x-default" and z.get("status") == 200 and z.get("hreflang") is not None \
+                    and u not in {v for v in z["hreflang"].values()}:
+                fehler.append(_problem("hreflang", "hoch", u, f"Rückverweis fehlt: {ziel} („{code}“) nennt diese Seite "
+                                       "nicht", "hreflang_rueckverweis"))
+    teile = []
+    n_rueck = sum(1 for p in fehler if p.get("regel") == "hreflang_rueckverweis")
+    if n_rueck:
+        teile.append(f"{zahl(n_rueck)}× fehlt der Rückverweis")
+    if len(fehler) - n_rueck:
+        teile.append(f"{zahl(len(fehler) - n_rueck)} Ziel(e) nicht erreichbar")
+    if warn:
+        teile.append(f"{zahl(len({p['url'] for p in warn}))} Seite(n) mit unvollständigen oder unpassenden Angaben")
+    befund = "; ".join(teile) or (f"Alle {zahl(len(seiten))} indexierbaren Seiten verweisen gegenseitig auf ihre "
+                                  "Sprachfassungen")
+    status = "fehler" if fehler else ("warnung" if warn else "bestanden")
+    return _pruefung("hreflang", "indexierung", name, status, befund, [p["url"] for p in fehler + warn], fehler + warn)
 
 
 # --- Technik ----------------------------------------------------------------------------------------------------
@@ -461,6 +572,114 @@ def p_onpage(crawl, konfig) -> list[dict]:
         _onp("alt", "Alt-Texte", crawl, befunde, None, ["alt"], "mit Bildern ohne Alt-Text", "Alle Bilder beschrieben"),
     ]
     return out
+
+
+PFLICHTFELDER = {"Organization": ("name", "url"), "WebSite": ("name", "url"), "WebPage": ("name", "url"),
+                 "ContactPage": ("name", "url")}
+
+
+def _typen(obj: dict) -> set[str]:
+    t = obj.get("@type")
+    return {t} if isinstance(t, str) else {x for x in t if isinstance(x, str)} if isinstance(t, list) else set()
+
+
+def jsonld_objekte(bloecke: list[dict]) -> list[dict]:
+    """Alle Objekte der lesbaren JSON-LD-Blöcke einer Seite (auch in @graph und Listen)."""
+    out = []
+    for b in bloecke or []:
+        d = b.get("daten") if b.get("ok") else None
+        stapel = d if isinstance(d, list) else [d]
+        for x in stapel:
+            if isinstance(x, dict):
+                if isinstance(x.get("@graph"), list):
+                    out += [g for g in x["@graph"] if isinstance(g, dict)]
+                else:
+                    out.append(x)
+    return out
+
+
+def _erwartet(art: str | None, konfig) -> list[str]:
+    k = konfig.get("strukturierte_daten", {})
+    return list(k.get(art or "", k.get("standard", ["BreadcrumbList", "WebPage"])))
+
+
+def _eigene_domain(url, domain: str) -> bool:
+    return isinstance(url, str) and urlsplit(url).netloc == urlsplit(domain).netloc
+
+
+def jsonld_befunde(u: str, s: dict, konfig) -> tuple[list[dict], list[dict]]:
+    """(Fehler, Warnungen) des eigenen Crawlers für eine Seite."""
+    domain = konfig["domain"]
+    bloecke = s.get("jsonld")
+    if bloecke is None:                                   # Crawl vor 0.43: nicht bewerten
+        return [], []
+    fehler = [_problem("Strukturierte Daten", "hoch", u, f"JSON-LD nicht lesbar: {b.get('fehler')}", "jsonld_ungueltig")
+              for b in bloecke if not b.get("ok")]
+    warn = []
+    objekte = jsonld_objekte(bloecke)
+    vorhanden = set().union(*(_typen(o) for o in objekte)) if objekte else set()
+    fehlt = [t for t in _erwartet(s.get("art"), konfig) if t not in vorhanden]
+    if fehlt:
+        warn.append(_problem("Strukturierte Daten", "mittel", u, "erwarteter Typ fehlt: " + ", ".join(fehlt), "jsonld_typ"))
+    for o in objekte:
+        typen = _typen(o)
+        for t in sorted(typen & set(PFLICHTFELDER)):
+            leer = [f for f in PFLICHTFELDER[t] if not o.get(f)]
+            if leer:
+                warn.append(_problem("Strukturierte Daten", "mittel", u, f"{t}: Pflichtfeld fehlt ({', '.join(leer)})",
+                                     "jsonld_angaben"))
+            if o.get("url") and not _eigene_domain(o["url"], domain):
+                warn.append(_problem("Strukturierte Daten", "mittel", u, f"{t}: url nicht auf der eigenen Domain",
+                                     "jsonld_angaben"))
+        if "BreadcrumbList" in typen:
+            punkte = o.get("itemListElement") if isinstance(o.get("itemListElement"), list) else []
+            if not punkte:
+                warn.append(_problem("Strukturierte Daten", "mittel", u, "BreadcrumbList ohne Einträge", "jsonld_angaben"))
+                continue
+            unvollstaendig = [i for i in punkte if not isinstance(i, dict) or not all(i.get(f) for f in ("position", "name", "item"))]
+            if unvollstaendig:
+                warn.append(_problem("Strukturierte Daten", "mittel", u,
+                                     "BreadcrumbList: Eintrag ohne position, name oder item", "jsonld_angaben"))
+            fremd = [i for i in punkte if isinstance(i, dict) and i.get("item") and not _eigene_domain(i["item"], domain)]
+            if fremd:
+                warn.append(_problem("Strukturierte Daten", "mittel", u, "BreadcrumbList: item nicht auf der eigenen Domain",
+                                     "jsonld_angaben"))
+            letzter = punkte[-1].get("item") if isinstance(punkte[-1], dict) else None
+            if letzter and letzter != (s.get("canonical") or u):
+                warn.append(_problem("Strukturierte Daten", "mittel", u,
+                                     f"letzter Navigationspunkt {letzter} ist nicht die Seite selbst", "jsonld_angaben"))
+    return fehler, warn
+
+
+def p_strukturierte_daten(crawl, insp, konfig) -> dict:
+    """Seit 0.43 (Prüfung 22): JSON-LD der indexierbaren Seiten (eigener Crawler) und das Ergebnis der
+    Rich-Results-Prüfung von Google (aus der URL-Prüfung, kein zusätzlicher Aufruf)."""
+    name = "Strukturierte Daten"
+    if not crawl:
+        return _pruefung("strukturierte_daten", "onpage", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
+    seiten = _indexierbar(crawl)
+    fehler, warn = [], []
+    google_geprueft = 0
+    for u, s in seiten.items():
+        f, w = jsonld_befunde(u, s, konfig)
+        fehler += f
+        warn += w
+        rich = (insp.get(u) or {}).get("rich")
+        if rich:
+            google_geprueft += 1
+            fehler += [_problem("Strukturierte Daten", "hoch", u, f"Google: {t}", "jsonld_google") for t in rich.get("fehler", [])]
+            warn += [_problem("Strukturierte Daten", "mittel", u, f"Google: {t}", "jsonld_google")
+                     for t in rich.get("warnungen", [])]
+    teile = []
+    if fehler:
+        teile.append(f"{zahl(len({p['url'] for p in fehler}))} Seite(n) mit Fehlern")
+    if warn:
+        teile.append(f"{zahl(len({p['url'] for p in warn}))} Seite(n) mit fehlenden oder unpassenden Angaben")
+    befund = "; ".join(teile) or f"Alle {zahl(len(seiten))} indexierbaren Seiten mit gültigen strukturierten Daten"
+    befund += (f"; Google: {zahl(google_geprueft)} Seite(n) geprüft" if google_geprueft
+               else "; Google: noch keine Angaben (folgen mit der nächsten Indexierungsprüfung)")
+    status = "fehler" if fehler else ("warnung" if warn else "bestanden")
+    return _pruefung("strukturierte_daten", "onpage", name, status, befund, [p["url"] for p in fehler + warn], fehler + warn)
 
 
 # --- Performance ------------------------------------------------------------------------------------------------
@@ -702,9 +921,11 @@ def erstellen(db, konfig: dict, jetzt: datetime, laeufe: list[dict] | None = Non
     psi = speicher.pagespeed_letzter_lauf(db)
     gsc_sm = speicher.gsc_sitemaps_letzte(db)
     suche = suchleistung(db, speicher)
-    pr = [p_indexierungsstatus(crawl, insp, konfig), p_sitemap_erreichbar(crawl, gsc_sm), p_sitemap_inhalt(crawl),
-          p_robots(crawl), p_canonical(crawl, insp, konfig), p_http_status(crawl), p_links(crawl),
-          p_weiterleitungen(crawl), p_verwaist(crawl), *p_onpage(crawl, konfig), p_https(crawl, konfig),
+    vorher = speicher.vorletzter_crawl(db) if crawl else None
+    pr = [p_indexierungsstatus(crawl, insp, konfig), p_sitemap_erreichbar(crawl, gsc_sm), p_sitemap_inhalt(crawl, vorher),
+          p_robots(crawl), p_canonical(crawl, insp, konfig), p_hreflang(crawl, konfig), p_http_status(crawl),
+          p_links(crawl), p_weiterleitungen(crawl), p_verwaist(crawl), *p_onpage(crawl, konfig),
+          p_strukturierte_daten(crawl, insp, konfig), p_https(crawl, konfig),
           p_mobil(crawl, psi), p_pagespeed(psi, konfig), p_cwv(psi, konfig), *p_sichtbarkeit(suche, konfig)]
     sc = score(pr, konfig)
     hist = speicher.wochen(db, 12)
@@ -736,6 +957,7 @@ def erstellen(db, konfig: dict, jetzt: datetime, laeufe: list[dict] | None = Non
     bericht = {
         "version": 1, "zeit": jetzt.isoformat(timespec="seconds"), "domain": konfig["domain"],
         "crawl_zeit": (crawl or {}).get("zeit"), "crawl_abgebrochen": (crawl or {}).get("abgebrochen"),
+        "sitemap_google": (lambda t: t.isoformat(timespec="minutes") if t else None)(sitemap_gelesen(gsc_sm)),
         "score": sc,
         "pruefungen": pr,
         "zusammenfassung": {k: sum(1 for p in pr if p["status"] == k and p["bereich"] in SCORE_BEREICHE)

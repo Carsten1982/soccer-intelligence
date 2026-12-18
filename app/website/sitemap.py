@@ -8,6 +8,8 @@
   Seite und Sitemap nie auseinanderlaufen. Nicht enthalten: Cookie-Einstellungen, 404, alle noindex-Seiten.
 - Vor dem Livegang (index_ab leer) enthalten die Teile je Liga und Saison darum keine Einträge. Seit 0.27 (Livegang)
   stehen im Teil der laufenden Saison alle begonnenen Spieltage (Archiv), in früheren Saisons keine Archivseiten.
+- Seit 0.43 mit `lastmod` je Eintrag (gemessen, lastmod.py) und je Teil im Index (spätester Eintrag des Teils). Kennt
+  die Datei import/seo/lastmod.json eine Adresse nicht, bleibt der Eintrag ohne `lastmod`.
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ from html import escape
 
 from . import adressen as A
 from . import einstellungen as W
+from . import lastmod as LM
 from . import seo
 
 XMLNS = ('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
@@ -29,15 +32,18 @@ def robots() -> str:
     return f"User-agent: *\nAllow: /\n\nSitemap: {W.DOMAIN}/sitemap.xml\n"
 
 
-def _url(ziel: A.Ziel) -> str:
-    """Ein Eintrag je Sprachfassung mit Verweisen auf alle Fassungen und x-default."""
+def _url(ziel: A.Ziel, lastmod: dict | None = None) -> str:
+    """Ein Eintrag je Sprachfassung mit Verweisen auf alle Fassungen und x-default; seit 0.43 mit `lastmod`, wenn
+    bekannt."""
     zeilen = []
     for lang in W.SPRACHEN:
         loc = W.DOMAIN + A.pfad(ziel.in_sprache(lang))
+        lm = ((lastmod or {}).get(loc) or {}).get("lastmod")
         links = "".join(f'<xhtml:link rel="alternate" hreflang="{x}" href="{escape(W.DOMAIN + A.pfad(ziel.in_sprache(x)))}"/>'
                         for x in W.SPRACHEN)
         links += f'<xhtml:link rel="alternate" hreflang="x-default" href="{escape(W.DOMAIN + A.pfad(ziel.in_sprache(W.SPRACHE)))}"/>'
-        zeilen.append(f"<url><loc>{escape(loc)}</loc>{links}</url>")
+        zeilen.append(f"<url><loc>{escape(loc)}</loc>" + (f"<lastmod>{escape(lm)}</lastmod>" if lm else "")
+                      + f"{links}</url>")
     return "".join(zeilen)
 
 
@@ -57,22 +63,35 @@ def _teile(daten) -> list[str]:
 
 def sitemap(rest: str, daten) -> str | None:
     """XML zu /sitemap.xml oder /sitemaps/<teil>.xml; None, wenn es den Teil nicht gibt."""
+    import_dir = getattr(daten, "import_dir", None)
     if rest == "/sitemap.xml":
         teile = ["seiten", *_teile(daten)]
-        eintraege = "".join(f"<sitemap><loc>{W.DOMAIN}/sitemaps/{t}.xml</loc></sitemap>" for t in teile)
+        je = LM.je_teil(import_dir) if import_dir else {}
+        eintraege = "".join(f"<sitemap><loc>{W.DOMAIN}/sitemaps/{t}.xml</loc>"
+                            + (f"<lastmod>{escape(je[t])}</lastmod>" if t in je else "") + "</sitemap>" for t in teile)
         return ('<?xml version="1.0" encoding="UTF-8"?>\n'
                 f'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{eintraege}</sitemapindex>\n')
     name = rest.removeprefix("/sitemaps/").removesuffix(".xml")
+    lastmod = LM.adressen(import_dir) if import_dir else {}
     if name == "seiten":
-        ziele = [A.Ziel(art) for art in SEITEN] + [A.Ziel("spieltag", liga=lg.slug) for lg in W.LIGEN]
-        return _urlset(ziele)
+        return _urlset(_seiten(), lastmod)
     if name not in _teile(daten):
         return None
-    return _urlset(_liga_saison(name, daten))
+    return _urlset(_liga_saison(name, daten), lastmod)
 
 
-def _urlset(ziele: list[A.Ziel]) -> str:
-    return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset {XMLNS}>' + "".join(_url(z) for z in ziele) + "</urlset>\n"
+def _seiten() -> list[A.Ziel]:
+    return [A.Ziel(art) for art in SEITEN] + [A.Ziel("spieltag", liga=lg.slug) for lg in W.LIGEN]
+
+
+def ziele_je_teil(daten) -> dict[str, list[A.Ziel]]:
+    """Alle Einträge der Sitemap je Teil (deutsche Fassung; seit 0.43 für lastmod.py)."""
+    return {"seiten": _seiten(), **{t: _liga_saison(t, daten) for t in _teile(daten)}}
+
+
+def _urlset(ziele: list[A.Ziel], lastmod: dict | None = None) -> str:
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset {XMLNS}>' + "".join(_url(z, lastmod) for z in ziele)
+            + "</urlset>\n")
 
 
 def _liga_saison(name: str, daten) -> list[A.Ziel]:

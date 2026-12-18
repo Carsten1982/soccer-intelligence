@@ -131,10 +131,10 @@ def test_s3_uebersicht_werte(dienst, agent):  # noqa: F811
     dienst.import_dir = agent
     html = _html(dienst, DE)
     b = json.loads((SE.ordner(agent) / SE.BERICHT).read_text(encoding="utf-8"))
-    assert b["score"]["gesamt"] == 60
-    assert '<div class="sq-ring-zahl"><b>60</b>' in html and 'stroke-dasharray="203.57 339.29"' in html
-    assert "Noch 25 Punkte bis zum Zielwert 85." in html and "qm-85" in html
-    assert html.count('class="sq-pruefung"') == 20                              # alle 20 Prüfungen
+    assert b["score"]["gesamt"] == 63
+    assert '<div class="sq-ring-zahl"><b>63</b>' in html and 'stroke-dasharray="213.75 339.29"' in html
+    assert "Noch 22 Punkte bis zum Zielwert 85." in html and "qm-85" in html
+    assert html.count('class="sq-pruefung"') == 22                              # alle 22 Prüfungen (seit 0.43)
     assert "Sichtbarkeit" in html and "nicht im Score" in html
     assert html.count('class="sq-rec"') == 5                                     # wichtigste fünf Empfehlungen
     assert "18 offen, davon 2 mit hoher Priorität." in html
@@ -244,7 +244,7 @@ def test_s7_englische_pruefungsnamen(agent):
     b = json.loads((SE.ordner(agent) / SE.BERICHT).read_text(encoding="utf-8"))
     for p in b["pruefungen"]:
         assert t(f"showcase.seo.pr_{p['id']}", "de") == p["name"]
-        assert t(f"showcase.seo.pr_{p['id']}", "en") != p["name"] or p["id"] in ("robots", "cwv")
+        assert t(f"showcase.seo.pr_{p['id']}", "en") != p["name"] or p["id"] in ("robots", "cwv", "hreflang")
 
 
 def test_s7_gruende_englisch():

@@ -169,18 +169,18 @@ def test_c2_crawler_abbruch_nach_hoechstzahl(konfig):
 # --- Prüfungen und Score -----------------------------------------------------------------------------------------------
 
 ERWARTET = {"indexierungsstatus": "nicht_geprueft", "sitemap_erreichbar": "bestanden", "sitemap_inhalt": "warnung",
-            "robots": "bestanden", "canonical": "bestanden", "http_status": "fehler", "links": "fehler",
+            "robots": "bestanden", "canonical": "bestanden", "hreflang": "bestanden", "strukturierte_daten": "bestanden", "http_status": "fehler", "links": "fehler",
             "weiterleitungen": "fehler", "verwaist": "warnung", "title": "warnung", "description": "fehler",
             "dubletten": "warnung", "h1": "warnung", "alt": "warnung", "https": "bestanden", "mobil": "bestanden",
             "pagespeed": "nicht_geprueft", "cwv": "nicht_geprueft", "klicktrend": "nicht_geprueft",
             "ctr": "nicht_geprueft"}
 
 
-def test_p1_zwanzig_pruefungen(gecrawlt):
+def test_p1_alle_pruefungen(gecrawlt):
     _, b = gecrawlt
     assert {p["id"]: p["status"] for p in b["pruefungen"]} == ERWARTET
-    assert len(b["pruefungen"]) == 20
-    assert sum(1 for p in b["pruefungen"] if p["bereich"] in P.SCORE_BEREICHE) == 18    # A4: Sichtbarkeit nicht im Score
+    assert len(b["pruefungen"]) == 22                                         # seit 0.43 (bis 0.42: 20)
+    assert sum(1 for p in b["pruefungen"] if p["bereich"] in P.SCORE_BEREICHE) == 20    # A4: Sichtbarkeit nicht im Score
     pr = {p["id"]: p for p in b["pruefungen"]}
     assert pr["sitemap_inhalt"]["urls"] == [f"{D}/de/kontakt/", f"{D}/de/spiel/bundesliga/c-d-2/"]
     assert pr["verwaist"]["urls"] == [f"{D}/de/kontakt/", f"{D}/de/spiel/bundesliga/verwaist-9/"]
@@ -189,13 +189,14 @@ def test_p1_zwanzig_pruefungen(gecrawlt):
 
 
 def test_p2_score_bericht(gecrawlt):
-    """Indexierung (100+50+100+100)/4 = 87,5 → 88; Technik (0+0+0+50)/4 = 12,5 → 13 (kaufmännisch, nicht 12);
-    OnPage (50+0+50+50+50)/5 = 40; Performance 100. Gesamt aus den ungerundeten Teilwerten: 240/4 = 60."""
+    """Seit 0.43 (hreflang und strukturierte Daten bestanden): Indexierung (100+50+100+100+100)/5 = 90; Technik
+    (0+0+0+50)/4 = 12,5 → 13 (kaufmännisch, nicht 12); OnPage (50+0+50+50+50+100)/6 = 50; Performance 100. Gesamt
+    aus den ungerundeten Teilwerten: 252,5/4 = 63,125 → 63 (bis 0.42: 88/13/40/100, Gesamt 60)."""
     _, b = gecrawlt
     sc = b["score"]
-    assert sc["teilwerte"] == {"indexierung": 88, "technik": 13, "onpage": 40, "performance": 100}
-    assert (sc["gesamt"], sc["einstufung"], sc["bis_ziel"], sc["bewertet"]) == (60, "handlungsbedarf", 25, 15)
-    assert b["zusammenfassung"] == {"fehler": 4, "warnung": 6, "bestanden": 5, "nicht_geprueft": 3}
+    assert sc["teilwerte"] == {"indexierung": 90, "technik": 13, "onpage": 50, "performance": 100}
+    assert (sc["gesamt"], sc["einstufung"], sc["bis_ziel"], sc["bewertet"]) == (63, "handlungsbedarf", 22, 17)
+    assert b["zusammenfassung"] == {"fehler": 4, "warnung": 6, "bestanden": 7, "nicht_geprueft": 3}
     k = b["kennzahlen"]
     assert (k["gepruefte_urls"], k["beabsichtigt"], k["noch_nicht_geprueft"]) == (9, 1, 8)
     assert b["technik"]["arten"]["Fehler 404"] == 1 and b["technik"]["arten"]["Weiterleitungskette"] == 1
@@ -528,11 +529,11 @@ def test_z6_bericht_woche_und_vorwoche(gecrawlt, konfig):
     ordner, _ = gecrawlt
     mo = datetime(2026, 12, 14, 5, 45)
     ok, meldung = L.ausfuehren("bericht", ordner, mo, True, protokoll=_still, uhr=lambda: mo)
-    assert ok and meldung == "Woche 2026-W51: Score 60"
+    assert ok and meldung == "Woche 2026-W51: Score 63"
     naechster = datetime(2026, 12, 21, 5, 45)
     ok, _ = L.ausfuehren("bericht", ordner, naechster, True, protokoll=_still, uhr=lambda: naechster)
     sc = stand.laden(ordner)["score"]
-    assert (sc["vorwoche"], sc["veraenderung"]) == (60, 0)
+    assert (sc["vorwoche"], sc["veraenderung"]) == (63, 0)
     assert [w["woche"] for w in sc["verlauf"]] == ["2026-W51", "2026-W52"]
 
 
@@ -541,13 +542,13 @@ def test_z6_bericht_woche_und_vorwoche(gecrawlt, konfig):
 def test_m1_statusmail(gecrawlt, tmp_path):
     ordner, b = gecrawlt
     assert stand.statusmail_zeilen(ordner) == [
-        "- Qualitätsscore 60 (Mit Handlungsbedarf)", "- Prüfungen: 4 Fehler · 6 Warnungen · 5 Bestanden · 3 nicht geprüft",
+        "- Qualitätsscore 63 (Mit Handlungsbedarf)", "- Prüfungen: 4 Fehler · 6 Warnungen · 7 Bestanden · 3 nicht geprüft",
         "- Alle Läufe in Ordnung (Crawler zuletzt 13.12. 01:00)."]
     b["laeufe"][1].update(ok=False, letzter="2026-12-13T02:01:00", ergebnis="PageSpeed: Schlüssel fehlt")
-    b["score"].update(vorwoche=64, veraenderung=-4)
+    b["score"].update(vorwoche=67, veraenderung=-4)
     P.schreiben(SE.ordner(ordner) / SE.BERICHT, b)
     zeilen = stand.statusmail_zeilen(ordner)
-    assert zeilen[0] == "- Qualitätsscore 60 (Mit Handlungsbedarf), −4 gegenüber Vorwoche"
+    assert zeilen[0] == "- Qualitätsscore 63 (Mit Handlungsbedarf), −4 gegenüber Vorwoche"
     assert zeilen[2] == "- Fehlgeschlagen: PageSpeed Insights (13.12. 02:01): PageSpeed: Schlüssel fehlt"
     text, ok = stand.kurz(ordner)
     assert not ok and "fehlgeschlagen: PageSpeed Insights" in text
@@ -555,16 +556,16 @@ def test_m1_statusmail(gecrawlt, tmp_path):
     assert stand.kurz(leer) == ("SEO-Agent: noch keine Ergebnisse", True)
     from betrieb import status
     _, mail = status.text(ordner, ordner, ordner / "backup", datetime(2026, 12, 14, 6, 0))
-    assert "SEO-AGENT\n- Qualitätsscore 60" in mail
+    assert "SEO-AGENT\n- Qualitätsscore 63" in mail
 
 
 def test_m2_dashboard_reiter(gecrawlt):
     from views import datenimport
     from views import seo_agent as V
     ordner, b = gecrawlt
-    assert 'class="di-wn">60 · Mit Handlungsbedarf' in V.score_box(b) and "noch 25" in V.score_box(b)
+    assert 'class="di-wn">63 · Mit Handlungsbedarf' in V.score_box(b) and "noch 22" in V.score_box(b)
     t = V.pruefungen_tabelle(b)
-    assert t.count("<tr>") == 21 and "Google-Suchleistung (nicht im Score)" in t
+    assert t.count("<tr>") == 23 and "Google-Suchleistung (nicht im Score)" in t
     assert '<span class="di-tag t-r">Fehler</span>' in t and f'href="{D}/de/kaputt/"' in t
     assert V.laeufe_tabelle(b).count("noch kein Lauf") == 4
     assert "Fehler 404: 1" in V.technik_html(b) and "Mehrere H1" in V.onpage_html(b)
@@ -572,7 +573,7 @@ def test_m2_dashboard_reiter(gecrawlt):
     assert "Durch" not in V.indexierung_html(b) and "noindex (beabsichtigt)" in V.indexierung_html(b)
     b["crawl_abgebrochen"] = "Höchstzahl 6000 Seiten erreicht"
     assert "abgebrochen" in V.stand_zeile(b)
-    assert "SEO-Agent: Qualitätsscore 60" in datenimport.seo_zeile(ordner)
+    assert "SEO-Agent: Qualitätsscore 63" in datenimport.seo_zeile(ordner)
     app = (ROOT / "app/app.py").read_text(encoding="utf-8")
     nav = app[app.index("st.navigation(["):]
     assert nav.index('PAGES["datenimport"]') < nav.index('PAGES["seo_agent"]')

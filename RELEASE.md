@@ -1,29 +1,30 @@
-# Release: Version 0.42 – SEO-Agent: Showcase-Seite
+# Release: Version 0.43 – lastmod in der Sitemap, Prüfungen hreflang und strukturierte Daten
 
-**Stand:** 17.12.2026 · Version 0.42 · freigegeben von Carsten 17.12.2026 („0.42 freigeben“, mit Chip „Im Betrieb“
-und öffentlichen Suchbegriffen)
-(Einzelheiten: `docs/10_SEO_Agent.md`, Abschnitte 9.3, 11 und 12; Methodik: `docs/08_Website.md`, Release_26)
+**Stand:** 18.12.2026 · Version 0.43 · freigegeben von Carsten 18.12.2026 („Variante B freigeben“, „0.43 freigeben“
+mit den drei Empfehlungen)
+(Einzelheiten: lastmod `docs/08_Website.md`, Abschnitte 4.2 und 10; Prüfungen `docs/10_SEO_Agent.md`, Abschnitte 5, 6
+und 14)
 
-**Commit:** Version 0.42: SEO-Agent Teil 3 – öffentliche Showcase-Seite (DE/EN), Karte 03 verlinkt, Methodik-Text nach Release_26
+**Commit:** Version 0.43: lastmod in der Sitemap (Fingerabdruck), SEO-Agent mit Prüfungen hreflang und strukturierte Daten
 
 ## Was ändert sich?
 
-- **Neue Showcase-Seite „SEO-Agent“** unter `/showcase/ki-automation/seo-agent` (Englisch
-  `/en/showcase/ai-automation/seo-agent`), nach dem Entwurf des Design-Chats (Release_25): links das dunkelgrüne
-  „SEO-Control-Center“ mit 7 Bereichen, in der Mitte der Bereich, rechts auf Klick die Details einer URL.
-- **Echte Daten, nur lesend:** dieselben Zahlen wie im internen Reiter (letzter Bericht des Agenten). Die Seite ändert
-  nichts; den Status setzt du weiter nur im Dashboard. **Deine Notizen und Fehlertexte erscheinen nie.**
-- **Ohne JavaScript:** Bereiche, Filter, Zeitraum (7/28/90 Tage), Blättern (50 Zeilen) und Detailspalte sind Links.
-- **Ehrlicher Hinweis** im Kopf: „Technisches SEO-Monitoring mit Daten von Google: Es misst Fehlerfreiheit und
-  Indexierung, nicht Rankings.“
-- **Karte 03** auf der Seite „KI & Automatisierung“ ist jetzt klickbar, Chip „● Im Betrieb“.
-- **Methodik (Release_26):** Unter „Wann gilt ein Wert als auffällig?“ ist der zweite Satz gestrichen (Deutsch und
-  Englisch). Der Live-Text enthielt bereits den Zusatz „in welcher Liga“ – mit dem ganzen Satz ist der offene Punkt aus
-  Release_24 hinfällig.
-- **Zur Freigabe (A21):** die englischen Texte der Seite (`app/website/texte/en.json`, Abschnitt `showcase.seo`) und
-  die englischen Regeltexte der Empfehlungen – sie sind jetzt auf der englischen Seite sichtbar.
-- **An den Design-Chat zu melden:** Abweichungen vom Entwurf (`docs/10_SEO_Agent.md`, Abschnitt 12), z. B. Chips statt
-  Knöpfe, kein „Zur Freigabe vormerken“, Sichtbarkeit ohne Zahl „nicht im Score“, Blättern statt langer Listen.
+- **`lastmod` in der Sitemap:** Jede Stunde, nach dem Schnappschuss-Lauf, erzeugt `soccer-import` alle Seiten der
+  Sitemap einmal und vergleicht einen Fingerabdruck ihres Hauptinhalts mit dem letzten Lauf. Hat sich etwas geändert
+  (neue Werte, „Gespielt“, Endstand, Korrektur, neuer Text), bekommt die Seite in der Sitemap das neue Datum. Reiner
+  Zeitablauf, Neustarts oder Releases ohne Textänderung ändern nichts. Speicher: `import/seo/lastmod.json`.
+- **Erster Lauf:** In der ersten vollen Stunde nach dem Einspielen bekommen alle Seiten dieses Datum (einmalig, danach
+  nur noch echte Änderungen). Bis dahin ist die Sitemap wie bisher, nur ohne `lastmod`.
+- **SEO-Agent – zwei neue Prüfungen** (22 statt 20):
+  - **21 „hreflang“** (Indexierung): verweisen deutsche und englische Fassung gegenseitig aufeinander, mit de, en und
+    x-default, auf erreichbare, indexierbare Ziele, gleich in Seite und Sitemap?
+  - **22 „Strukturierte Daten“** (OnPage): JSON-LD lesbar, erwartete Typen und Pflichtfelder da; dazu das Urteil von
+    Google (Rich Results) aus der Indexierungsprüfung – ohne zusätzliches Kontingent.
+  - **„Sitemap-Inhalt“** prüft zusätzlich `lastmod`; **„Sitemap erreichbar“** zeigt, wann Google die Sitemap zuletzt
+    gelesen hat.
+- **Score:** Der Sprung zur Vorwoche durch die zwei neuen Prüfungen wird nur vermerkt, nicht neu gerechnet (dein
+  Entscheid). Erwartet: beide bestehen, der Score steigt leicht oder bleibt.
+- **Zur Freigabe (A21):** englische Texte der 8 neuen Empfehlungsregeln (`app/seo_agent/empfehlungen.py`).
 
 ## Einspielen
 
@@ -32,33 +33,30 @@ bash /docker/football-dashboard/tools/einspielen.sh github
 ```
 
 (Am besten in `screen -S einspielen`, falls die Verbindung abreisst.) Keine neuen Schlüssel, keine Änderung an
-`.env` oder `docker-compose.yml`.
+`.env` oder `docker-compose.yml`. Die Datenbank des Agenten bekommt beim ersten Zugriff die Spalte `rich` (automatisch).
 
 ## Erwartungswerte
 
-- Alle Tests bestanden, keine Fehler (lokal 1075, ganze Suite wie auf GitHub; auf dem Server wie gewohnt etwas
-  weniger). Dashboard-Fusszeile: „Version 0.42 – SEO-Agent: Showcase-Seite“.
-- Zugangsprüfung wie bei 0.41: fünf Zeilen „… in Ordnung“.
-- Die Seite zeigt sofort den letzten Bericht (Score 73 aus deinem Lauf von Hand); nach den Läufen am 20./21.12.
-  erwartet rund 93.
+- Alle Tests bestanden, keine Fehler (lokal 1096, ganze Suite wie auf GitHub; auf dem Server wie gewohnt etwas
+  weniger). Dashboard-Fusszeile: „Version 0.43 – lastmod in der Sitemap, Prüfungen hreflang und strukturierte Daten“.
+- Zugangsprüfung wie bei 0.42: fünf Zeilen „… in Ordnung“.
+- Nach der nächsten vollen Stunde im Protokoll von `soccer-import` eine Zeile
+  „lastmod: … Adressen, … geändert, 0 entfernt (… s)“ – beim ersten Lauf „geändert“ = Anzahl Adressen. Die Dauer bitte
+  notieren (Schätzung: unter einer Minute).
+- Bis zum Crawler-Lauf am Sonntag zeigt der Reiter „SEO-Agent“ die neuen Prüfungen als „Nicht geprüft“ bzw. mit dem
+  alten Crawl; die Rich-Results-Angaben von Google kommen mit der Indexierungsprüfung am 20./21.12.
 
 ## Im Browser prüfen
 
-1. `https://soccer-intelligence.com/showcase/ki-automation` → Karte **03 „SEO & Website Quality Agent“** zeigt
-   „● Im Betrieb“ und einen Pfeil; Klick öffnet die neue Seite.
-2. **SEO-Übersicht:** Score-Ring mit 73 (gelb, „Mit Handlungsbedarf“), Zielbalken mit Marke bei 85, vier Teilwerte und
-   „Sichtbarkeit · Info · nicht im Score“; sechs Kacheln; „Wichtigste Handlungsempfehlungen“ (fünf); „Prüfungen des
-   Agenten“ (20, zwei Spalten); Klickgrafik 28 Tage mit Vorzeitraum (gestrichelt); „Prüfläufe“ mit fünf Läufen.
-   Die Zahlen müssen zum internen Reiter „SEO-Agent“ passen.
-3. **Links in der Leiste** der Reihe nach anklicken. Indexierung: Klick auf einen Balkenabschnitt oder einen Grund
-   filtert die Tabelle; unten „Einträge 1–50 von …“ mit „Weiter“. Technische SEO und OnPage: Filter oben.
-   Google-Suchleistung: 7/28/90 Tage wechseln, Seiten und Suchbegriffe. Performance: Ampeln je gemessener Seite.
-   Empfehlungen: Filter nach Priorität und Status (z. B. „Erledigt“).
-4. **Detailspalte:** in einer Tabelle auf eine URL klicken → rechts erscheinen Indexierung, Befunde, PageSpeed (falls
-   gemessen), Google-Suche und Empfehlungen; das ✕ schliesst sie.
-5. **Englisch:** über die Sprachauswahl oben wechseln – dieselbe Ansicht auf Englisch. Bitte die englischen Texte
-   ansehen (Freigabe A21).
-6. **Methodik:** `https://soccer-intelligence.com/de/methodik/` → „Wann gilt ein Wert als auffällig?“: erster Absatz
-   endet mit „… eigene Schwellen festgelegt.“; Englisch `/en/methodology/` mit „… separate thresholds for each
-   statistic.“
-7. Die Seite ist **nicht im Index** (wie alle Showcase-Seiten noindex) und erscheint nicht in der Sitemap.
+1. Nach der nächsten vollen Stunde: `https://soccer-intelligence.com/sitemaps/seiten.xml` → jeder Eintrag hat
+   `<lastmod>2026-12-…T…+01:00</lastmod>` direkt nach `<loc>`.
+2. `https://soccer-intelligence.com/sitemap.xml` → jeder Teil hat ein `<lastmod>`.
+3. Eine Stunde später nochmals `seiten.xml` öffnen: Methodik, Glossar, Impressum behalten ihr Datum (keine Änderung).
+4. Auf dem Server (nur lesend): Laufzeit und Zahlen des Messlaufs
+   ```bash
+   docker logs soccer-import --since 2h 2>&1 | grep lastmod
+   ```
+5. Dashboard, Reiter „SEO-Agent“ → Tabelle der Prüfungen enthält „hreflang“ (Indexierung) und „Strukturierte Daten“
+   (OnPage); nach dem Crawler-Lauf am Sonntag mit Ergebnis.
+6. Showcase-Seite `https://soccer-intelligence.com/showcase/ki-automation/seo-agent` → „Prüfungen des Agenten“ zeigt
+   22 Prüfungen; Englisch „hreflang“ und „Structured data“.

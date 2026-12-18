@@ -1,6 +1,6 @@
 # Soccer Intelligence – SEO & Website Quality Agent
 
-**Stand:** 17.12.2026 · **Seit Version:** 0.40 (Etappe 1 „Messung“), 0.41 (Etappe 2 „Empfehlungen“), 0.42 (Showcase-Seite) · **Grundlage:** Release_25 des Design-Chats
+**Stand:** 18.12.2026 · **Seit Version:** 0.40 (Etappe 1 „Messung“), 0.41 (Etappe 2 „Empfehlungen“), 0.42 (Showcase-Seite), 0.43 (hreflang, strukturierte Daten, lastmod) · **Grundlage:** Release_25 des Design-Chats
 (Briefing „SEO & Website Quality Agent“, Entwurf der Showcase-Seite), Fragen und Entscheide mit Carsten 14./15.12.2026
 
 Diese Datei ist die einzige Stelle für den SEO-Agenten: Entscheide, Quellen, Prüfungen und Grenzwerte, Score,
@@ -69,15 +69,16 @@ Dashboard (ab 0.42 auch öffentlich im Showcase). Er **misst und meldet nur**; e
 | **0.40 Messung** | Quellen (Crawler, Search Console, URL-Prüfung, PageSpeed), 20 Prüfungen, Score, Speicher, Zeitplan, Zugriffsprüfung beim Einspielen, interner Reiter „SEO-Agent“, Zeile in Statusmail und Reiter „Datenimport/API“ | nichts |
 | **0.41 Empfehlungen** | Regeln je Befund und Seitentyp, Formulierung mit OpenAI, Status bearbeiten im internen Reiter, Verlauf; Regel für veraltete Angaben von Google (B5), schnellere URL-Prüfung (B6), Kleinigkeiten im Reiter (B7); freigegeben von Carsten 17.12.2026 | nichts |
 | **0.42 Showcase-Seite** | Seite nach dem Entwurf (Deutsch und Englisch, nur Desktop), Karte 03 verlinkt mit Chip „Im Betrieb“, Suchbegriffe öffentlich (Entscheide Carsten 17.12.2026); freigegeben von Carsten 17.12.2026 | ja |
+| **0.43 Prüfungen 21–22, lastmod** | Prüfungen „hreflang“ und „Strukturierte Daten“ (mit Rich-Results-Ergebnis der URL-Prüfung), `lastmod` in „Sitemap-Inhalt“, „von Google zuletzt gelesen“; `lastmod` der Website (`08`, Abschnitt 10); freigegeben von Carsten 18.12.2026 (Abschnitt 14) | Prüfungen auf der Showcase-Seite |
 
 ## 4. Quellen und Kontingente
 
 | Quelle | Was | Zugang | Kontingent / Last |
 |---|---|---|---|
-| Eigener Crawler | robots.txt, Sitemap, alle Seiten im Umfang (Statuscodes, Weiterleitungen, Title, Description, H1, Bilder ohne Alt, Canonical, hreflang, robots, Links, Sprungmarken), externe Links, Zertifikat | keiner | 2 Seiten je Sekunde (Traefik erlaubt 30), höchstens 6’000 Seiten, 120 Minuten |
+| Eigener Crawler | robots.txt, Sitemap (seit 0.43 mit `lastmod` und Sprachverweisen je Eintrag), alle Seiten im Umfang (Statuscodes, Weiterleitungen, Title, Description, H1, Bilder ohne Alt, Canonical, hreflang, robots, Links, Sprungmarken, seit 0.43 JSON-LD), externe Links, Zertifikat | keiner | 2 Seiten je Sekunde (Traefik erlaubt 30), höchstens 6’000 Seiten, 120 Minuten |
 | Search Console – Suchanalyse | Klicks, Impressionen, CTR, Position je Tag, Seite, Suchbegriff | Dienstkonto `ga4-leser@…` (Bereich `webmasters.readonly`), in der Search Console als Nutzer „Eingeschränkt“ | täglich, 200 Tage zurück |
 | Search Console – Sitemaps | Fehler und Warnungen der eingereichten Sitemaps | gleich | täglich |
-| URL Inspection API | Indexierungsstatus je Adresse | gleich | 2’000 je Tag und Property; der Agent nutzt 1’600 je Lauf (Reserve für Prüfungen von Hand), 2 je Sekunde |
+| URL Inspection API | Indexierungsstatus je Adresse; seit 0.43 aus derselben Antwort das Ergebnis der Rich-Results-Prüfung | gleich | 2’000 je Tag und Property; der Agent nutzt 1’600 je Lauf (Reserve für Prüfungen von Hand), 2 je Sekunde |
 | PageSpeed Insights API | Lighthouse (Leistung, SEO, Barrierefreiheit, Best Practices), LCP, CLS, TBT; INP aus Felddaten | API-Schlüssel `SI_PAGESPEED_KEY` (nur `.env`, im Kopf `X-goog-api-key`, nie in der Adresse) | ca. 36 Messungen je Woche |
 
 **Umfang (A6):** feste Seiten (Start, Spieltag, Methodik, Glossar, Kontakt, Impressum, Datenschutz, Cookie, je
@@ -89,7 +90,7 @@ sich mit `SoccerIntelligence-SEO-Agent/1.0` und folgt Weiterleitungen selbst (Ke
 **Property:** URL-Präfix `https://soccer-intelligence.com/`, bestätigt über DNS-TXT, Sitemap eingereicht (Carsten
 26.11.2026). Eine Domain-Property hiesse `sc-domain:soccer-intelligence.com` (nur in `seo.toml` ändern).
 
-## 5. Die 20 Prüfungen
+## 5. Die 22 Prüfungen (seit 0.43; bis 0.42: 20)
 
 Status: **Fehler** (0 Punkte) · **Warnung** (50) · **Bestanden** (100) · **Nicht geprüft** (Quelle fehlt noch, zählt
 nicht) · **Info** (nur Sichtbarkeit, zählt nie). Grenzwerte aus `seo.toml`, `[grenzwerte]`.
@@ -98,9 +99,10 @@ nicht) · **Info** (nur Sichtbarkeit, zählt nie). Grenzwerte aus `seo.toml`, `[
 |---|---|---|---|
 | Indexierung | Indexierungsstatus (URL-Prüfung) | eine Kernseite (Start, Spieltag, Methodik, Glossar) nicht indexiert oder ein eigener Blocker (noindex, robots.txt, 4xx/5xx, Soft 404) | weniger als 80 % der geprüften indexierbaren Seiten indexiert; seit 0.41 auch: Google meldet eine Sperre, war aber zuletzt **vor** dem letzten eigenen Crawler-Lauf da, der die Seite indexierbar fand („wartet auf erneuten Besuch von Google“, Regel B5) |
 | | Sitemap erreichbar | eine Sitemap-Datei im Umfang nicht lesbar oder Fehler in der Search Console | Warnungen in der Search Console |
-| | Sitemap-Inhalt | Adresse in der Sitemap mit 4xx/5xx | in der Sitemap, aber Weiterleitung, noindex oder fremder Canonical; indexierbare Seite fehlt in der Sitemap |
+| | Sitemap-Inhalt | Adresse in der Sitemap mit 4xx/5xx | in der Sitemap, aber Weiterleitung, noindex oder fremder Canonical; indexierbare Seite fehlt in der Sitemap; seit 0.43: `lastmod` in der Zukunft, nicht lesbar oder fehlend bei einer Adresse, die schon im vorigen Crawler-Lauf in der Sitemap stand |
 | | robots.txt | nicht erreichbar (5xx/keine Antwort) oder sperrt Adressen aus der Sitemap | fehlt (404) oder ohne Verweis auf die Sitemap |
 | | Canonical-Tags | Canonical zeigt auf eine kaputte Seite oder mehr als 5 % der Seiten weichen ab | Canonical fehlt, mehrfach, zeigt woanders hin; Google wählt eine andere kanonische Seite |
+| | hreflang (seit 0.43) | Ziel mit 4xx/5xx oder ohne Antwort; Rückverweis fehlt | `de`, `en` oder `x-default` fehlt (`seo.toml`, `[hreflang]`); ungültiger Sprachcode; kein Verweis auf sich selbst; Ziel leitet weiter, ist noindex oder hat fremden Canonical; Kopf und Sitemap nennen verschiedene Ziele |
 | Technische SEO | HTTP-Statuscodes | eine verlinkte Seite mit 4xx/5xx oder ohne Antwort | – |
 | | Interne und externe Links | ein interner Link auf 4xx/5xx | externer Link kaputt; Sprungmarke `#…` fehlt auf der Zielseite |
 | | Weiterleitungen | Kette (2 und mehr Sprünge) oder Schleife | einfache Weiterleitung, die intern verlinkt ist |
@@ -110,6 +112,7 @@ nicht) · **Info** (nur Sichtbarkeit, zählt nie). Grenzwerte aus `seo.toml`, `[
 | | Doppelte Titles und Descriptions | – | gleicher Title oder gleiche Description auf mehreren Seiten (je Sprache) |
 | | H1-Überschriften | – | keine oder mehrere H1 |
 | | Alt-Texte | – | `<img>` ohne `alt`-Attribut (`alt=""` gilt als Schmuckbild, eingebettete SVG-Grafiken zählen nicht) |
+| | Strukturierte Daten (seit 0.43) | JSON-LD nicht lesbar; Google meldet einen Fehler (Rich Results) | erwarteter Typ fehlt (`seo.toml`, `[strukturierte_daten]`); Pflichtfeld fehlt; `url`/`item` nicht auf der eigenen Domain; letzter Navigationspunkt ≠ Seite; Google meldet eine Warnung |
 | Performance | HTTPS und Zertifikat | Zertifikat ungültig/abgelaufen, `http://` leitet nicht dauerhaft (301/308) auf `https://`, gemischte Inhalte | Zertifikat weniger als 14 Tage gültig |
 | | Mobile Darstellung | Seite ohne `viewport` | Lighthouse-Befunde für Mobil (viewport, Schriftgrösse, Tippflächen) |
 | | PageSpeed mobil | Ø Leistung unter 50 | Ø Leistung 50–89 |
@@ -137,9 +140,14 @@ Felddaten der einzelnen Seite, nicht aus dem Mittel der ganzen Domain (A14).
 - Einstufung (A11): Gut ≥ 80, Mit Handlungsbedarf 60–79, Kritisch < 60. Ziel 85.
 - Veränderung zur Vorwoche aus den Wochenwerten (Lauf „SEO-Gesamtbericht“, Montag).
 
-**Rechenbeispiel (Testfall P2, Attrappe der Website):** Indexierung (100 + 50 + 100 + 100) / 4 = 87,5 → 88; Technik
-(0 + 0 + 0 + 50) / 4 = 12,5 → 13; OnPage (50 + 0 + 50 + 50 + 50) / 5 = 40; Performance (100 + 100) / 2 = 100.
-Gesamt = (87,5 + 12,5 + 40 + 100) / 4 = **60** → „Mit Handlungsbedarf“, noch 25 bis zum Ziel.
+**Rechenbeispiel (Testfall P2, Attrappe der Website, seit 0.43):** Indexierung (100 + 50 + 100 + 100 + 100) / 5 = 90;
+Technik (0 + 0 + 0 + 50) / 4 = 12,5 → 13; OnPage (50 + 0 + 50 + 50 + 50 + 100) / 6 = 50; Performance (100 + 100) / 2
+= 100. Gesamt = (90 + 12,5 + 50 + 100) / 4 = 63,125 → **63** → „Mit Handlungsbedarf“, noch 22 bis zum Ziel (bis 0.42
+mit 20 Prüfungen: 88/13/40/100, Gesamt 60).
+
+**Sprung zur Vorwoche (Entscheid Carsten 18.12.2026):** Mit 0.43 kommen zwei Prüfungen dazu; die Veränderung zur
+Vorwoche wird nicht neu gerechnet (die Rich-Results-Daten fehlen für alte Läufe), sondern ist in diesem Abschnitt und im
+CHANGELOG vermerkt: Wochen bis 2026-W51 mit 20, ab der ersten Woche nach dem Einspielen mit 22 Prüfungen.
 
 ## 7. Zeitplan (Schweizer Zeit)
 
@@ -190,10 +198,11 @@ Aufbewahrung (A19, `[aufbewahrung]`): Wochenwerte, Empfehlungen und Statusänder
 Code: `app/seo_agent/empfehlungen.py` (Regeln, Status), `app/seo_agent/ki.py` (OpenAI). Nach **jedem** Auftrag:
 
 1. **Ableiten:** Die Befunde der Prüfungen werden **je Regel und Seitentyp gebündelt** (A15), z. B. „Titles zu lang“
-   für alle Spielseiten = eine Empfehlung mit Anzahl und bis zu 5 Beispielen. 34 Regeln: Indexierung (eigener Blocker,
+   für alle Spielseiten = eine Empfehlung mit Anzahl und bis zu 5 Beispielen. 42 Regeln (seit 0.43; bis 0.42: 34): Indexierung (eigener Blocker,
    Abruf gescheitert, Kernseite, wartet auf Google, von Google nicht indexiert – letzteres nur, wenn der Anteil unter
    80 % liegt), Sitemap (Fehler, Meldung der Search Console, fehlende Seiten, unpassende Einträge), robots.txt,
-   Canonical (eigene Angabe, Google wählt anders), Technik (HTTP-Fehler, defekte interne/externe Links, Sprungmarken,
+   Canonical (eigene Angabe, Google wählt anders), seit 0.43 `lastmod`, hreflang (Ziel, Rückverweis, unvollständig) und
+   strukturierte Daten (nicht lesbar, Typ fehlt, Angaben, Meldung von Google), Technik (HTTP-Fehler, defekte interne/externe Links, Sprungmarken,
    Weiterleitungsketten, verlinkte Weiterleitungen, verwaiste Seiten), OnPage (je Kategorie), Performance (HTTPS,
    gemischte Inhalte, viewport, mobile Befunde, PageSpeed, Core Web Vitals). Ein verlinktes kaputtes Ziel gibt nur die
    Empfehlung „Interne Links“, nicht zusätzlich „HTTP-Fehler“. Sichtbarkeit (Search Console) gibt keine Empfehlungen.
@@ -226,7 +235,7 @@ Reiter nennt den Grund. Hinweis im Reiter: „Formuliert mit OpenAI (Modell)“.
 
 - **Dashboard, Reiter „SEO-Agent“** (intern, ganz rechts, `app/views/seo_agent.py`): Stand des Berichts, Score mit
   Einstufung, Ziel, Vorwoche und Teilwerten, Kennzahlen (geprüfte Adressen, indexiert, nicht indexiert, technische
-  Probleme, Seiten mit Meta-Problemen, PageSpeed mobil/Desktop), Tabelle der 20 Prüfungen mit Beispieladressen,
+  Probleme, Seiten mit Meta-Problemen, PageSpeed mobil/Desktop), Tabelle der Prüfungen (seit 0.43: 22) mit Beispieladressen,
   Prüfläufe (Quelle, Häufigkeit, letzter Lauf, Status, Ergebnis, nächster Lauf), aufklappbar je Bereich: Indexierung
   (Gründe, Seiten ohne Indexierung), Technische SEO (Probleme nach Schwere), OnPage (Befund je Seitentyp mit
   Beispielen), Performance (Messungen mit Ampeln), Google-Suchleistung (7/28/90 Tage, Seiten, Suchbegriffe). Höchstens
@@ -259,7 +268,7 @@ Minute im Seitenspeicher.
   indexierbare Seiten, technische Fehler, Seiten mit OnPage-Problemen, Seiten unter PageSpeed 90, offene Empfehlungen),
   letzter Gesamtlauf und nächster Lauf; Mitte der Bereich; rechts die Detailspalte einer URL.
 - **Bereiche:** Übersicht (Score-Ring, Zielbalken, vier Teilwerte und Sichtbarkeit „nicht im Score“, sechs Kennzahlen,
-  fünf wichtigste Empfehlungen, 20 Prüfungen, Klicks 28 Tage mit Vorzeitraum, Prüfläufe); Indexierung (gestapelter
+  fünf wichtigste Empfehlungen, alle Prüfungen (seit 0.43: 22), Klicks 28 Tage mit Vorzeitraum, Prüfläufe); Indexierung (gestapelter
   Balken, Gründe laut Google als Filter, Prüfstrategie, URL-Tabelle mit Filter nach Status); Technische SEO (Fehlerarten,
   Liste mit Schweregrad, Befund und Empfehlung der Regel); OnPage (Filter je Kategorie, Zeichen Title/Description);
   Google-Suchleistung (7/28/90 Tage, Kennzahlen mit Veränderung, Grafik, Seiten und Suchbegriffe der letzten 28 Tage);
@@ -296,7 +305,7 @@ externer Link mit 404, Sitemap-Teil einer alten Saison, Titel in einer SVG-Grafi
 |---|---|
 | S1–S5 | Konfiguration, keine Geheimnisse (Schlüssel nur im Kopf), Compose und Einspiel-Skript, Seitenarten, Zertifikatsprüfung mindestens TLS 1.2 |
 | C1–C2 | Crawler: Umfang (alte Saison nicht, `/vorschau` nie, `mailto:` nicht), Ketten, Sprungmarken, externe Links, Abbruch bei der Höchstzahl |
-| P1–P5 | alle 20 Prüfungen auf der Attrappe, Score 60 mit Teilwerten 88/13/40/100 (kaufmännisch), Score-Regeln und Einstufung, Sichtbarkeit nur Info, Indexierungsstatus |
+| P1–P5 | alle 22 Prüfungen auf der Attrappe (seit 0.43), Score 63 mit Teilwerten 90/13/50/100 (kaufmännisch; bis 0.42: 20 Prüfungen, Score 60), Score-Regeln und Einstufung, Sichtbarkeit nur Info, Indexierungsstatus |
 | Q1–Q8 | PageSpeed (Schlüssel im Kopf, INP nur aus Felddaten, Fehlermeldungen, Lauf mit Beispielseiten), Search Console (gewichtete Position, fehlender Zugang), URL-Prüfung (Deutsch, Kontingent, Reihenfolge), Zugangsprüfung |
 | Z1–Z6 | Zeitplan (Regeln, Nachholen, Pause, drei Versuche, Lauf von Hand, Notaus), Start als eigener Prozess, Sperre (auch verwaist), Wochenwert und Vorwoche |
 | M1–M2 | Statusmail und Zeile im Reiter Datenimport/API, interner Reiter |
@@ -330,6 +339,21 @@ Angepasst in `test_release_040.py`: Q6 (der Reihe nach, `parallel = 1`), Q7 (fri
 Angepasst: `test_showcase_030.py` S2 (Karte 03 verlinkt, drei Chips „Im Betrieb“), `test_release_039.py` R3 (Absatz
 endet nach „eigene Schwellen festgelegt.“).
 
+**0.43** (`tests/test_release_043.py`; die Attrappe liefert seit 0.43 hreflang, JSON-LD und `lastmod` wie die Website):
+
+| Test | Prüft |
+|---|---|
+| L1 | `lastmod` der Website: erster Lauf, gleicher Inhalt eine Stunde und einen Tag später ohne Änderung, neue Werte ändern nur die betroffenen Seiten, nur `<main>` zählt (ohne `?v=`), Kontaktformular ohne wechselnde Aufgabe, gesperrte Daten lassen die Datei unverändert |
+| L2 | Sitemap mit und ohne Datei (sonst gleich), Reihenfolge loc–lastmod–Sprachverweise, Index = spätester Eintrag je Teil, Sitemap-Speicher neu bei neuer Datei, Import-Dienst startet den Messlauf nicht doppelt |
+| C | Crawler liest `lastmod`, Sprachverweise der Sitemap und JSON-LD (Fehler beim Bau: überdeckte Variable, leere Angaben) |
+| H | hreflang: bestanden auf der Attrappe; fehlender Rückverweis, Ziel 404 (Fehler); Code fehlt, ungültig, Ziel noindex, Sitemap ≠ Kopf (Warnung) |
+| J | strukturierte Daten: bestanden; JSON kaputt (Fehler); Typ fehlt, Pflichtfeld, fremde Domain, letzter Navigationspunkt (Warnung); Rich Results von Google (Fehler → Fehler, Warnung → Warnung); alte Datenbank bekommt die Spalte `rich` |
+| S | `lastmod` in der Zukunft; fehlend nur bei Adressen aus dem vorigen Lauf; „von Google zuletzt gelesen“ in Schweizer Zeit |
+| E | neue Regeln mit Texten DE/EN, Namen der Prüfungen, Bericht mit 22 Prüfungen, Empfehlung „JSON-LD nicht lesbar“, Showcase-Seite mit 22 Prüfungen |
+
+Angepasst: `test_release_040.py` P1, P2, Z6, M1, M2, `test_release_041.py` A2, B7 und `test_release_042.py` S3, S7
+(22 Prüfungen, Score 63).
+
 ## 12. Abweichungen vom Entwurf des Design-Chats (Rückmeldung offen)
 
 Umgesetzt in der Showcase-Seite (0.42), dem Design-Chat noch zu melden:
@@ -359,11 +383,12 @@ Teilwerte: Indexierung 50, Technische SEO 50, OnPage SEO 80, Performance 100. Ur
 
 Erwartung nach 0.40.1: Technische SEO 100, Indexierung 80 → Score etwa 90 (mit der Regel aus 0.41 etwa 93).
 
-## 14. Vorschlag 0.43: Prüfungen hreflang und strukturierte Daten, `lastmod` (zur Freigabe)
+## 14. Version 0.43: Prüfungen hreflang und strukturierte Daten, `lastmod`
 
-Ausgearbeitet 18.12.2026 (Entscheid Carsten 18.12.2026: `lastmod` zusammen mit diesen Prüfungen in 0.43). Der Teil
-`lastmod` (Website, Schnappschuss-Lauf) steht in `08_Website.md`, Abschnitt 10, und ist beschlossen; hier nur, was
-der Agent daran prüft. Zur Freigabe stehen die beiden neuen Prüfungen.
+Ausgearbeitet 18.12.2026 (Entscheid Carsten 18.12.2026: `lastmod` zusammen mit diesen Prüfungen in 0.43), **freigegeben
+von Carsten 18.12.2026 („0.43 freigeben“) mit den drei Empfehlungen unten**, umgesetzt in 0.43 (Tabelle in Abschnitt 5,
+Tests in Abschnitt 11). Der Teil `lastmod` (Website, Schnappschuss-Lauf) steht in `08_Website.md`, Abschnitt 4.2 und
+10; hier nur, was der Agent daran prüft.
 
 **Neue Prüfung 21 „hreflang“ (Bereich Indexierung)** – der Crawler liest hreflang schon heute (Abschnitt 4), bewertet
 es aber nicht. Bewertet werden indexierbare Seiten im Umfang, je Seite die Angaben im Kopf und in der Sitemap:
@@ -397,8 +422,9 @@ Google die Sitemap zuletzt gelesen hat (`lastDownloaded`, liegt schon vor).
   vermerkt „ab 0.43: 22 Prüfungen“, damit der Sprung zur Vorwoche erklärt ist. Erwartung: beide neuen Prüfungen
   bestehen (die Website liefert hreflang und JSON-LD seit 0.20/0.21) – der Score steigt leicht oder bleibt.
 - Empfehlungen (Abschnitt 9.1): neue Regeln `hreflang_ziel`, `hreflang_rueckverweis`, `hreflang_unvollstaendig`,
-  `jsonld_ungueltig`, `jsonld_typ`, `jsonld_google`, `sitemap_lastmod` mit Texten Deutsch und Englisch (Englisch zur
-  Freigabe, A21).
+  `jsonld_ungueltig`, `jsonld_typ`, `jsonld_angaben` (Pflichtfelder, Domain, letzter Navigationspunkt; beim Bau von
+  `jsonld_typ` getrennt), `jsonld_google`, `sitemap_lastmod` mit Texten Deutsch und Englisch (Englisch zur Freigabe,
+  A21).
 - Interner Reiter und Showcase-Seite: die zwei Prüfungen erscheinen in den Listen (Namen `pr_hreflang`,
   `pr_strukturierte_daten` in `texte/de.json` und `en.json`); kein neuer Bereich, kein neues Layout.
 - Doku: Abschnitte 4, 5 (Tabelle), 6 (Rechenbeispiel P2 neu), 9.1, 11; „20 Prüfungen“ in `CLAUDE.md`, `01`
@@ -411,10 +437,13 @@ Fehler → Fehler (Antwort der URL-Prüfung als Beispiel-JSON); Score mit 22 Pr�
 `lastmod` in der Zukunft → Warnung; Website: die Tests aus `08`, Abschnitt 10 (Fingerabdruck, fehlende Datei, Index =
 Maximum).
 
-**Zu entscheiden (Carsten):**
-1. Prüfung 21 hreflang im Bereich Indexierung (Empfehlung; Alternative Technische SEO).
-2. Google-Meldungen zu Rich Results als Fehler werten (Empfehlung: ja, Google zeigt die Navigationspfade sonst nicht)
-   oder nur als Warnung.
-3. Den Sprung im Score zur Vorwoche nur vermerken (Empfehlung) oder die Vorwoche mit 22 Prüfungen neu rechnen
-   (geht nicht vollständig: die Rich-Results-Daten fehlen für die alten Läufe).
+**Entscheide (Carsten 18.12.2026, Empfehlungen übernommen):**
+1. Prüfung 21 hreflang im Bereich Indexierung.
+2. Google-Meldungen zu Rich Results mit Schweregrad „Fehler“ sind Fehler, Warnungen bleiben Warnungen.
+3. Den Sprung im Score zur Vorwoche nur vermerken (Abschnitt 6), nicht neu rechnen.
+
+**Beim Bau präzisiert:** Ein fehlendes `lastmod` zählt nur bei Adressen, die schon im vorigen Crawler-Lauf in der
+Sitemap standen (statt „länger als einen Tag“: der Crawler läuft wöchentlich). Sprachverweise ohne Angabe in der
+Sitemap gelten nicht als Abweichung vom Kopf. Die Rich-Results-Angaben kommen mit der nächsten Indexierungsprüfung je
+Adresse (alle 6 Tage); bis dahin meldet die Prüfung „Google: noch keine Angaben“.
 

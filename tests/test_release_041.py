@@ -427,7 +427,7 @@ def test_b7_reiter(tmp_path):
     # Verlauf: Wochenwerte und Statusänderungen
     ok, _ = L.ausfuehren("bericht", tmp_path, MO, True, protokoll=_still, uhr=lambda: MO)
     b = stand.laden(tmp_path)
-    assert b["wochen"][0]["woche"] == "2026-W51" and b["wochen"][0]["teilwerte"]["onpage"] == 40
+    assert b["wochen"][0]["woche"] == "2026-W51" and b["wochen"][0]["teilwerte"]["onpage"] == 50
     v = V.verlauf_html(b, EM.laden(tmp_path))
     assert "Qualitätsscore je Woche" in v and "2026-W51" in v and "neu → Offen" in v
     quelle = (ROOT / "app/views/seo_agent.py").read_text(encoding="utf-8")
