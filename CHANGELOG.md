@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 18.12.2026 – Vorschlag 0.43: lastmod in der Sitemap
+
+- **Carsten** · Fragen zur Sitemap und zur Indexierung; Auftrag „den lastmod ausarbeiten und fürs Release 0.43 vormerken“.
+- **Claude** · Vorschlag in `08`, Abschnitt 10 (Fingerabdruck des Hauptinhalts im stündlichen Schnappschuss-Lauf, Speicher `import/seo/lastmod.json`, Alternative Regeln, Tests, drei offene Entscheide); `01`, Abschnitt 0 „Als Nächstes“.
+
 ## 18.12.2026 – Version 0.42 eingespielt
 
 - **Carsten** · `einspielen.sh github`, Stand `43eac09`. Alle Schritte bis zur Abschlussfrage durchgelaufen (SEO-Agent: alle Zugänge in Ordnung); die Abschlussfrage blieb unbeantwortet, weil die SSH-Verbindung mit „keepalive ping timeout“ trennte (der neue Stand lief bereits). Stand danach auf dem Server mit `git log -1` bestätigt; die 3 Testmails sind angekommen (Carsten 18.12.2026).
