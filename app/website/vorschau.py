@@ -25,6 +25,7 @@ from . import einstellungen as W
 from . import kontakt as KT
 from . import methodik as MT
 from . import seo
+from . import seoagent as SA
 from . import showcase as SC
 from . import sitemap as SM
 from .daten import Daten, zeitreise
@@ -224,9 +225,11 @@ def beantworten(pfad: str, query: str, daten: Daten = DATEN, cookies: str | None
         seite, lang = sc
         zr = ((werte.get("zeitraum") or [""])[0] or "") if seite == "besucher" else ""   # seit 0.33: 30 / 90 / 365
         zr = zr if zr in ("30", "90", "365") else ""
-        schluessel = ("showcase", id(daten), seite, lang, zr, zp.jetzt.replace(second=0, microsecond=0), W.VORSCHAU,
+        seo_p = SA.parameter(werte) if seite == "seo" else None   # seit 0.42: nur geprüfte Werte (Bereich, Filter, …)
+        schluessel = ("showcase", id(daten), seite, lang, zr, tuple(sorted((seo_p or {}).items())),
+                      zp.jetzt.replace(second=0, microsecond=0), W.VORSCHAU,
                       (W.BILDER / SC.FOTO).is_file(), (W.BILDER / SC.VORSCHAU_BILD[lang]).is_file())
-        a = SEITEN.holen(schluessel, lambda: _html(200, SC.html(seite, lang, k, daten, zp.jetzt, zr)))
+        a = SEITEN.holen(schluessel, lambda: _html(200, SC.html(seite, lang, k, daten, zp.jetzt, zr, seo_p)))
         kopf = {**a.kopf, "X-Robots-Tag": "noindex, nofollow"}
         if not W.VORSCHAU:
             kopf["Cache-Control"] = "public, max-age=60"

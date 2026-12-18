@@ -27,14 +27,17 @@ from core.issues import FEHLER, HINWEIS, WARNUNG
 from . import einstellungen as W
 from .texte import t
 
-SEITEN = ("start", "projekt", "ki", "daten", "besucher")
+SEITEN = ("start", "projekt", "ki", "daten", "besucher", "seo")
 PFADE = {"de": {"start": "/showcase", "projekt": "/showcase/project", "ki": "/showcase/ki-automation",
-                "daten": "/showcase/ki-automation/data", "besucher": "/showcase/ki-automation/visitors"},
+                "daten": "/showcase/ki-automation/data", "besucher": "/showcase/ki-automation/visitors",
+                "seo": "/showcase/ki-automation/seo-agent"},
          "en": {"start": "/en/showcase", "projekt": "/en/showcase/project", "ki": "/en/showcase/ai-automation",
-                "daten": "/en/showcase/ai-automation/data", "besucher": "/en/showcase/ai-automation/visitors"}}
+                "daten": "/en/showcase/ai-automation/data", "besucher": "/en/showcase/ai-automation/visitors",
+                "seo": "/en/showcase/ai-automation/seo-agent"}}
 SPRACHEN_FREI = ("de", "en")        # Englisch seit 0.31 freigeschaltet (Release_15 §9.1, Entscheid Carsten 26.11.2026)
-REITER = {"start": "start", "projekt": "projekt", "ki": "ki", "daten": "ki", "besucher": "ki"}
-STATUS = {"s1": "live", "s2": "live", "s3": "dev", "s4": "dev"}  # Datenmonitoring (0.30) und Besuchermonitoring (0.33) live
+REITER = {"start": "start", "projekt": "projekt", "ki": "ki", "daten": "ki", "besucher": "ki", "seo": "ki"}
+# Datenmonitoring (0.30), Besuchermonitoring (0.33) und SEO-Agent (0.42, Entscheid Carsten 17.12.2026) im Betrieb
+STATUS = {"s1": "live", "s2": "live", "s3": "live", "s4": "dev"}
 FOTO = "showcase-portrait.webp"                                   # nur auf dem Server (website-bilder/), nie in Git
 VORSCHAU_BILD = {"de": "showcase-vorschau.jpg", "en": "showcase-vorschau-en.jpg"}   # Linkvorschau 1200 × 630, nur auf dem Server
 LIGEN = ("Bundesliga", "Premier League", "Serie A", "LaLiga")     # Reihenfolge wie im Entwurf
@@ -335,9 +338,10 @@ def monitoring(daten, jetzt: datetime, lang: str) -> dict:
 
 # --- Seiten erzeugen ------------------------------------------------------------------------------------------------
 
-def html(seite: str, lang: str, k, daten, jetzt: datetime, zeitraum: str = "") -> str:
+def html(seite: str, lang: str, k, daten, jetzt: datetime, zeitraum: str = "", seo: dict | None = None) -> str:
     """HTML einer Showcase-Seite. k: Kontext der Website (Präfix, Vorschau); daten: geladener Bestand; zeitraum: nur
-    Besuchermonitoring (?zeitraum=30|90|365, seit 0.33)."""
+    Besuchermonitoring (?zeitraum=30|90|365, seit 0.33); seo: geprüfte Parameter der Seite SEO-Agent (seit 0.42,
+    seoagent.parameter)."""
     from .seiten import ENV, _werte
     k = k.mit(lang=lang, ziel=None)
     foto = W.BILDER / FOTO
@@ -379,4 +383,14 @@ def html(seite: str, lang: str, k, daten, jetzt: datetime, zeitraum: str = "") -
         werte["zr_url"] = lambda n: url(k.prefix, "besucher", lang) + ("" if n == BM.STANDARD else f"?zeitraum={n}")
         werte["zeitraeume"] = BM.ZEITRAEUME
         werte["sprach_url"] = lambda sp: url(k.prefix, "besucher", sp) + ("" if zr == BM.STANDARD else f"?zeitraum={zr}")
+    if seite == "seo":                                       # seit 0.42 (docs/10_SEO_Agent.md, Abschnitt 9.3)
+        from importer.einstellungen import IMPORT_DIR
+
+        from . import seoagent as SA
+        import_dir = Path(getattr(daten, "import_dir", None) or IMPORT_DIR)
+        p = seo or SA.parameter({})
+        basis = url(k.prefix, "seo", lang)
+        werte["a"] = SA.ansicht(import_dir, lang, p, jetzt, basis)
+        werte["q"] = lambda **neu: SA.abfrage({**p, "_basis": basis}, **neu)
+        werte["sprach_url"] = lambda sp: SA.abfrage({**p, "_basis": url(k.prefix, "seo", sp)})
     return ENV.get_template(f"showcase/{seite}.html").render(**werte)

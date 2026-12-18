@@ -5,6 +5,17 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 17.12.2026 – Version 0.42: Showcase-Seite „SEO-Agent“, Methodik-Text (Release_26)
+
+- **Carsten** · Release_26 (Methodik, Satz streichen) geschickt und 0.42 mit Showcase-Seite in Auftrag gegeben; Vorschlag freigegeben („0.42 freigeben“, 17.12.2026) mit Chip „Im Betrieb“ für Karte 03 und öffentlichen Suchbegriffen.
+- **Claude** · Showcase-Seite `/showcase/ki-automation/seo-agent` und `/en/showcase/ai-automation/seo-agent` nach dem Entwurf Showcase_G_SEO_Agent (Release_25): `app/website/seoagent.py`, Vorlagen `showcase/seo.html` und `seo_grafik.html`, Stile `showcase-seo.css`. Echte Daten aus `bericht.json` und `empfehlungen.json`, nur lesend; SEO-Control-Center mit 7 Bereichen, Score-Ring, 20 Prüfungen, Empfehlungen, Indexierung, Technik, OnPage, Google-Suchleistung (7/28/90 Tage), Performance und Detailspalte je URL – ohne JavaScript, alles über geprüfte Parameter, 50 Zeilen je Seite. Notizen und Fehlertexte nie öffentlich. Englische Texte entworfen (A21, Freigabe offen). Karte 03 auf der KI-Seite verlinkt, Chip „Im Betrieb“. Abweichungen vom Entwurf in `10_SEO_Agent.md`, Abschnitt 12 (an den Design-Chat zu melden).
+- **Claude** · Methodik (Release_26): zweiter Satz unter „Wann gilt ein Wert als auffällig?“ gestrichen, Deutsch und Englisch; der offene Release_24-Punkt zum Zusatz „in welcher Liga“ ist damit hinfällig (`08_Website.md`).
+- **Claude** · Tests `tests/test_release_042.py` (17); angepasst `test_showcase_030.py` S2 und `test_release_039.py` R3. Doku `10_SEO_Agent.md` (2.3 A10, 3, 9.3 neu, 11, 12), `08_Website.md` (Versionen, Showcase-Tabelle, Release_26), `01` Abschnitt 0.
+
+## 17.12.2026 – Version 0.41 eingespielt
+
+- **Carsten** · OpenAI-Projekt mit Schlüssel eingerichtet (`SI_OPENAI_KEY` in `.env`), `einspielen.sh github`, Stand `82b7c8c` (Pull Request #48), bestätigt mit „j“. Container laufen, Adressen 302/200/200/401, 3 Testmails, GA4 lesbar, Zugänge des SEO-Agenten alle fünf in Ordnung (OpenAI: Modell `gpt-5.4-mini` verfügbar).
+
 ## 17.12.2026 – Version 0.41: SEO-Agent Teil 2 (Empfehlungen)
 
 - **Carsten** · Vorschlag für 0.41 freigegeben („0.41 freigeben“, 17.12.2026): Empfehlungen aus Regeln, OpenAI formuliert nur, Status im internen Reiter, Verlauf; Regel für veraltete Angaben von Google, schnellere URL-Prüfung, Kleinigkeiten im Reiter.
