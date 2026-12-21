@@ -23,6 +23,7 @@ from urllib.parse import parse_qs, quote, urlsplit
 from . import adressen as AD
 from . import einstellungen as W
 from . import kontakt as KT
+from . import lastmod as LM
 from . import methodik as MT
 from . import seo
 from . import seoagent as SA
@@ -360,7 +361,8 @@ def _daten_json(rest: str, daten: Daten, zp) -> Antwort:
 
 def _sitemap(rest: str, daten: Daten) -> Antwort:
     """Seit 0.40.1 bleibt die fertige Sitemap im Speicher, bis sich die Daten ändern, höchstens bis zur nächsten vollen
-    Stunde (wie Cache-Control). Ein Spiel, das indexierbar wird, erscheint so spätestens eine Stunde später."""
+    Stunde (wie Cache-Control). Ein Spiel, das indexierbar wird, erscheint so spätestens eine Stunde später. Seit 0.43
+    auch neu, sobald die Datei mit den lastmod-Angaben neu geschrieben ist."""
     def rechnen() -> Antwort:
         xml = SM.sitemap(rest, daten)
         if xml is None:
@@ -369,8 +371,9 @@ def _sitemap(rest: str, daten: Daten) -> Antwort:
                        **{"Cache-Control": "public, max-age=3600"})
     zp = daten.zeitpunkt()
     stand_daten = daten.dateistand() if hasattr(daten, "dateistand") else None     # Test-Attrappen haben keinen
+    lm = LM.stand(daten.import_dir) if hasattr(daten, "import_dir") else None    # seit 0.43: neue lastmod-Datei
     schluessel = ("sitemap", id(daten), rest, stand_daten, zp.stand,
-                  zp.jetzt.replace(minute=0, second=0, microsecond=0), W.VORSCHAU)
+                  zp.jetzt.replace(minute=0, second=0, microsecond=0), W.VORSCHAU, lm)
     return SITEMAPS.holen(schluessel, rechnen)
 
 

@@ -168,11 +168,28 @@ def inspizieren(s, site: str, url: str, sprache: str = "en-US") -> dict:
     """Indexierungsstatus einer Adresse. Wirft Kontingent bei erschöpftem Tageskontingent."""
     anfrage = {"inspectionUrl": url, "siteUrl": site, "languageCode": sprache}
     j = _senden("URL-Prüfung", lambda: s.post(INSPEKTION, json=anfrage, timeout=ZEITLIMIT_S))
-    r = (j.get("inspectionResult") or {}).get("indexStatusResult") or {}
+    ergebnis = j.get("inspectionResult") or {}
+    r = ergebnis.get("indexStatusResult") or {}
     return {"verdict": r.get("verdict"), "abdeckung": r.get("coverageState"), "indexierung": r.get("indexingState"),
             "abruf": r.get("pageFetchState"), "robots": r.get("robotsTxtState"),
             "google_canonical": r.get("googleCanonical"), "eigener_canonical": r.get("userCanonical"),
-            "letzter_crawl": r.get("lastCrawlTime")}
+            "letzter_crawl": r.get("lastCrawlTime"), "rich": rich_results(ergebnis.get("richResultsResult"))}
+
+
+def rich_results(r: dict | None) -> dict | None:
+    """Seit 0.43: Ergebnis der Rich-Results-Prüfung aus derselben Antwort der URL-Prüfung (kein zusätzlicher Aufruf).
+    → {verdict, typen, fehler, warnungen} oder None, wenn Google nichts dazu meldet."""
+    if not r:
+        return None
+    typen, fehler, warnungen = [], [], []
+    for d in r.get("detectedItems") or []:
+        typ = d.get("richResultType") or "?"
+        typen.append(typ)
+        for item in d.get("items") or []:
+            for i in item.get("issues") or []:
+                text = f"{typ}: {i.get('issueMessage') or 'ohne Angabe'}"
+                (fehler if i.get("severity") == "ERROR" else warnungen).append(text)
+    return {"verdict": r.get("verdict"), "typen": typen, "fehler": fehler, "warnungen": warnungen}
 
 
 # --- PageSpeed Insights ----------------------------------------------------------------------------------------

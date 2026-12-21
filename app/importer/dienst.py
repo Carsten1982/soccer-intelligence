@@ -7,6 +7,7 @@
 - Rohdaten älter als 12 Monate löscht der Dienst (R9).
 - Seit 0.20 einmal je Stunde der Schnappschuss-Lauf (importer/schnappschuss.py, Regeln in core/schnappschuss.py):
   Werte jedes Spiels ab einer Stunde vor dem Anpfiff einfrieren; nach jeder Übernahme sofort ein weiterer Lauf.
+  Seit 0.43 danach die lastmod-Angaben der Sitemap (website/lastmod.py, eigener Prozess).
 - Es wartet immer höchstens eine Fassung; ein neuer Lauf ersetzt die wartende (er baut auf der gültigen auf).
 - Freigabe: Das Dashboard legt eine Anfrage in /import/anfragen/ ab („uebernehmen“ oder „verwerfen“); der Dienst prüft
   sie innerhalb von 30 Sekunden. Übernommen wird nur ohne Fehler und nur, wenn die gültigen Dateien seit dem Lauf
@@ -381,6 +382,7 @@ def main(argv: list[str]) -> None:
                   rep.get("meldung", ""), flush=True)
         if schnappschuss.due(load_state(base), now):
             snap_hour(base, data_dir, now)
+            lastmod_starten(base)
         time.sleep(30)
 
 
@@ -460,6 +462,23 @@ def betrieb_pruefen(base: Path, data_dir: Path, now: datetime, senden=None) -> N
                 save_state(base, state)
     except Exception:  # noqa: BLE001
         traceback.print_exc()
+
+
+_LASTMOD: dict = {"prozess": None}
+
+
+def lastmod_starten(base: Path, popen=None) -> bool:
+    """Seit 0.43: nach dem stündlichen Schnappschuss-Lauf die lastmod-Angaben der Sitemap neu messen
+    (website/lastmod.py) – als eigener Prozess, damit der Dienst die Daten der Website nicht dauerhaft im Speicher
+    hält und weiterläuft. Läuft der vorige Lauf noch, wird nicht doppelt gestartet."""
+    p = _LASTMOD["prozess"]
+    if p is not None and p.poll() is None:
+        return False
+    import subprocess
+    _LASTMOD["prozess"] = (popen or subprocess.Popen)(
+        [sys.executable, "-m", "website.lastmod"], cwd=str(Path(__file__).resolve().parents[1]),
+        env={**os.environ, "SI_IMPORT_DIR": str(base)})
+    return True
 
 
 def snap_hour(base: Path, data_dir: Path, now: datetime) -> dict:
