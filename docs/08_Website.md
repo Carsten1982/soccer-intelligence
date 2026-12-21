@@ -635,8 +635,8 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
     schreibt, die Website liest (`/import` ist dort schon nur lesend eingebunden, keine Änderung an Compose). Fehlt
     eine Adresse in der Datei oder ist die Datei nicht lesbar, steht der Eintrag **ohne** `lastmod` (nie geraten).
     Erster Lauf: alle Adressen mit dem Zeitpunkt des ersten Laufs (Google besucht dann einmal alles, unschädlich).
-    Aufwand je Lauf: alle Seiten der Sitemap einmal erzeugen (Testdaten: 26 Adressen in 0,5 s; auf dem Server nach dem
-    Einspielen zu messen, Zeile „lastmod: … (x s)“ im Protokoll von `soccer-import`). Gesperrte Daten: Datei bleibt.
+    Aufwand je Lauf: alle Seiten der Sitemap einmal erzeugen (Testdaten: 26 Adressen in 0,5 s; Server, erster Lauf
+    21.12.2026 12:00: 1’190 Adressen in 39,5 s, Zeile „lastmod: …“ im Protokoll von `soccer-import`). Gesperrte Daten: Datei bleibt.
   - *Was das abdeckt:* neue Spiele im Fenster, Werte vor dem Anstoss (neue Ergebnisse vor dem Stichtag), „Gespielt“,
     Endstand und Auswertung, Korrekturen im Korrekturfenster, Archiv mit neuen Endständen, täglich wechselnde Startseite
     und Spieltag-Seite, Textänderungen eines Releases (z. B. Methodik) – ohne Pflege von Hand.

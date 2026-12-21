@@ -8,7 +8,8 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 ## 21.12.2026 – Version 0.43 eingespielt
 
 - **Carsten** · `einspielen.sh github`, Stand `fde2c89` (Pull Request #50). Tests auf dem Server bestanden (1081 passed, 15 skipped), Neubau und Prüfung in Ordnung, 3 Testmails gesendet, GA4 lesbar, SEO-Agent: alle Zugänge in Ordnung, Prüfung im Browser in Ordnung; „Server und GitHub sind gleich“.
-- **Claude** · Doku: `01`, Abschnitt 0 (In Betrieb, Als Nächstes, Versionszeile). Korrektur: Die Indexierungsprüfung vom 20./21.12. lief vor dem Einspielen; die Rich-Results-Angaben von Google kommen erst am 27./28.12., die neuen Prüfungen nach dem Crawl am 27.12. Offen: Laufzeit des lastmod-Laufs.
+- **Claude** · Doku: `01`, Abschnitt 0 (In Betrieb, Als Nächstes, Versionszeile). Korrektur: Die Indexierungsprüfung vom 20./21.12. lief vor dem Einspielen; die Rich-Results-Angaben von Google kommen erst am 27./28.12., die neuen Prüfungen nach dem Crawl am 27.12.
+- **Carsten** · Erster lastmod-Lauf 12:00: „lastmod: 1190 Adressen, 1190 geändert, 0 entfernt (39.5 s)“ – wie erwartet alle Adressen beim ersten Lauf, unter einer Minute. Nachgetragen in `08`, Abschnitt 10, und `01`, Abschnitt 0.
 
 ## 18.12.2026 – Version 0.43: lastmod in der Sitemap, Prüfungen hreflang und strukturierte Daten
 
