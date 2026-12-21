@@ -10,6 +10,7 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 - **Carsten** · `einspielen.sh github`, Stand `fde2c89` (Pull Request #50). Tests auf dem Server bestanden (1081 passed, 15 skipped), Neubau und Prüfung in Ordnung, 3 Testmails gesendet, GA4 lesbar, SEO-Agent: alle Zugänge in Ordnung, Prüfung im Browser in Ordnung; „Server und GitHub sind gleich“.
 - **Claude** · Doku: `01`, Abschnitt 0 (In Betrieb, Als Nächstes, Versionszeile). Korrektur: Die Indexierungsprüfung vom 20./21.12. lief vor dem Einspielen; die Rich-Results-Angaben von Google kommen erst am 27./28.12., die neuen Prüfungen nach dem Crawl am 27.12.
 - **Carsten** · Erster lastmod-Lauf 12:00: „lastmod: 1190 Adressen, 1190 geändert, 0 entfernt (39.5 s)“ – wie erwartet alle Adressen beim ersten Lauf, unter einer Minute. Nachgetragen in `08`, Abschnitt 10, und `01`, Abschnitt 0.
+- **Carsten** · SEO-Läufe seit 19.12. aus `seo.sqlite`: Crawl 20.12. 1’402 Seiten in 12 min, PageSpeed 36 Messungen in 5 min, URL-Prüfung 20.12. nur 10 Adressen (22 s; die übrigen wurden vor weniger als 6 Tagen geprüft), 21.12. „Alle Adressen sind aktuell geprüft“, Wochenbericht 2026-W52 Score 93 (noch mit 20 Prüfungen). Die Laufzeit der parallelen URL-Prüfung lässt sich darum erst am 27./28.12. beurteilen (`01`, Abschnitt 0).
 
 ## 18.12.2026 – Version 0.43: lastmod in der Sitemap, Prüfungen hreflang und strukturierte Daten
 
