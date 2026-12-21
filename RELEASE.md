@@ -44,7 +44,7 @@ bash /docker/football-dashboard/tools/einspielen.sh github
   „lastmod: … Adressen, … geändert, 0 entfernt (… s)“ – beim ersten Lauf „geändert“ = Anzahl Adressen. Die Dauer bitte
   notieren (Schätzung: unter einer Minute).
 - Bis zum Crawler-Lauf am Sonntag zeigt der Reiter „SEO-Agent“ die neuen Prüfungen als „Nicht geprüft“ bzw. mit dem
-  alten Crawl; die Rich-Results-Angaben von Google kommen mit der Indexierungsprüfung am 20./21.12.
+  alten Crawl; die Rich-Results-Angaben von Google kommen erst mit der Indexierungsprüfung am 27./28.12. (die vom 20./21.12. lief vor dem Einspielen).
 
 ## Im Browser prüfen
 
