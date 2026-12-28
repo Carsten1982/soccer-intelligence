@@ -10,6 +10,7 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 - **Carsten** · SEO-Läufe seit 26.12. aus `seo.sqlite`: Crawl 27.12. 1’522 Seiten in 13 min, PageSpeed 36 Messungen in 5 min, URL-Prüfung 27.12. **1’242 Adressen in 27 min 42 s** (parallel seit 0.41, erwartet ca. 30 min; vorher 2 h 17 min), 28.12. nichts fällig, Wochenbericht 2026-W53 Score 92 (−1, erstmals mit 22 Prüfungen: 0 Fehler, 4 Warnungen, 16 Bestanden; die 2 Prüfungen der Sichtbarkeit zählen nie). Search Console: 222 Klicks in 28 Tagen (Daten bis 26.12.; eine Woche vorher 27).
 - **Carsten** · Dashboard meldet „Neustart nötig seit Do 24.12.2026, 07:35“ (Ubuntu-Updates); der bedingte Neustart am Dienstag 29.12., 02:30 übernimmt ihn (`01`, Abschnitt 6.9).
 - **Claude** · Laufzeit in `10`, Abschnitt 7, und `01`, Abschnitt 0, nachgetragen.
+- **Carsten** · Befund des SEO-Agenten auf Spielseiten „Strukturierte Daten – erwarteter Typ fehlt: WebPage“. **Claude** · Ursache: Die Spielseite liefert seit 0.24 (Entfernen von `SportsEvent`) nur `BreadcrumbList`; Soll laut `08`, Abschnitt 4.2, ist `BreadcrumbList` + `WebPage`. Vorschlag 0.43.1. **Carsten** · „Bitte merken. Das machen wir in einem grösseren Release.“ → vorgemerkt in `01`, Abschnitt 0.
 
 ## 21.12.2026 – Version 0.43 eingespielt
 
