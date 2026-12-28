@@ -5,6 +5,12 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 28.12.2026 – Erstes Wochenende mit 0.43
+
+- **Carsten** · SEO-Läufe seit 26.12. aus `seo.sqlite`: Crawl 27.12. 1’522 Seiten in 13 min, PageSpeed 36 Messungen in 5 min, URL-Prüfung 27.12. **1’242 Adressen in 27 min 42 s** (parallel seit 0.41, erwartet ca. 30 min; vorher 2 h 17 min), 28.12. nichts fällig, Wochenbericht 2026-W53 Score 92 (−1, erstmals mit 22 Prüfungen: 0 Fehler, 4 Warnungen, 16 Bestanden; die 2 Prüfungen der Sichtbarkeit zählen nie). Search Console: 222 Klicks in 28 Tagen (Daten bis 26.12.; eine Woche vorher 27).
+- **Carsten** · Dashboard meldet „Neustart nötig seit Do 24.12.2026, 07:35“ (Ubuntu-Updates); der bedingte Neustart am Dienstag 29.12., 02:30 übernimmt ihn (`01`, Abschnitt 6.9).
+- **Claude** · Laufzeit in `10`, Abschnitt 7, und `01`, Abschnitt 0, nachgetragen.
+
 ## 21.12.2026 – Version 0.43 eingespielt
 
 - **Carsten** · `einspielen.sh github`, Stand `fde2c89` (Pull Request #50). Tests auf dem Server bestanden (1081 passed, 15 skipped), Neubau und Prüfung in Ordnung, 3 Testmails gesendet, GA4 lesbar, SEO-Agent: alle Zugänge in Ordnung, Prüfung im Browser in Ordnung; „Server und GitHub sind gleich“.

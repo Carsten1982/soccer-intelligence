@@ -156,7 +156,7 @@ CHANGELOG vermerkt: Wochen bis 2026-W51 mit 20, ab der ersten Woche nach dem Ein
 | Google Search Console (Suchanalyse, Sitemaps) | täglich 07:30 | < 1 min |
 | Website-Crawler | Sonntag 01:00 | 13 min für 1’396 Seiten (2 je Sekunde); am Saisonende ca. 3’200 Seiten, ca. 30 min |
 | PageSpeed Insights | Sonntag 02:00 | 5 min (36 Messungen) |
-| Indexierungsprüfung (URL-Prüfung) | Sonntag und Montag 05:00, je bis 1’600 Adressen | 2 h 17 min für 1’146 Adressen (2 gescheitert): Google antwortet langsam, ca. 7 s je Adresse. **Seit 0.41** 5 Anfragen gleichzeitig (höchstens 5 Starts je Sekunde): erwartet ca. 30 min; der Montag prüft nur, was am Sonntag nicht drankam |
+| Indexierungsprüfung (URL-Prüfung) | Sonntag und Montag 05:00, je bis 1’600 Adressen | 2 h 17 min für 1’146 Adressen (2 gescheitert): Google antwortet langsam, ca. 7 s je Adresse. **Seit 0.41** 5 Anfragen gleichzeitig (höchstens 5 Starts je Sekunde): erwartet ca. 30 min, gemessen 27.12.2026: 1’242 Adressen in 27 min 42 s (ca. 1,3 s je Adresse); der Montag prüft nur, was am Sonntag nicht drankam |
 | SEO-Gesamtbericht (Wochenwert, Aufräumen) | Montag 05:45 | < 1 min |
 
 Keine Überschneidung mit dem Kontrolllauf (täglich 04:00), dem bedingten Neustart (Dienstag 02:30) und der Statusmail
