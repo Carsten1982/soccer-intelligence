@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 29.12.2026 – Version 0.45.1 eingespielt
+
+- **Carsten** · Eingespielt `690ba4c`: Tests 1115 bestanden, 21 übersprungen; Container, Testmails, GA4 und alle Zugänge des SEO-Agenten in Ordnung; Browser-Prüfung bestätigt. Server und GitHub gleich.
+- **Claude** · Von aussen geprüft: Datensätze nur in der Vorschau, Startseite mit erfundener Angabe normal, Legende als Chip, Formular fremder Herkunft abgewiesen.
+
 ## 29.12.2026 – Version 0.45.1: Tests der Rückfrage beim Einspielen ohne git überspringen
 
 - **Carsten** · 0.45 eingespielt; Schritt 4 stoppte mit 6 Fehlern in `tests/test_release_045.py`, nichts übernommen.
