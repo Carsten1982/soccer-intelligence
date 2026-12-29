@@ -409,8 +409,10 @@ def spiel_html(seite: dict, k: Kontext) -> str:
                if seite["zustand"] == "gespielt" and seo.saison_hat_seiten(seite["saison"])
                else k.link("spieltag", liga=seite["liga"]))
     spieltag_abs = W.DOMAIN + A.pfad(A.Ziel("spieltag", lang, liga=seite["liga"]))
-    jsonld = [_bc(k, (liga, spieltag_abs), (f"{heim} – {gast}" if lang == "de" else f"{heim} vs {gast}", k.absolut()))]
-    # SportsEvent seit 0.24 entfernt (Entscheid Carsten 24.11.2026): ohne Ort ungültig für Google, kein Nutzen
+    jsonld = [_bc(k, (liga, spieltag_abs), (f"{heim} – {gast}" if lang == "de" else f"{heim} vs {gast}", k.absolut())),
+              seo.webseite(k.absolut(), titel, lang)]
+    # SportsEvent seit 0.24 entfernt (Entscheid Carsten 24.11.2026): ohne Ort ungültig für Google, kein Nutzen.
+    # WebPage erst seit 0.44 (fehlte seit 0.24; gefunden von Prüfung 22 des SEO-Agenten, 08, Abschnitt 4.2).
     og_titel = f"{heim} – {gast}" if seite["bewertung"] == "werte_ab" else None
     kopf = _kopf(k, titel, beschreibung, index=index, jsonld=jsonld, og_titel=og_titel)
     neu = [team(seite["liga"], n, lang) for n in seite.get("neu_in_liga") or []]

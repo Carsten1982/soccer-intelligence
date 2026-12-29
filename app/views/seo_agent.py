@@ -437,5 +437,6 @@ def render() -> None:
     if e and e.get("liste"):
         st.download_button("Alle Empfehlungen als CSV", csv_empfehlungen(e), file_name="seo-empfehlungen.csv",
                            mime="text/csv", key="seo-empfehlungen.csv")
-    st.caption("Die öffentliche Showcase-Seite folgt mit 0.42 (docs/10_SEO_Agent.md).")
+    st.caption("Öffentliche Showcase-Seite seit 0.42: /showcase/ki-automation/seo-agent (docs/10_SEO_Agent.md, "
+               "Abschnitt 9.3).")
     ui.footer()

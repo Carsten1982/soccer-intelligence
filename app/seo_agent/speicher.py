@@ -185,7 +185,7 @@ def gsc_summen(db, tabelle: str, von: str, bis: str, spalte: str | None = None) 
     for z in zeilen:
         k, i = z.get("k") or 0, z.get("i") or 0
         z["klicks"], z["impressionen"] = k, i
-        z["ctr"] = (k / i * 100) if i else None
+        z["ctr"] = (k * 100 / i) if i else None   # seit 0.44 zuerst mal 100: 29 / 400 ergibt 7,25 statt 7,2499…
         z["position"] = (z["pi"] / i) if i else None
     if spalte:
         return zeilen

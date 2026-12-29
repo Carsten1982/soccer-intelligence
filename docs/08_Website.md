@@ -184,7 +184,8 @@ Regeln:
 - **Kopfbereich:** Title und Description je Seite (Spielseite je Zustand, Description höchstens 155 Zeichen: zuerst auf
   eine Kennzahl, dann ohne Signalqualität kürzen, notfalls am Wortende), `canonical`, `hreflang` de/en/x-default (= de),
   Open Graph (`og:locale` de_CH/en_GB, Bild `og-image.png`), Twitter-Karte, JSON-LD: Startseite Organization + WebSite,
-  sonst BreadcrumbList + WebPage bzw. ContactPage; **seit 0.24 kein `SportsEvent` mehr** (ohne Ort für Google ungültig,
+  sonst BreadcrumbList + WebPage bzw. ContactPage (Spielseite erst seit 0.44: `WebPage` fehlte seit 0.24, gefunden
+  von Prüfung 22 des SEO-Agenten); **seit 0.24 kein `SportsEvent` mehr** (ohne Ort für Google ungültig,
   kein Nutzen; Entscheid Carsten 24.11.2026; bis 0.23 auf indexierbaren Spielseiten). 404: ohne canonical und hreflang.
 - **robots.txt:** alles erlaubt (noindex-Seiten werden nicht gesperrt, sonst sähe Google das noindex nicht), Verweis auf
   die Sitemap. **Sitemap:** `/sitemap.xml` ist ein Index mit `/sitemaps/seiten.xml` (Startseite, Spieltag je Liga,
@@ -684,6 +685,7 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
 | 0.36 | „Die auffälligsten Spiele“ mit Wetttyp-Mix: höchstens zwei je Kennzahl, Ersatz nur „stark“ (Regelwerk 2.6) |
 | 0.37 | Showcase KI und Projekt: Zurück-Link zur Übersichtsseite (Release_23) |
 | 0.42 | Showcase-Seite „SEO-Agent“ (DE/EN, `10_SEO_Agent.md`, Abschnitt 9.3), Karte 03 verlinkt; Methodik: zweiter Satz unter „Wann gilt ein Wert als auffällig?“ entfernt (Release_26) |
+| 0.44 | Spielseite mit `WebPage` im JSON-LD (Abschnitt 4.2); Code des SEO-Agenten und der Showcase-Seite vereinfacht, Zahlen der Showcase-Seite kaufmännisch gerundet (`10_SEO_Agent.md`, Abschnitt 3) |
 | 0.43 | `lastmod` in der Sitemap, gemessen über einen Fingerabdruck des Hauptinhalts im stündlichen Lauf von `soccer-import` (Abschnitte 4.2 und 10); Prüfungen hreflang und strukturierte Daten im SEO-Agenten (`10_SEO_Agent.md`, Abschnitt 14) |
 | später | Besuchermonitoring Teil 2 (Abruf und Dashboard), Rückblick für Fans |
 

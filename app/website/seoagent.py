@@ -17,8 +17,11 @@ from __future__ import annotations
 
 import json
 from datetime import date, datetime, timedelta
+from fractions import Fraction
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
+
+from seo_agent.pruefungen import dezimal
 
 from .texte import t
 
@@ -135,9 +138,10 @@ def abfrage(p: dict, **neu) -> str:
 # --- Formate -------------------------------------------------------------------------------------------------------
 
 def zahl(n, lang: str, stellen: int = 0) -> str:
+    """Zahl in der Schreibweise der Sprache, kaufmännisch gerundet (seit 0.44; vorher rundete round() 2,5 auf 2)."""
     if n is None:
         return "–"
-    text = f"{n:,.{stellen}f}" if stellen else f"{round(n):,}"
+    text = f"{dezimal(n, stellen):,}"
     if lang == "de":
         return text.replace(",", "’").replace(".", ",")
     return text
@@ -153,7 +157,7 @@ def veraenderung(jetzt, vorher, lang: str) -> tuple[str, str]:
     """Veränderung in Prozent mit Vorzeichen (−, ±, +) und Farbton; ohne Vorzeitraum „–“."""
     if not vorher or jetzt is None:
         return "–", "mute"
-    d = (jetzt / vorher - 1) * 100
+    d = (Fraction(jetzt) / Fraction(vorher) - 1) * 100        # seit 0.44 exakt: 1’025 statt 1’000 ist +3 %, nicht +2 %
     if d > 0.5:
         zeichen = "+"
     elif d < -0.5:

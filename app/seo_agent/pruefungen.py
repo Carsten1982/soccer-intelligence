@@ -57,13 +57,26 @@ def runden(wert: Fraction | float | None) -> int | None:
     return int((Decimal(f.numerator) / Decimal(f.denominator)).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
+def dezimal(n: Fraction | float | int, stellen: int = 0) -> Decimal:
+    """Seit 0.44: kaufmännisch auf `stellen` Nachkommastellen (Dezimalarithmetik), für alle Zahlen der SEO-Anzeigen.
+    Eine Fraction gilt exakt; ein float so, wie er im JSON steht (kürzeste Dezimaldarstellung): 2.675 ist 2,675 und
+    wird zu 2,68 – nicht der Binärwert 2,67499…, den das Python-Format (und round()) zu 2,67 macht."""
+    if isinstance(n, float):
+        wert = Decimal(repr(n))
+    else:
+        f = Fraction(n)
+        wert = Decimal(f.numerator) / Decimal(f.denominator)
+    gerundet = wert.quantize(Decimal(1).scaleb(-stellen), rounding=ROUND_HALF_UP)
+    return abs(gerundet) if gerundet == 0 else gerundet                 # nie „−0“
+
+
 def zahl(n: float | int | None, stellen: int = 0) -> str:
-    """Schweizer Schreibweise: 1’234 und 2,5."""
+    """Schweizer Schreibweise, kaufmännisch gerundet: 1’234 und 2,5."""
     if n is None:
         return "–"
     if stellen == 0:
         return f"{runden(n):,}".replace(",", "’")
-    return f"{n:,.{stellen}f}".replace(",", "’").replace(".", ",")
+    return f"{dezimal(n, stellen):,}".replace(",", "’").replace(".", ",")
 
 
 def _pruefung(pid, bereich, name, status, befund, urls=None, probleme=None) -> dict:

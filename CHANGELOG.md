@@ -5,6 +5,13 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 29.12.2026 – Version 0.44: Code-Prüfung Paket 1 (SEO-Agent), WebPage auf der Spielseite
+
+- **Carsten** · Code mit dem code-simplifier prüfen, danach die Sicherheit; Plan in drei Paketen freigegeben (SEO-Agent 0.44, Website und Betrieb 0.45, Rechenkern/Import/Dashboard 0.46; je Prüfung, dann Release, dann das nächste Paket). „Ich gebe 0.44 so frei“ mit den Punkten 1, 2 und 6 der Befunde; dazu den vorgemerkten SEO-Punkt `WebPage`.
+- **Claude** · Vergleich vorher/nachher gebaut (160 Ausgaben: Bericht, Empfehlungen, Datenbank, Statusmail, interner Reiter mit CSV, Showcase DE/EN mit allen Bereichen und Filtern, lastmod, Sitemaps; zwei Läufe gleich). code-simplifier über `app/seo_agent/`, `website/seoagent.py`, `website/lastmod.py`, `views/seo_agent.py`: 8 Dateien vereinfacht (Hilfsfunktionen `_ohne_crawl`, `_stufe`, `_psi_mittel`, `_crawl_daten`, `_neueste`, `_psi_stufe`, `_lauf`, `_ctr`; Kopie von `_schweizer_zeit` in `google_besuch` entfernt; nie benutzte Funktion `speicher.schliessen` entfernt). Jede Änderung geprüft, nichts verworfen; Vergleich gleich, volle Testsuite grün.
+- **Claude** · Befunde des code-simplifiers: (1) veralteter Text im Reiter → korrigiert; (2) SEO-Anzeigen runden nicht kaufmännisch (2,5 → 2, 0,125 → 0,12) → neu `pruefungen.dezimal` für alle Anzeigen, Klickrate Klicks × 100 ÷ Impressionen, Veränderung mit Brüchen; (3) „0 Teile im Umfang“ bei einfacher Sitemap und (4) Zwischendateien ohne Prozessnummer → belassen; (5) Seitengrösse im Crawler erst nach dem Herunterladen begrenzt → Phase 2 (Sicherheit); (6) Übersicht des Moduls → ergänzt.
+- **Claude** · Spielseite mit `WebPage` im JSON-LD (`website/seiten.py`; `08`, Abschnitt 4.2); Test W2 prüft jede Adresse der Sitemap gegen Prüfung 22 (hätte den Fehler gefunden, Gegenprobe am alten Stand). Tests `tests/test_release_044.py` (W, R, T). Doku `10` (Abschnitte 3, 6, 11), `08` (4.2, Versionen), `01` Abschnitt 0 (Plan der Code-Prüfung, Versionszeile).
+
 ## 28.12.2026 – Erstes Wochenende mit 0.43
 
 - **Carsten** · SEO-Läufe seit 26.12. aus `seo.sqlite`: Crawl 27.12. 1’522 Seiten in 13 min, PageSpeed 36 Messungen in 5 min, URL-Prüfung 27.12. **1’242 Adressen in 27 min 42 s** (parallel seit 0.41, erwartet ca. 30 min; vorher 2 h 17 min), 28.12. nichts fällig, Wochenbericht 2026-W53 Score 92 (−1, erstmals mit 22 Prüfungen: 0 Fehler, 4 Warnungen, 16 Bestanden; die 2 Prüfungen der Sichtbarkeit zählen nie). Search Console: 222 Klicks in 28 Tagen (Daten bis 26.12.; eine Woche vorher 27).
