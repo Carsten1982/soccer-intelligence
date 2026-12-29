@@ -16,9 +16,12 @@ zeigt dafür die Regeltexte der Empfehlungen (empfehlungen.REGELN) oder eine kur
 from __future__ import annotations
 
 import json
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+from fractions import Fraction
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
+
+from seo_agent.pruefungen import dezimal
 
 from .texte import t
 
@@ -135,9 +138,10 @@ def abfrage(p: dict, **neu) -> str:
 # --- Formate -------------------------------------------------------------------------------------------------------
 
 def zahl(n, lang: str, stellen: int = 0) -> str:
+    """Zahl in der Schreibweise der Sprache, kaufmännisch gerundet (seit 0.44; vorher rundete round() 2,5 auf 2)."""
     if n is None:
         return "–"
-    text = f"{n:,.{stellen}f}" if stellen else f"{round(n):,}"
+    text = f"{dezimal(n, stellen):,}"
     if lang == "de":
         return text.replace(",", "’").replace(".", ",")
     return text
@@ -153,9 +157,20 @@ def veraenderung(jetzt, vorher, lang: str) -> tuple[str, str]:
     """Veränderung in Prozent mit Vorzeichen (−, ±, +) und Farbton; ohne Vorzeitraum „–“."""
     if not vorher or jetzt is None:
         return "–", "mute"
-    d = (jetzt / vorher - 1) * 100
-    zeichen = "+" if d > 0.5 else "−" if d < -0.5 else "±"
-    return f"{zeichen}{zahl(abs(d), lang)}{' %' if lang == 'de' else '%'}", ("ok" if d > 1 else "bad" if d < -1 else "mute")
+    d = (Fraction(jetzt) / Fraction(vorher) - 1) * 100        # seit 0.44 exakt: 1’025 statt 1’000 ist +3 %, nicht +2 %
+    if d > 0.5:
+        zeichen = "+"
+    elif d < -0.5:
+        zeichen = "−"
+    else:
+        zeichen = "±"
+    if d > 1:
+        ton = "ok"
+    elif d < -1:
+        ton = "bad"
+    else:
+        ton = "mute"
+    return zeichen + prozent(abs(d), lang, 0), ton
 
 
 def zeit_text(iso: str | None, lang: str, uhr: bool = True) -> str:
@@ -192,7 +207,20 @@ def breite(wert, gesamt=100) -> int:
 
 
 def ton_score(wert) -> str:
-    return "mute" if wert is None else "ok" if wert >= 80 else "warn" if wert >= 60 else "bad"
+    if wert is None:
+        return "mute"
+    if wert >= 80:
+        return "ok"
+    return "warn" if wert >= 60 else "bad"
+
+
+def _psi_stufe(leistung) -> str | None:
+    """Stufe der PageSpeed-Leistung (0–100): gut ab 90, mittel ab 50, sonst schlecht; None ohne Messung."""
+    if leistung is None:
+        return None
+    if leistung >= 90:
+        return "gut"
+    return "mittel" if leistung >= 50 else "schlecht"
 
 
 def blaettern(liste: list, seite: str) -> tuple[list, dict]:
@@ -277,7 +305,7 @@ def ansicht(import_dir: Path, lang: str, p: dict, jetzt: datetime, basis: str = 
     onp_urls = [u for u in (b.get("onpage") or {}).get("urls") or [] if u.get("probleme")]
     messungen = (b.get("performance") or {}).get("messungen") or []
     suche = b.get("suche")
-    liste = [x for x in (e or {}).get("liste") or []]
+    liste = list((e or {}).get("liste") or [])
     aktiv = [x for x in liste if x["status"] in ("offen", "in_arbeit")]
     bekannt = frozenset(pfad(u["url"]) for u in idx.get("urls") or [])
 
@@ -289,8 +317,7 @@ def ansicht(import_dir: Path, lang: str, p: dict, jetzt: datetime, basis: str = 
         r = psi.setdefault(m["url"], {"url": m["url"], "art": m.get("art")})
         r["mobil" if m.get("strategie") == "mobile" else "desktop"] = m
     for r in psi.values():
-        lm = (r.get("mobil") or {}).get("leistung")
-        r["stufe"] = None if lm is None else "gut" if lm >= 90 else "mittel" if lm >= 50 else "schlecht"
+        r["stufe"] = _psi_stufe((r.get("mobil") or {}).get("leistung"))
 
     # Kopf und Seitenleiste
     laeufe = b.get("laeufe") or []
@@ -308,20 +335,23 @@ def ansicht(import_dir: Path, lang: str, p: dict, jetzt: datetime, basis: str = 
 
     # Score
     g = sc.get("gesamt")
+    ziel = sc.get("ziel") or 85
+    if g is None:
+        ziel_text = tx("ziel_offen", ziel=ziel)
+    elif sc.get("bis_ziel"):
+        ziel_text = tx("ziel_fehlt", n=sc.get("bis_ziel"), ziel=ziel)
+    else:
+        ziel_text = tx("ziel_erreicht", ziel=ziel)
     v["score"] = {"wert": g if g is not None else "–", "ton": ton_score(g),
                   "text": tx(f"einstufung_{sc.get('einstufung')}") if sc.get("einstufung") else tx("score_offen"),
                   "strich": f"{339.29 * (g or 0) / 100:.2f}", "rest": "339.29", "breite": breite(g),
-                  "ziel": sc.get("ziel") or 85, "ziel_breite": breite(sc.get("ziel") or 85),
-                  "ziel_text": (tx("ziel_erreicht", ziel=sc.get("ziel") or 85) if g is not None and not sc.get("bis_ziel")
-                                else tx("ziel_fehlt", n=sc.get("bis_ziel"), ziel=sc.get("ziel") or 85) if g is not None
-                                else tx("ziel_offen", ziel=sc.get("ziel") or 85)),
+                  "ziel": ziel, "ziel_breite": breite(ziel), "ziel_text": ziel_text,
                   "delta": "" if sc.get("veraenderung") is None else tx(
                       "delta", d=f"{sc['veraenderung']:+d}".replace("-", "−").replace("+0", "±0"))}
     teil = sc.get("teilwerte") or {}
-    ziel_bereich = {"indexierung": "indexierung", "technik": "technik", "onpage": "onpage", "performance": "performance"}
     v["teile"] = [{"text": tx(f"teil_{x}"), "wert": teil.get(x) if teil.get(x) is not None else "–",
-                   "breite": breite(teil.get(x)), "ton": ton_score(teil.get(x)),
-                   "href": abfrage(p, bereich=ziel_bereich[x])} for x in SCORE_BEREICHE]
+                   "breite": breite(teil.get(x)), "ton": ton_score(teil.get(x)), "href": abfrage(p, bereich=x)}
+                  for x in SCORE_BEREICHE]
     v["teile"].append({"text": tx("teil_sichtbarkeit"), "wert": None, "info": tx("nicht_im_score"),
                        "href": abfrage(p, bereich="suche")})
 
@@ -348,25 +378,18 @@ def ansicht(import_dir: Path, lang: str, p: dict, jetzt: datetime, basis: str = 
         {"text": tx("k_psi"), "wert": zahl(k.get("pagespeed_mobil"), lang),
          "unter": tx("k_psi_u", n=zahl(k.get("pagespeed_desktop"), lang)), "href": abfrage(p, bereich="performance")}]
 
-    # Prüfungen (20) und Läufe
+    # Prüfungen (22) und Läufe
     zus = b.get("zusammenfassung") or {}
     v["zus"] = [{"text": f"{zus.get(s, 0)} {tx('pz_' + s)}", "ton": TON_PRUEFUNG[s]}
                 for s in ("fehler", "warnung", "bestanden", "nicht_geprueft") if zus.get(s)]
     v["pruefungen"] = [_pruefung(x, lang, p, tx) for x in b.get("pruefungen") or []]
     v["pruefung_datum"] = zeit_text(b.get("zeit"), lang, uhr=False)
-    v["laeufe"] = [{"name": tx(f"lauf_{x['auftrag']}") if lang == "en" else x.get("name"),
-                    "wie": _haeufigkeit(x.get("haeufigkeit") or "", lang),
-                    "letzter": zeit_text(x.get("letzter"), lang), "naechster": zeit_text(x.get("naechster"), lang),
-                    "ton": "mute" if x.get("ok") is None else "ok" if x["ok"] else "bad",
-                    "chip": tx("lauf_offen") if x.get("ok") is None else tx("lauf_ok") if x["ok"] else tx("lauf_fehler"),
-                    # Ergebnis nur bei Erfolg und nur Deutsch (Fehlertexte erscheinen im Showcase nie)
-                    "ergebnis": hochdeutsch(x.get("ergebnis") or "") if x.get("ok") and lang == "de" else ""}
-                   for x in laeufe]
+    v["laeufe"] = [_lauf(x, lang, tx) for x in laeufe]
 
     # Empfehlungen
     v["emp_zahl"] = {"aktiv": len(aktiv), "hoch": sum(1 for x in aktiv if x["dringlichkeit"] == "hoch")}
     v["top"] = [_empfehlung(x, lang, p, tx, bekannt) for x in aktiv[:5]]
-    v["ki"] = _ki_hinweis((e or {}).get("ki"), liste, lang, tx)
+    v["ki"] = _ki_hinweis(liste, tx)
 
     # Klicks (Übersicht: 28 Tage; Bereich Suche: gewählter Zeitraum)
     v["suche"] = _suche(suche, lang, p, tx)
@@ -399,6 +422,22 @@ def _haeufigkeit(text: str, lang: str) -> str:
     return text
 
 
+def _lauf(x: dict, lang: str, tx) -> dict:
+    """Ein Prüflauf: Name, Häufigkeit, letzter und nächster Lauf, Status (ohne Lauf, in Ordnung, gescheitert)."""
+    if x.get("ok") is None:
+        ton, chip = "mute", tx("lauf_offen")
+    elif x["ok"]:
+        ton, chip = "ok", tx("lauf_ok")
+    else:
+        ton, chip = "bad", tx("lauf_fehler")
+    return {"name": tx(f"lauf_{x['auftrag']}") if lang == "en" else x.get("name"),
+            "wie": _haeufigkeit(x.get("haeufigkeit") or "", lang),
+            "letzter": zeit_text(x.get("letzter"), lang), "naechster": zeit_text(x.get("naechster"), lang),
+            "ton": ton, "chip": chip,
+            # Ergebnis nur bei Erfolg und nur Deutsch (Fehlertexte erscheinen im Showcase nie)
+            "ergebnis": hochdeutsch(x.get("ergebnis") or "") if x.get("ok") and lang == "de" else ""}
+
+
 def _pruefung(x: dict, lang: str, p: dict, tx) -> dict:
     ziel = "suche" if x["bereich"] == "sichtbarkeit" else x["bereich"]
     if lang == "de":
@@ -424,25 +463,26 @@ def _beispiele(urls: list[str], anzahl: int, lang: str, tx) -> str:
 
 def _empfehlung(x: dict, lang: str, p: dict, tx, bekannt: set | frozenset = frozenset()) -> dict:
     texte = (x.get("texte") or {}).get(lang) or {}
+    beispiele = x.get("beispiele") or []
+    # Link zur Detailspalte nur für geprüfte Seiten der Website (nicht für defekte oder externe Ziele)
+    href = ""
+    if beispiele and pfad(beispiele[0]) in bekannt and beispiele[0].startswith(p.get("_domain") or "\0"):
+        href = abfrage(p, url=pfad(beispiele[0]))
     return {"prio": tx(f"prio_{x['dringlichkeit']}"), "prio_ton": TON_SCHWERE.get(x["dringlichkeit"], "mute"),
             "status": tx(f"st_{x['status']}"), "status_ton": TON_EMP.get(x["status"], "mute"),
             "titel": texte.get("befund") or "", "massnahme": texte.get("massnahme") or "",
             "bereich": tx(f"teil_{x['bereich']}") if x.get("bereich") in SCORE_BEREICHE else "",
             "art": x.get("art_text") if lang == "de" else x.get("art_text_en"),
-            "anzahl": x.get("anzahl") or 0, "orte": _beispiele(x.get("beispiele") or [], x.get("anzahl") or 0, lang, tx),
-            # Link zur Detailspalte nur für geprüfte Seiten der Website (nicht für defekte oder externe Ziele)
-            "href": abfrage(p, url=pfad(x["beispiele"][0])) if x.get("beispiele") and pfad(x["beispiele"][0]) in bekannt
-            and x["beispiele"][0].startswith(p.get("_domain") or "\0") else "",
-            "ki": x.get("formuliert") == "openai",
+            "anzahl": x.get("anzahl") or 0, "orte": _beispiele(beispiele, x.get("anzahl") or 0, lang, tx),
+            "href": href, "ki": x.get("formuliert") == "openai",
             "erledigt": zeit_text(x.get("behoben") or x.get("status_zeit"), lang, uhr=False)
             if x["status"] == "erledigt" else ""}
 
 
-def _ki_hinweis(ki: dict | None, liste: list, lang: str, tx) -> str:
+def _ki_hinweis(liste: list, tx) -> str:
+    """Wie viele Empfehlungen OpenAI formuliert hat; Meldungen zum Zugang erscheinen im Showcase nie."""
     n = sum(1 for x in liste if x.get("formuliert") == "openai")
-    if n:
-        return tx("ki_ja", n=n, m=len(liste))
-    return tx("ki_nein")
+    return tx("ki_ja", n=n, m=len(liste)) if n else tx("ki_nein")
 
 
 def _pfad_kurven(punkte: list[int], hoch: float, b: int = 640, h: int = 200) -> str:
@@ -464,7 +504,6 @@ def _suche(s: dict | None, lang: str, p: dict, tx) -> dict | None:
     jetzt, vorher = [], []
     try:
         bis = date.fromisoformat(s["bis"])
-        from datetime import timedelta
         for i in range(n):
             jetzt.append(reihe.get((bis - timedelta(days=n - 1 - i)).isoformat(), 0))
             vorher.append(reihe.get((bis - timedelta(days=2 * n - 1 - i)).isoformat(), 0))
@@ -507,7 +546,7 @@ def _indexierung(b: dict, idx: dict, lang: str, p: dict, tx) -> dict:
     urls = idx.get("urls") or []
     anzahl = idx.get("anzahl") or {}
     gesamt = len(urls)
-    gruende = [g for g in idx.get("gruende") or []]
+    gruende = list(idx.get("gruende") or [])
     gewaehlt = gruende[int(p["grund"])] if p["grund"] and int(p["grund"]) < len(gruende) else None
     zeilen = [u for u in urls if (p["filter"] == "alle" or u["status"] == p["filter"])
               and (gewaehlt is None or (u.get("grund") or "ohne Angabe") == gewaehlt["grund"])]
@@ -584,10 +623,9 @@ def _ms(wert, lang: str, einheit: str) -> str:
 def _psi_zeile(r: dict, lang: str, p: dict) -> dict:
     m, d = r.get("mobil") or {}, r.get("desktop") or {}
     amp = m.get("ampeln") or {}
-    stufe = lambda w: None if w is None else "gut" if w >= 90 else "mittel" if w >= 50 else "schlecht"   # noqa: E731
-    return {"pfad": pfad(r["url"]), "href": abfrage(p, url=pfad(r["url"])), "typ": seitentyp(r.get("art"), "de" if lang == "de" else "en"),
-            "mobil": zahl(m.get("leistung"), lang), "mobil_ton": TON_PSI[stufe(m.get("leistung"))],
-            "desktop": zahl(d.get("leistung"), lang), "desktop_ton": TON_PSI[stufe(d.get("leistung"))],
+    return {"pfad": pfad(r["url"]), "href": abfrage(p, url=pfad(r["url"])), "typ": seitentyp(r.get("art"), lang),
+            "mobil": zahl(m.get("leistung"), lang), "mobil_ton": TON_PSI[_psi_stufe(m.get("leistung"))],
+            "desktop": zahl(d.get("leistung"), lang), "desktop_ton": TON_PSI[_psi_stufe(d.get("leistung"))],
             "lcp": _ms(m.get("lcp_ms"), lang, "s"), "lcp_ton": TON_PSI.get(amp.get("lcp"), "mute"),
             "inp": _ms(m.get("inp_ms"), lang, "ms"), "inp_ton": TON_PSI.get(amp.get("inp"), "mute"),
             "cls": _ms(m.get("cls"), lang, "cls"), "cls_ton": TON_PSI.get(amp.get("cls"), "mute")}

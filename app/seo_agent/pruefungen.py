@@ -57,13 +57,26 @@ def runden(wert: Fraction | float | None) -> int | None:
     return int((Decimal(f.numerator) / Decimal(f.denominator)).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
+def dezimal(n: Fraction | float | int, stellen: int = 0) -> Decimal:
+    """Seit 0.44: kaufmännisch auf `stellen` Nachkommastellen (Dezimalarithmetik), für alle Zahlen der SEO-Anzeigen.
+    Eine Fraction gilt exakt; ein float so, wie er im JSON steht (kürzeste Dezimaldarstellung): 2.675 ist 2,675 und
+    wird zu 2,68 – nicht der Binärwert 2,67499…, den das Python-Format (und round()) zu 2,67 macht."""
+    if isinstance(n, float):
+        wert = Decimal(repr(n))
+    else:
+        f = Fraction(n)
+        wert = Decimal(f.numerator) / Decimal(f.denominator)
+    gerundet = wert.quantize(Decimal(1).scaleb(-stellen), rounding=ROUND_HALF_UP)
+    return abs(gerundet) if gerundet == 0 else gerundet                 # nie „−0“
+
+
 def zahl(n: float | int | None, stellen: int = 0) -> str:
-    """Schweizer Schreibweise: 1’234 und 2,5."""
+    """Schweizer Schreibweise, kaufmännisch gerundet: 1’234 und 2,5."""
     if n is None:
         return "–"
     if stellen == 0:
         return f"{runden(n):,}".replace(",", "’")
-    return f"{n:,.{stellen}f}".replace(",", "’").replace(".", ",")
+    return f"{dezimal(n, stellen):,}".replace(",", "’").replace(".", ",")
 
 
 def _pruefung(pid, bereich, name, status, befund, urls=None, probleme=None) -> dict:
@@ -80,6 +93,18 @@ def _problem(art, schwere, url, befund, regel=None) -> dict:
     return p
 
 
+def _ohne_crawl(pid, bereich, name) -> dict:
+    """„Nicht geprüft“ für eine Prüfung auf Daten des Crawlers, solange es noch keinen Crawler-Lauf gibt."""
+    return _pruefung(pid, bereich, name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
+
+
+def _stufe(fehler, warnung) -> str:
+    """Status aus den Befunden: Fehler vor Warnung, sonst bestanden."""
+    if fehler:
+        return "fehler"
+    return "warnung" if warnung else "bestanden"
+
+
 def _fehlerstatus(s: dict | None) -> bool:
     return s is not None and (s.get("status") is None or s["status"] >= 400)
 
@@ -94,9 +119,8 @@ def _indexierbar(crawl: dict) -> dict[str, dict]:
     return {u: s for u, s in (crawl or {}).get("seiten", {}).items() if s.get("status") == 200 and s.get("indexierbar")}
 
 
-def google_besuch(r: dict) -> datetime | None:
-    """Letzter Besuch von Google (lastCrawlTime, UTC) in Schweizer Zeit ohne Zeitzone, wie die eigenen Zeiten."""
-    text = (r or {}).get("letzter_crawl")
+def _schweizer_zeit(text: str | None) -> datetime | None:
+    """ISO-Zeit (auch mit Z oder Zeitzone) → Schweizer Zeit ohne Zeitzone; None, wenn nicht lesbar."""
     if not text:
         return None
     try:
@@ -107,6 +131,11 @@ def google_besuch(r: dict) -> datetime | None:
         from zoneinfo import ZoneInfo
         t = t.astimezone(ZoneInfo(settings.TIMEZONE)).replace(tzinfo=None)
     return t
+
+
+def google_besuch(r: dict) -> datetime | None:
+    """Letzter Besuch von Google (lastCrawlTime, UTC) in Schweizer Zeit ohne Zeitzone, wie die eigenen Zeiten."""
+    return _schweizer_zeit((r or {}).get("letzter_crawl"))
 
 
 def google_veraltet(r: dict, crawl_zeit: str | None) -> bool:
@@ -180,30 +209,16 @@ def p_indexierungsstatus(crawl, insp, konfig) -> dict:
     return _pruefung("indexierungsstatus", "indexierung", name, "bestanden", befund)
 
 
-def _schweizer_zeit(text: str | None) -> datetime | None:
-    """ISO-Zeit (auch mit Z oder Zeitzone) → Schweizer Zeit ohne Zeitzone; None, wenn nicht lesbar."""
-    if not text:
-        return None
-    try:
-        t = datetime.fromisoformat(str(text).replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    if t.tzinfo is not None:
-        from zoneinfo import ZoneInfo
-        t = t.astimezone(ZoneInfo(settings.TIMEZONE)).replace(tzinfo=None)
-    return t
-
-
 def sitemap_gelesen(gsc_sitemaps) -> datetime | None:
     """Seit 0.43: wann Google die Sitemap zuletzt gelesen hat (lastDownloaded, spätester Wert), in Schweizer Zeit."""
-    zeiten = [t for t in (_schweizer_zeit(s.get("geladen")) for s in gsc_sitemaps or []) if t]
-    return max(zeiten) if zeiten else None
+    zeiten = (_schweizer_zeit(s.get("geladen")) for s in gsc_sitemaps or [])
+    return max((t for t in zeiten if t), default=None)
 
 
 def p_sitemap_erreichbar(crawl, gsc_sitemaps) -> dict:
     name = "Sitemap erreichbar"
     if not crawl:
-        return _pruefung("sitemap_erreichbar", "indexierung", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
+        return _ohne_crawl("sitemap_erreichbar", "indexierung", name)
     teile = [t for t in crawl.get("sitemaps", []) if t.get("im_umfang")]
     kaputt = [t for t in teile if t.get("status") != 200 or t.get("fehler")]
     probleme = [_problem("Sitemap", "hoch", t["url"], f"nicht lesbar: {t.get('fehler') or 'HTTP ' + str(t.get('status'))}",
@@ -254,7 +269,7 @@ def lastmod_befunde(crawl, vorher: dict | None) -> list[dict]:
 def p_sitemap_inhalt(crawl, vorher: dict | None = None) -> dict:
     name = "Sitemap-Inhalt"
     if not crawl:
-        return _pruefung("sitemap_inhalt", "indexierung", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
+        return _ohne_crawl("sitemap_inhalt", "indexierung", name)
     seiten = crawl.get("seiten", {})
     fehler, warn = [], []
     for u in crawl.get("sitemap_urls", []):
@@ -286,7 +301,7 @@ def p_sitemap_inhalt(crawl, vorher: dict | None = None) -> dict:
         teile.append(f"{zahl(len(lm))} Adresse(n) mit fehlendem oder unplausiblem lastmod")
     warn += lm
     befund = "; ".join(teile) or f"Alle {zahl(len(crawl.get('sitemap_urls', [])))} Adressen in Ordnung"
-    status = "fehler" if fehler else ("warnung" if warn else "bestanden")
+    status = _stufe(fehler, warn)
     return _pruefung("sitemap_inhalt", "indexierung", name, status, befund, [p["url"] for p in fehler + warn],
                      fehler + warn)
 
@@ -294,7 +309,7 @@ def p_sitemap_inhalt(crawl, vorher: dict | None = None) -> dict:
 def p_robots(crawl) -> dict:
     name = "robots.txt"
     if not crawl:
-        return _pruefung("robots", "indexierung", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
+        return _ohne_crawl("robots", "indexierung", name)
     r = crawl.get("robots", {})
     url = crawl["domain"] + "/robots.txt"
     if r.get("status") is None or r["status"] >= 500:
@@ -314,9 +329,9 @@ def p_robots(crawl) -> dict:
 def p_canonical(crawl, insp, konfig) -> dict:
     name = "Canonical-Tags"
     if not crawl:
-        return _pruefung("canonical", "indexierung", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
+        return _ohne_crawl("canonical", "indexierung", name)
     seiten = _indexierbar(crawl)
-    alle = {**crawl.get("status_ziele", {}), **crawl.get("seiten", {})}
+    alle = _verlinkt(crawl)
     abw, kaputt, google = [], [], []
     for u, s in seiten.items():
         c = s.get("canonical")
@@ -361,7 +376,7 @@ def p_hreflang(crawl, konfig) -> dict:
     Angaben ohne Rückverweis; Ziele, die der Crawler nicht besucht hat, werden nicht bewertet."""
     name = "hreflang"
     if not crawl:
-        return _pruefung("hreflang", "indexierung", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
+        return _ohne_crawl("hreflang", "indexierung", name)
     pflicht = [c.lower() for c in konfig.get("hreflang", {}).get("sprachen", ["de", "en", "x-default"])]
     seiten = _indexierbar(crawl)
     alle = _verlinkt(crawl)
@@ -411,7 +426,7 @@ def p_hreflang(crawl, konfig) -> dict:
         teile.append(f"{zahl(len({p['url'] for p in warn}))} Seite(n) mit unvollständigen oder unpassenden Angaben")
     befund = "; ".join(teile) or (f"Alle {zahl(len(seiten))} indexierbaren Seiten verweisen gegenseitig auf ihre "
                                   "Sprachfassungen")
-    status = "fehler" if fehler else ("warnung" if warn else "bestanden")
+    status = _stufe(fehler, warn)
     return _pruefung("hreflang", "indexierung", name, status, befund, [p["url"] for p in fehler + warn], fehler + warn)
 
 
@@ -425,11 +440,12 @@ def _verlinkt(crawl) -> dict[str, dict]:
 def p_http_status(crawl) -> dict:
     name = "HTTP-Statuscodes"
     if not crawl:
-        return _pruefung("http_status", "technik", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
-    fehler = {u: s for u, s in _verlinkt(crawl).items() if _fehlerstatus(s)}
+        return _ohne_crawl("http_status", "technik", name)
+    verlinkt = _verlinkt(crawl)
+    fehler = {u: s for u, s in verlinkt.items() if _fehlerstatus(s)}
     if not fehler:
         return _pruefung("http_status", "technik", name, "bestanden",
-                         f"Alle {zahl(len(_verlinkt(crawl)))} internen Adressen erreichbar")
+                         f"Alle {zahl(len(verlinkt))} internen Adressen erreichbar")
     je = Counter(str(s.get("status") or "ohne Antwort") for s in fehler.values())
     befund = ", ".join(f"{n}× " + (f"Fehler {c}" if c.isdigit() else c) for c, n in sorted(je.items()))
     probleme = [_problem(f"Fehler {s['status']}" if s.get("status") else "Nicht erreichbar", "hoch", u,
@@ -446,7 +462,7 @@ def _extern_kaputt(e: dict) -> bool:
 def p_links(crawl) -> dict:
     name = "Interne und externe Links"
     if not crawl:
-        return _pruefung("links", "technik", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
+        return _ohne_crawl("links", "technik", name)
     inlinks, beispiele = crawl.get("inlinks", {}), crawl.get("inlink_beispiele", {})
     intern = [(u, s) for u, s in _verlinkt(crawl).items() if _fehlerstatus(s) and inlinks.get(u)]
     extern = [(u, e) for u, e in crawl.get("externe", {}).items() if _extern_kaputt(e)]
@@ -464,14 +480,14 @@ def p_links(crawl) -> dict:
     if anker:
         teile.append(f"{len(anker)} defekte Sprungmarken")
     befund = "; ".join(teile) or (f"Keine defekten Links ({zahl(len(crawl.get('externe', {})))} externe Ziele geprüft)")
-    status = "fehler" if intern else ("warnung" if extern or anker else "bestanden")
+    status = _stufe(intern, extern or anker)
     return _pruefung("links", "technik", name, status, befund, [p["url"] for p in probleme], probleme)
 
 
 def p_weiterleitungen(crawl) -> dict:
     name = "Weiterleitungen"
     if not crawl:
-        return _pruefung("weiterleitungen", "technik", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
+        return _ohne_crawl("weiterleitungen", "technik", name)
     inlinks = crawl.get("inlinks", {})
     ketten, einfach = [], []
     for u, s in _verlinkt(crawl).items():
@@ -488,7 +504,7 @@ def p_weiterleitungen(crawl) -> dict:
     if einfach:
         teile.append(f"{len(einfach)} intern verlinkte Weiterleitung(en)")
     befund = "; ".join(teile) or "Keine internen Links auf Weiterleitungen"
-    status = "fehler" if ketten else ("warnung" if einfach else "bestanden")
+    status = _stufe(ketten, einfach)
     return _pruefung("weiterleitungen", "technik", name, status, befund, [p["url"] for p in ketten + einfach],
                      ketten + einfach)
 
@@ -496,7 +512,7 @@ def p_weiterleitungen(crawl) -> dict:
 def p_verwaist(crawl) -> dict:
     name = "Verwaiste Seiten"
     if not crawl:
-        return _pruefung("verwaist", "technik", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
+        return _ohne_crawl("verwaist", "technik", name)
     inlinks, seiten = crawl.get("inlinks", {}), crawl.get("seiten", {})
     verwaist = [u for u in crawl.get("sitemap_urls", []) if u in seiten and not inlinks.get(u)]
     if not verwaist:
@@ -545,14 +561,13 @@ def onpage_befunde(crawl, konfig) -> dict[str, list[str]]:
 def _onp(pid, name, crawl, befunde, fehler_key, warn_keys, warn_text, ok_text, fehler_text="") -> dict:
     """Eine OnPage-Prüfung: Fehler, wenn eine Seite `fehler_key` hat; Warnung bei einem der `warn_keys`."""
     if not crawl:
-        return _pruefung(pid, "onpage", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
+        return _ohne_crawl(pid, "onpage", name)
     f = [u for u, k in befunde.items() if fehler_key and fehler_key in k]
     w = [u for u, k in befunde.items() if set(k) & set(warn_keys) and u not in f]
     teile = [f"{zahl(len(f))} Seite(n) {fehler_text}"] if f else []
     if w:
         teile.append(f"{zahl(len(w))} Seite(n) {warn_text}")
-    status = "fehler" if f else ("warnung" if w else "bestanden")
-    return _pruefung(pid, "onpage", name, status, "; ".join(teile) or ok_text, f + w)
+    return _pruefung(pid, "onpage", name, _stufe(f, w), "; ".join(teile) or ok_text, f + w)
 
 
 def p_onpage(crawl, konfig) -> list[dict]:
@@ -560,7 +575,7 @@ def p_onpage(crawl, konfig) -> list[dict]:
     g = konfig["grenzwerte"]
     t_bereich = f"{g['title_min']}–{g['title_max']}"
     d_bereich = f"{g['description_min']}–{g['description_max']}"
-    out = [
+    return [
         _onp("title", "Title-Tags", crawl, befunde, "t_fehlt", ["t_laenge"], f"mit Länge ausserhalb {t_bereich} Zeichen",
              f"Alle vorhanden, {t_bereich} Zeichen", "ohne Title"),
         _onp("description", "Meta-Descriptions", crawl, befunde, "d_fehlt", ["d_laenge"],
@@ -571,7 +586,6 @@ def p_onpage(crawl, konfig) -> list[dict]:
              "Jede Seite hat genau eine H1"),
         _onp("alt", "Alt-Texte", crawl, befunde, None, ["alt"], "mit Bildern ohne Alt-Text", "Alle Bilder beschrieben"),
     ]
-    return out
 
 
 PFLICHTFELDER = {"Organization": ("name", "url"), "WebSite": ("name", "url"), "WebPage": ("name", "url"),
@@ -579,8 +593,13 @@ PFLICHTFELDER = {"Organization": ("name", "url"), "WebSite": ("name", "url"), "W
 
 
 def _typen(obj: dict) -> set[str]:
+    """Die Typen eines JSON-LD-Objekts: „@type“ als Text oder Liste (andere Einträge zählen nicht)."""
     t = obj.get("@type")
-    return {t} if isinstance(t, str) else {x for x in t if isinstance(x, str)} if isinstance(t, list) else set()
+    if isinstance(t, str):
+        return {t}
+    if isinstance(t, list):
+        return {x for x in t if isinstance(x, str)}
+    return set()
 
 
 def jsonld_objekte(bloecke: list[dict]) -> list[dict]:
@@ -656,7 +675,7 @@ def p_strukturierte_daten(crawl, insp, konfig) -> dict:
     Rich-Results-Prüfung von Google (aus der URL-Prüfung, kein zusätzlicher Aufruf)."""
     name = "Strukturierte Daten"
     if not crawl:
-        return _pruefung("strukturierte_daten", "onpage", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
+        return _ohne_crawl("strukturierte_daten", "onpage", name)
     seiten = _indexierbar(crawl)
     fehler, warn = [], []
     google_geprueft = 0
@@ -678,7 +697,7 @@ def p_strukturierte_daten(crawl, insp, konfig) -> dict:
     befund = "; ".join(teile) or f"Alle {zahl(len(seiten))} indexierbaren Seiten mit gültigen strukturierten Daten"
     befund += (f"; Google: {zahl(google_geprueft)} Seite(n) geprüft" if google_geprueft
                else "; Google: noch keine Angaben (folgen mit der nächsten Indexierungsprüfung)")
-    status = "fehler" if fehler else ("warnung" if warn else "bestanden")
+    status = _stufe(fehler, warn)
     return _pruefung("strukturierte_daten", "onpage", name, status, befund, [p["url"] for p in fehler + warn], fehler + warn)
 
 
@@ -687,10 +706,10 @@ def p_strukturierte_daten(crawl, insp, konfig) -> dict:
 def p_https(crawl, konfig) -> dict:
     name = "HTTPS und Zertifikat"
     if not crawl:
-        return _pruefung("https", "performance", name, "nicht_geprueft", "Noch kein Crawler-Lauf.")
+        return _ohne_crawl("https", "performance", name)
     h = crawl.get("https", {})
     z = h.get("zertifikat") or {}
-    probleme, fehler, warn = [], [], []
+    fehler, warn = [], []
     if z.get("gueltig") is False or (z.get("tage") is not None and z["tage"] < 0):
         fehler.append(z.get("fehler") or "Zertifikat abgelaufen")
     elif z.get("tage") is not None and z["tage"] < konfig["grenzwerte"]["zertifikat_warnung_tage"]:
@@ -707,9 +726,12 @@ def p_https(crawl, konfig) -> dict:
         return _pruefung("https", "performance", name, "fehler", "; ".join(fehler), gemischt, probleme)
     if warn:
         return _pruefung("https", "performance", name, "warnung", "; ".join(warn), [], probleme)
-    bis = z.get("bis")
-    gueltig = (f", Zertifikat gültig bis {date.fromisoformat(bis):%d.%m.%Y}" if bis
-               else (f", Zertifikat {z.get('fehler')}" if z.get("fehler") else ""))
+    if z.get("bis"):
+        gueltig = f", Zertifikat gültig bis {date.fromisoformat(z['bis']):%d.%m.%Y}"
+    elif z.get("fehler"):
+        gueltig = f", Zertifikat {z['fehler']}"
+    else:
+        gueltig = ""
     return _pruefung("https", "performance", name, "bestanden",
                      f"Alle {zahl(len(crawl.get('seiten', {})))} Seiten über HTTPS" + gueltig)
 
@@ -830,8 +852,14 @@ def score(pruefungen: list[dict], konfig) -> dict:
     gesamt = sum(werte, Fraction(0)) / len(werte) if werte else None
     g = runden(gesamt)
     s = konfig["score"]
-    einstufung = None if g is None else ("gut" if g >= s["gut_ab"] else "handlungsbedarf" if g >= s["handlungsbedarf_ab"]
-                                         else "kritisch")
+    if g is None:
+        einstufung = None
+    elif g >= s["gut_ab"]:
+        einstufung = "gut"
+    elif g >= s["handlungsbedarf_ab"]:
+        einstufung = "handlungsbedarf"
+    else:
+        einstufung = "kritisch"
     return {"gesamt": g, "einstufung": einstufung, "einstufung_text": EINSTUFUNG.get(einstufung),
             "teilwerte": {b: runden(v) for b, v in teil.items()}, "ziel": s["ziel"],
             "bis_ziel": None if g is None else max(0, s["ziel"] - g),
@@ -913,6 +941,12 @@ def indexierung_liste(crawl, insp, konfig) -> list[dict]:
 INDEX_REIHENFOLGE = ("nicht_indexiert", "nicht_indexierbar", "wartet", "ungeprueft", "indexiert", "beabsichtigt")
 
 
+def _psi_mittel(psi: list[dict], strategie: str) -> int | None:
+    """Mittlere Leistung (0–100) einer Strategie über alle Messungen des letzten PageSpeed-Laufs."""
+    werte = [r["leistung"] for r in psi if r["strategie"] == strategie and r.get("leistung") is not None]
+    return runden(Fraction(sum(werte), len(werte))) if werte else None
+
+
 def erstellen(db, konfig: dict, jetzt: datetime, laeufe: list[dict] | None = None) -> dict:
     """Alle Prüfungen aus dem gespeicherten Verlauf rechnen und den Bericht für die Anzeige zusammenstellen."""
     from . import speicher
@@ -949,15 +983,15 @@ def erstellen(db, konfig: dict, jetzt: datetime, laeufe: list[dict] | None = Non
     beispiele: dict = defaultdict(list)
     for u, ks in sorted(befunde.items()):
         for k in ks:
-            if len(beispiele[(k, seiten[u].get("art"))]) < 5:
-                beispiele[(k, seiten[u].get("art"))].append(u)
-    psi_mobil = [r["leistung"] for r in psi if r["strategie"] == "mobile" and r.get("leistung") is not None]
-    psi_desktop = [r["leistung"] for r in psi if r["strategie"] == "desktop" and r.get("leistung") is not None]
+            gruppe = beispiele[(k, seiten[u].get("art"))]
+            if len(gruppe) < 5:
+                gruppe.append(u)
+    sitemap_google = sitemap_gelesen(gsc_sm)
     g = konfig["grenzwerte"]
     bericht = {
         "version": 1, "zeit": jetzt.isoformat(timespec="seconds"), "domain": konfig["domain"],
         "crawl_zeit": (crawl or {}).get("zeit"), "crawl_abgebrochen": (crawl or {}).get("abgebrochen"),
-        "sitemap_google": (lambda t: t.isoformat(timespec="minutes") if t else None)(sitemap_gelesen(gsc_sm)),
+        "sitemap_google": sitemap_google.isoformat(timespec="minutes") if sitemap_google else None,
         "score": sc,
         "pruefungen": pr,
         "zusammenfassung": {k: sum(1 for p in pr if p["status"] == k and p["bereich"] in SCORE_BEREICHE)
@@ -969,8 +1003,7 @@ def erstellen(db, konfig: dict, jetzt: datetime, laeufe: list[dict] | None = Non
             "beabsichtigt": n_idx["beabsichtigt"], "noch_nicht_geprueft": n_idx["ungeprueft"],
             "technische_fehler": sum(technik_arten.values()), "meta_probleme": sum(
                 1 for ks in befunde.values() if {"t_fehlt", "t_laenge", "t_doppelt", "d_fehlt", "d_laenge", "d_doppelt"} & set(ks)),
-            "pagespeed_mobil": runden(Fraction(sum(psi_mobil), len(psi_mobil))) if psi_mobil else None,
-            "pagespeed_desktop": runden(Fraction(sum(psi_desktop), len(psi_desktop))) if psi_desktop else None},
+            "pagespeed_mobil": _psi_mittel(psi, "mobile"), "pagespeed_desktop": _psi_mittel(psi, "desktop")},
         "indexierung": {"urls": idx, "anzahl": {k: n_idx[k] for k in INDEX_REIHENFOLGE},
                         "gruende": [{"grund": gr or "ohne Angabe", "anzahl": n, "beabsichtigt": st == "beabsichtigt"}
                                     for (gr, st), n in gruende.most_common()]},

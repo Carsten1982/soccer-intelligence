@@ -347,11 +347,12 @@ def crawlen(konfig: dict, holen, jetzt: datetime, zertifikat=zertifikat_pruefen,
     eintrag = {"url": f"{domain}/sitemap.xml", "status": index.status, "art": None, "anzahl": 0,
                "fehler": index.fehler, "im_umfang": True}
     teile: list[str] = []
+    index_locs: list[str] = []
     if index.status == 200:
         try:
-            art, locs = sitemap_lesen(index.text)
-            eintrag["art"], eintrag["anzahl"] = art, len(locs)
-            teile = locs if art == "index" else [eintrag["url"]]
+            art, index_locs = sitemap_lesen(index.text)
+            eintrag["art"], eintrag["anzahl"] = art, len(index_locs)
+            teile = index_locs if art == "index" else [eintrag["url"]]
         except ValueError as e:
             eintrag["fehler"] = str(e)
     sitemaps.append(eintrag)
@@ -363,8 +364,7 @@ def crawlen(konfig: dict, holen, jetzt: datetime, zertifikat=zertifikat_pruefen,
         m = E.SITEMAP_TEIL.search(urlsplit(t).path)
         umfang = not m or saisons.get(m["liga"]) == m["saison"]
         if t == eintrag["url"]:                               # einfache Sitemap ohne Index
-            _, locs = sitemap_lesen(index.text)
-            sitemaps[0]["im_umfang"] = True
+            locs = index_locs
             xml_teil = index.text
         else:
             a = zaehlend(t)
@@ -490,10 +490,8 @@ def crawlen(konfig: dict, holen, jetzt: datetime, zertifikat=zertifikat_pruefen,
             a, kette, befund = mit_kette(zaehlend, ziel, "GET")
         externe[ziel] = {"status": a.status, "fehler": a.fehler or befund, "von": von, "kette": len(kette)}
     # Sprungmarken
-    kaputte_anker = []
-    for (ziel, frag), von in anker.items():
-        if ziel in ids and frag not in ids[ziel]:
-            kaputte_anker.append({"von": von, "nach": ziel, "anker": frag})
+    kaputte_anker = [{"von": von, "nach": ziel, "anker": frag} for (ziel, frag), von in anker.items()
+                     if ziel in ids and frag not in ids[ziel]]
 
     # 5 HTTPS
     host = urlsplit(domain).netloc

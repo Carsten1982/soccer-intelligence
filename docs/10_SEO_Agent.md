@@ -1,6 +1,6 @@
 # Soccer Intelligence – SEO & Website Quality Agent
 
-**Stand:** 18.12.2026 · **Seit Version:** 0.40 (Etappe 1 „Messung“), 0.41 (Etappe 2 „Empfehlungen“), 0.42 (Showcase-Seite), 0.43 (hreflang, strukturierte Daten, lastmod) · **Grundlage:** Release_25 des Design-Chats
+**Stand:** 29.12.2026 · **Seit Version:** 0.40 (Etappe 1 „Messung“), 0.41 (Etappe 2 „Empfehlungen“), 0.42 (Showcase-Seite), 0.43 (hreflang, strukturierte Daten, lastmod), 0.44 (Code vereinfacht, kaufmännische Rundung der Anzeigen) · **Grundlage:** Release_25 des Design-Chats
 (Briefing „SEO & Website Quality Agent“, Entwurf der Showcase-Seite), Fragen und Entscheide mit Carsten 14./15.12.2026
 
 Diese Datei ist die einzige Stelle für den SEO-Agenten: Entscheide, Quellen, Prüfungen und Grenzwerte, Score,
@@ -70,6 +70,7 @@ Dashboard (ab 0.42 auch öffentlich im Showcase). Er **misst und meldet nur**; e
 | **0.41 Empfehlungen** | Regeln je Befund und Seitentyp, Formulierung mit OpenAI, Status bearbeiten im internen Reiter, Verlauf; Regel für veraltete Angaben von Google (B5), schnellere URL-Prüfung (B6), Kleinigkeiten im Reiter (B7); freigegeben von Carsten 17.12.2026 | nichts |
 | **0.42 Showcase-Seite** | Seite nach dem Entwurf (Deutsch und Englisch, nur Desktop), Karte 03 verlinkt mit Chip „Im Betrieb“, Suchbegriffe öffentlich (Entscheide Carsten 17.12.2026); freigegeben von Carsten 17.12.2026 | ja |
 | **0.43 Prüfungen 21–22, lastmod** | Prüfungen „hreflang“ und „Strukturierte Daten“ (mit Rich-Results-Ergebnis der URL-Prüfung), `lastmod` in „Sitemap-Inhalt“, „von Google zuletzt gelesen“; `lastmod` der Website (`08`, Abschnitt 10); freigegeben von Carsten 18.12.2026 (Abschnitt 14) | Prüfungen auf der Showcase-Seite |
+| **0.44 Code-Prüfung** | Paket 1 der Code-Prüfung (Plan in `01`, Abschnitt 0): Code des Agenten, der Showcase-Seite und des Reiters mit dem code-simplifier vereinfacht, Verhalten unverändert (Vergleich vorher/nachher); alle Zahlen der Anzeigen kaufmännisch gerundet (`pruefungen.dezimal`), Klickrate genauer, Veränderung exakt; Spielseite der Website mit `WebPage` (Befund der Prüfung 22); freigegeben von Carsten 29.12.2026 | Rundung auf der Showcase-Seite |
 
 ## 4. Quellen und Kontingente
 
@@ -137,6 +138,9 @@ Felddaten der einzelnen Seite, nicht aus dem Mittel der ganzen Domain (A14).
   ohne bewertete Prüfung bleibt leer und zählt nicht.
 - Gesamt = Mittel der **ungerundeten** Teilwerte. Gerechnet wird mit Brüchen, gerundet erst am Schluss kaufmännisch
   auf eine ganze Zahl (Dezimalarithmetik).
+- **Anzeigen (seit 0.44):** Alle Zahlen in Bericht, Reiter und Showcase-Seite werden kaufmännisch gerundet
+  (`pruefungen.dezimal`: Brüche exakt, Kommazahlen so, wie sie im JSON stehen; 2,5 → 3, 0,125 → 0,13). Klickrate =
+  Klicks × 100 ÷ Impressionen (eine Rundung weniger), Veränderung zum Vorzeitraum mit Brüchen.
 - Einstufung (A11): Gut ≥ 80, Mit Handlungsbedarf 60–79, Kritisch < 60. Ziel 85.
 - Veränderung zur Vorwoche aus den Wochenwerten (Lauf „SEO-Gesamtbericht“, Montag).
 
@@ -156,7 +160,7 @@ CHANGELOG vermerkt: Wochen bis 2026-W51 mit 20, ab der ersten Woche nach dem Ein
 | Google Search Console (Suchanalyse, Sitemaps) | täglich 07:30 | < 1 min |
 | Website-Crawler | Sonntag 01:00 | 13 min für 1’396 Seiten (2 je Sekunde); am Saisonende ca. 3’200 Seiten, ca. 30 min |
 | PageSpeed Insights | Sonntag 02:00 | 5 min (36 Messungen) |
-| Indexierungsprüfung (URL-Prüfung) | Sonntag und Montag 05:00, je bis 1’600 Adressen | 2 h 17 min für 1’146 Adressen (2 gescheitert): Google antwortet langsam, ca. 7 s je Adresse. **Seit 0.41** 5 Anfragen gleichzeitig (höchstens 5 Starts je Sekunde): erwartet ca. 30 min; der Montag prüft nur, was am Sonntag nicht drankam |
+| Indexierungsprüfung (URL-Prüfung) | Sonntag und Montag 05:00, je bis 1’600 Adressen | 2 h 17 min für 1’146 Adressen (2 gescheitert): Google antwortet langsam, ca. 7 s je Adresse. **Seit 0.41** 5 Anfragen gleichzeitig (höchstens 5 Starts je Sekunde): erwartet ca. 30 min, gemessen 27.12.2026: 1’242 Adressen in 27 min 42 s (ca. 1,3 s je Adresse); der Montag prüft nur, was am Sonntag nicht drankam |
 | SEO-Gesamtbericht (Wochenwert, Aufräumen) | Montag 05:45 | < 1 min |
 
 Keine Überschneidung mit dem Kontrolllauf (täglich 04:00), dem bedingten Neustart (Dienstag 02:30) und der Statusmail
@@ -353,6 +357,17 @@ endet nach „eigene Schwellen festgelegt.“).
 
 Angepasst: `test_release_040.py` P1, P2, Z6, M1, M2, `test_release_041.py` A2, B7 und `test_release_042.py` S3, S7
 (22 Prüfungen, Score 63).
+
+**0.44** (`tests/test_release_044.py`; die Vereinfachung selbst sichern die Tests von 0.40–0.43 und ein Vergleich
+vorher/nachher mit 160 Ausgaben):
+
+| Test | Prüft |
+|---|---|
+| W1 | Spielseite DE/EN: JSON-LD `BreadcrumbList` und `WebPage` (Adresse = canonical, Name = Title, Sprache, isPartOf); nicht im Hauptinhalt (kein neues `lastmod`) |
+| W2 | jede Adresse der Sitemap, wie die Website sie ausliefert, ohne Befund der Prüfung 22 (alle Seitenarten); Gegenprobe: nur `BreadcrumbList` → „erwarteter Typ fehlt: WebPage“ (Fehler bis 0.43) |
+| R1 | kaufmännische Rundung: `dezimal`, `zahl` (Bericht, Reiter), `zahl`/`prozent`/`veraenderung` (Showcase, DE/EN; 1’025 statt 1’000 = +3 %) |
+| R2 | Klickrate 29 / 400 = 7,25 % → „7,3“ (bis 0.43: 7,2499…) |
+| T1 | kein „folgt mit 0.42“ im Reiter; Übersicht des Moduls mit 22 Prüfungen und Empfehlungen |
 
 ## 12. Abweichungen vom Entwurf des Design-Chats (Rückmeldung offen)
 

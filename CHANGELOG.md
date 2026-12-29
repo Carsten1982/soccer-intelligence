@@ -5,6 +5,27 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 29.12.2026 – Version 0.44: Code-Prüfung Paket 1 (SEO-Agent), WebPage auf der Spielseite
+
+- **Carsten** · Code mit dem code-simplifier prüfen, danach die Sicherheit; Plan in drei Paketen freigegeben (SEO-Agent 0.44, Website und Betrieb 0.45, Rechenkern/Import/Dashboard 0.46; je Prüfung, dann Release, dann das nächste Paket). „Ich gebe 0.44 so frei“ mit den Punkten 1, 2 und 6 der Befunde; dazu den vorgemerkten SEO-Punkt `WebPage`.
+- **Claude** · Vergleich vorher/nachher gebaut (160 Ausgaben: Bericht, Empfehlungen, Datenbank, Statusmail, interner Reiter mit CSV, Showcase DE/EN mit allen Bereichen und Filtern, lastmod, Sitemaps; zwei Läufe gleich). code-simplifier über `app/seo_agent/`, `website/seoagent.py`, `website/lastmod.py`, `views/seo_agent.py`: 8 Dateien vereinfacht (Hilfsfunktionen `_ohne_crawl`, `_stufe`, `_psi_mittel`, `_crawl_daten`, `_neueste`, `_psi_stufe`, `_lauf`, `_ctr`; Kopie von `_schweizer_zeit` in `google_besuch` entfernt; nie benutzte Funktion `speicher.schliessen` entfernt). Jede Änderung geprüft, nichts verworfen; Vergleich gleich, volle Testsuite grün.
+- **Claude** · Befunde des code-simplifiers: (1) veralteter Text im Reiter → korrigiert; (2) SEO-Anzeigen runden nicht kaufmännisch (2,5 → 2, 0,125 → 0,12) → neu `pruefungen.dezimal` für alle Anzeigen, Klickrate Klicks × 100 ÷ Impressionen, Veränderung mit Brüchen; (3) „0 Teile im Umfang“ bei einfacher Sitemap und (4) Zwischendateien ohne Prozessnummer → belassen; (5) Seitengrösse im Crawler erst nach dem Herunterladen begrenzt → Phase 2 (Sicherheit); (6) Übersicht des Moduls → ergänzt.
+- **Claude** · Spielseite mit `WebPage` im JSON-LD (`website/seiten.py`; `08`, Abschnitt 4.2); Test W2 prüft jede Adresse der Sitemap gegen Prüfung 22 (hätte den Fehler gefunden, Gegenprobe am alten Stand). Tests `tests/test_release_044.py` (W, R, T). Doku `10` (Abschnitte 3, 6, 11), `08` (4.2, Versionen), `01` Abschnitt 0 (Plan der Code-Prüfung, Versionszeile).
+
+## 28.12.2026 – Erstes Wochenende mit 0.43
+
+- **Carsten** · SEO-Läufe seit 26.12. aus `seo.sqlite`: Crawl 27.12. 1’522 Seiten in 13 min, PageSpeed 36 Messungen in 5 min, URL-Prüfung 27.12. **1’242 Adressen in 27 min 42 s** (parallel seit 0.41, erwartet ca. 30 min; vorher 2 h 17 min), 28.12. nichts fällig, Wochenbericht 2026-W53 Score 92 (−1, erstmals mit 22 Prüfungen: 0 Fehler, 4 Warnungen, 16 Bestanden; die 2 Prüfungen der Sichtbarkeit zählen nie). Search Console: 222 Klicks in 28 Tagen (Daten bis 26.12.; eine Woche vorher 27).
+- **Carsten** · Dashboard meldet „Neustart nötig seit Do 24.12.2026, 07:35“ (Ubuntu-Updates); der bedingte Neustart am Dienstag 29.12., 02:30 übernimmt ihn (`01`, Abschnitt 6.9).
+- **Claude** · Laufzeit in `10`, Abschnitt 7, und `01`, Abschnitt 0, nachgetragen.
+- **Carsten** · Befund des SEO-Agenten auf Spielseiten „Strukturierte Daten – erwarteter Typ fehlt: WebPage“. **Claude** · Ursache: Die Spielseite liefert seit 0.24 (Entfernen von `SportsEvent`) nur `BreadcrumbList`; Soll laut `08`, Abschnitt 4.2, ist `BreadcrumbList` + `WebPage`. Vorschlag 0.43.1. **Carsten** · „Bitte merken. Das machen wir in einem grösseren Release.“ → vorgemerkt in `01`, Abschnitt 0.
+
+## 21.12.2026 – Version 0.43 eingespielt
+
+- **Carsten** · `einspielen.sh github`, Stand `fde2c89` (Pull Request #50). Tests auf dem Server bestanden (1081 passed, 15 skipped), Neubau und Prüfung in Ordnung, 3 Testmails gesendet, GA4 lesbar, SEO-Agent: alle Zugänge in Ordnung, Prüfung im Browser in Ordnung; „Server und GitHub sind gleich“.
+- **Claude** · Doku: `01`, Abschnitt 0 (In Betrieb, Als Nächstes, Versionszeile). Korrektur: Die Indexierungsprüfung vom 20./21.12. lief vor dem Einspielen; die Rich-Results-Angaben von Google kommen erst am 27./28.12., die neuen Prüfungen nach dem Crawl am 27.12.
+- **Carsten** · Erster lastmod-Lauf 12:00: „lastmod: 1190 Adressen, 1190 geändert, 0 entfernt (39.5 s)“ – wie erwartet alle Adressen beim ersten Lauf, unter einer Minute. Nachgetragen in `08`, Abschnitt 10, und `01`, Abschnitt 0.
+- **Carsten** · SEO-Läufe seit 19.12. aus `seo.sqlite`: Crawl 20.12. 1’402 Seiten in 12 min, PageSpeed 36 Messungen in 5 min, URL-Prüfung 20.12. nur 10 Adressen (22 s; die übrigen wurden vor weniger als 6 Tagen geprüft), 21.12. „Alle Adressen sind aktuell geprüft“, Wochenbericht 2026-W52 Score 93 (noch mit 20 Prüfungen). Die Laufzeit der parallelen URL-Prüfung lässt sich darum erst am 27./28.12. beurteilen (`01`, Abschnitt 0).
+
 ## 18.12.2026 – Version 0.43: lastmod in der Sitemap, Prüfungen hreflang und strukturierte Daten
 
 - **Carsten** · „Variante B freigeben“ (lastmod per Fingerabdruck), Startseite und Spieltag mit lastmod, zusammen mit den Prüfungen in 0.43; „0.43 freigeben“ mit den drei Empfehlungen (hreflang in der Indexierung, Google-Fehler zu Rich Results = Fehler, Sprung im Score nur vermerken).

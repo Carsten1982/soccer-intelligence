@@ -1,30 +1,27 @@
-# Release: Version 0.43 – lastmod in der Sitemap, Prüfungen hreflang und strukturierte Daten
+# Release: Version 0.44 – Code-Prüfung Paket 1 (SEO-Agent), WebPage auf der Spielseite
 
-**Stand:** 18.12.2026 · Version 0.43 · freigegeben von Carsten 18.12.2026 („Variante B freigeben“, „0.43 freigeben“
-mit den drei Empfehlungen)
-(Einzelheiten: lastmod `docs/08_Website.md`, Abschnitte 4.2 und 10; Prüfungen `docs/10_SEO_Agent.md`, Abschnitte 5, 6
-und 14)
+**Stand:** 29.12.2026 · Version 0.44 · freigegeben von Carsten 29.12.2026 („Ich gebe 0.44 so frei“, mit den Punkten
+1, 2 und 6 der Befunde; dazu der am 28.12. vorgemerkte SEO-Punkt `WebPage`)
+(Einzelheiten: Plan der Code-Prüfung `docs/01_Technisches_Setup.md`, Abschnitt 0; SEO-Agent `docs/10_SEO_Agent.md`,
+Abschnitte 3, 9 und 11; JSON-LD `docs/08_Website.md`, Abschnitt 4.2)
 
-**Commit:** Version 0.43: lastmod in der Sitemap (Fingerabdruck), SEO-Agent mit Prüfungen hreflang und strukturierte Daten
+**Commit:** Version 0.44: Code-Prüfung Paket 1 (SEO-Agent vereinfacht), WebPage auf der Spielseite, kaufmännische Rundung der SEO-Anzeigen
 
 ## Was ändert sich?
 
-- **`lastmod` in der Sitemap:** Jede Stunde, nach dem Schnappschuss-Lauf, erzeugt `soccer-import` alle Seiten der
-  Sitemap einmal und vergleicht einen Fingerabdruck ihres Hauptinhalts mit dem letzten Lauf. Hat sich etwas geändert
-  (neue Werte, „Gespielt“, Endstand, Korrektur, neuer Text), bekommt die Seite in der Sitemap das neue Datum. Reiner
-  Zeitablauf, Neustarts oder Releases ohne Textänderung ändern nichts. Speicher: `import/seo/lastmod.json`.
-- **Erster Lauf:** In der ersten vollen Stunde nach dem Einspielen bekommen alle Seiten dieses Datum (einmalig, danach
-  nur noch echte Änderungen). Bis dahin ist die Sitemap wie bisher, nur ohne `lastmod`.
-- **SEO-Agent – zwei neue Prüfungen** (22 statt 20):
-  - **21 „hreflang“** (Indexierung): verweisen deutsche und englische Fassung gegenseitig aufeinander, mit de, en und
-    x-default, auf erreichbare, indexierbare Ziele, gleich in Seite und Sitemap?
-  - **22 „Strukturierte Daten“** (OnPage): JSON-LD lesbar, erwartete Typen und Pflichtfelder da; dazu das Urteil von
-    Google (Rich Results) aus der Indexierungsprüfung – ohne zusätzliches Kontingent.
-  - **„Sitemap-Inhalt“** prüft zusätzlich `lastmod`; **„Sitemap erreichbar“** zeigt, wann Google die Sitemap zuletzt
-    gelesen hat.
-- **Score:** Der Sprung zur Vorwoche durch die zwei neuen Prüfungen wird nur vermerkt, nicht neu gerechnet (dein
-  Entscheid). Erwartet: beide bestehen, der Score steigt leicht oder bleibt.
-- **Zur Freigabe (A21):** englische Texte der 8 neuen Empfehlungsregeln (`app/seo_agent/empfehlungen.py`).
+- **Code-Prüfung, Paket 1 von 3 (SEO-Agent):** Der code-simplifier hat 8 Dateien vereinfacht (doppelter Code zu
+  Hilfsfunktionen zusammengefasst, eine nie benutzte Funktion und ungenutzte Parameter entfernt, verschachtelte
+  Bedingungen ausgeschrieben). **Das Verhalten ist unverändert:** Vergleich vorher/nachher mit 160 Ausgaben (Bericht,
+  Empfehlungen, Datenbank, Statusmail, interner Reiter, Showcase DE/EN, lastmod, Sitemaps) gleich, alle Tests grün.
+- **Spielseite mit `WebPage`:** Die strukturierten Daten jeder Spielseite enthalten jetzt neben dem Navigationspfad
+  auch `WebPage` (Adresse, Titel, Sprache) – wie alle anderen Seiten. Fehlte seit 0.24 und wurde von Prüfung 22 des
+  SEO-Agenten gefunden. Nur im Kopf der Seite: Die Seiten sehen gleich aus und bekommen **kein** neues `lastmod`.
+- **Kaufmännische Rundung in allen Zahlen des SEO-Agenten** (Showcase, interner Reiter, Bericht): 2,5 → 3 statt 2,
+  0,125 → 0,13 statt 0,12. Die Klickrate wird genauer gerechnet (29 Klicks bei 400 Impressionen: 7,3 % statt 7,2 %),
+  die Veränderung zum Vorzeitraum exakt (1’025 statt 1’000 Klicks: +3 % statt +2 %). Betrifft nur Grenzfälle.
+- **Text im internen Reiter:** statt „Die öffentliche Showcase-Seite folgt mit 0.42“ der Hinweis auf die Adresse der
+  Showcase-Seite. Die Übersicht am Anfang des SEO-Moduls ist auf dem Stand von 0.43.
+- **Für Phase 2 (Sicherheit) notiert:** Der Crawler begrenzt die Grösse einer Seite erst nach dem Herunterladen.
 
 ## Einspielen
 
@@ -33,30 +30,23 @@ bash /docker/football-dashboard/tools/einspielen.sh github
 ```
 
 (Am besten in `screen -S einspielen`, falls die Verbindung abreisst.) Keine neuen Schlüssel, keine Änderung an
-`.env` oder `docker-compose.yml`. Die Datenbank des Agenten bekommt beim ersten Zugriff die Spalte `rich` (automatisch).
+`.env`, `docker-compose.yml` oder an der Datenbank des Agenten.
 
 ## Erwartungswerte
 
-- Alle Tests bestanden, keine Fehler (lokal 1096, ganze Suite wie auf GitHub; auf dem Server wie gewohnt etwas
-  weniger). Dashboard-Fusszeile: „Version 0.43 – lastmod in der Sitemap, Prüfungen hreflang und strukturierte Daten“.
-- Zugangsprüfung wie bei 0.42: fünf Zeilen „… in Ordnung“.
-- Nach der nächsten vollen Stunde im Protokoll von `soccer-import` eine Zeile
-  „lastmod: … Adressen, … geändert, 0 entfernt (… s)“ – beim ersten Lauf „geändert“ = Anzahl Adressen. Die Dauer bitte
-  notieren (Schätzung: unter einer Minute).
-- Bis zum Crawler-Lauf am Sonntag zeigt der Reiter „SEO-Agent“ die neuen Prüfungen als „Nicht geprüft“ bzw. mit dem
-  alten Crawl; die Rich-Results-Angaben von Google kommen mit der Indexierungsprüfung am 20./21.12.
+- Alle Tests bestanden, keine Fehler (lokal 1105, ganze Suite wie auf GitHub; auf dem Server wie gewohnt etwas
+  weniger). Dashboard-Fusszeile: „Version 0.44 – Code-Prüfung SEO-Agent, WebPage auf der Spielseite“.
+- Zugangsprüfung wie bei 0.43: fünf Zeilen „… in Ordnung“.
+- Die nächste Zeile „lastmod: …“ im Protokoll von `soccer-import` meldet nur wenige geänderte Adressen (wie sonst
+  auch) – das neue `WebPage` steht im Kopf, nicht im Hauptinhalt.
+- Nach dem Crawler-Lauf am Sonntag, 03.01.2027: Prüfung „Strukturierte Daten“ ohne die Warnung „erwarteter Typ fehlt:
+  WebPage“ auf Spielseiten; die Empfehlung dazu wird vom Agenten als erledigt erkannt.
 
 ## Im Browser prüfen
 
-1. Nach der nächsten vollen Stunde: `https://soccer-intelligence.com/sitemaps/seiten.xml` → jeder Eintrag hat
-   `<lastmod>2026-12-…T…+01:00</lastmod>` direkt nach `<loc>`.
-2. `https://soccer-intelligence.com/sitemap.xml` → jeder Teil hat ein `<lastmod>`.
-3. Eine Stunde später nochmals `seiten.xml` öffnen: Methodik, Glossar, Impressum behalten ihr Datum (keine Änderung).
-4. Auf dem Server (nur lesend): Laufzeit und Zahlen des Messlaufs
-   ```bash
-   docker logs soccer-import --since 2h 2>&1 | grep lastmod
-   ```
-5. Dashboard, Reiter „SEO-Agent“ → Tabelle der Prüfungen enthält „hreflang“ (Indexierung) und „Strukturierte Daten“
-   (OnPage); nach dem Crawler-Lauf am Sonntag mit Ergebnis.
-6. Showcase-Seite `https://soccer-intelligence.com/showcase/ki-automation/seo-agent` → „Prüfungen des Agenten“ zeigt
-   22 Prüfungen; Englisch „hreflang“ und „Structured data“.
+1. Eine Spielseite öffnen, z. B. aus `https://soccer-intelligence.com/de/spieltag/bundesliga/`, Rechtsklick →
+   „Seitenquelltext anzeigen“ → im Block `application/ld+json` stehen `"BreadcrumbList"` **und** `"WebPage"`.
+2. Optional: dieselbe Adresse im Rich-Results-Test von Google (`https://search.google.com/test/rich-results`) →
+   keine Fehler.
+3. Dashboard, Reiter „SEO-Agent“ → unten der Hinweis „Öffentliche Showcase-Seite seit 0.42: …“.
+4. Showcase-Seite `https://soccer-intelligence.com/showcase/ki-automation/seo-agent` → sieht aus wie vorher.

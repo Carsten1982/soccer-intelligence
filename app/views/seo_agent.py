@@ -4,7 +4,7 @@ Zeigt den Bericht des SEO-Agenten aus /import/seo/bericht.json und die Empfehlun
 (nur lesend): Qualitätsscore mit Teilwerten, Kennzahlen, Empfehlungen mit Status, die 22 Prüfungen (seit 0.43; bis 0.42: 20), die Prüfläufe,
 die Einzelheiten je Bereich und den Verlauf. Beide Dateien schreibt der Container soccer-import; das Dashboard
 rechnet nichts selbst. Einen Status ändert der Reiter nur über eine Anfrage nach /import/anfragen/ (A16), die der
-Import-Dienst innerhalb einer Minute einträgt. Die öffentliche Showcase-Seite folgt mit 0.42.
+Import-Dienst innerhalb einer Minute einträgt. Die öffentliche Showcase-Seite gibt es seit 0.42 (website/seoagent.py).
 
 Alle Teile sind reine HTML-Funktionen (Eingabe: Bericht bzw. Empfehlungen), damit sie ohne Streamlit getestet werden
 können.
@@ -71,9 +71,16 @@ def score_box(b: dict) -> str:
                  f'<small>Ziel {sc.get("ziel")} · {"erreicht" if not sc.get("bis_ziel") else "noch " + str(sc["bis_ziel"])}'
                  "</small>")
     v = sc.get("veraenderung")
-    vor = ("<b>–</b><small>noch kein Wert der Vorwoche</small>" if v is None else
-           f'<b class="{"di-ok" if v > 0 else "di-bad" if v < 0 else ""}">{f"{v:+d}".replace("-", "−")}</b>'
-           f'<small>Vorwoche {sc.get("vorwoche")}</small>')
+    if v is None:
+        vor = "<b>–</b><small>noch kein Wert der Vorwoche</small>"
+    else:
+        if v > 0:
+            farbe = "di-ok"
+        elif v < 0:
+            farbe = "di-bad"
+        else:
+            farbe = ""
+        vor = f'<b class="{farbe}">{f"{v:+d}".replace("-", "−")}</b><small>Vorwoche {sc.get("vorwoche")}</small>'
     teil = sc.get("teilwerte") or {}
     teile = " · ".join(f'<span style="white-space:nowrap">{escape(BEREICHE[k])} {"–" if teil.get(k) is None else teil[k]}'
                        "</span>" for k in SCORE_BEREICHE)          # seit 0.41: „Performance 100“ bricht nicht um
@@ -196,6 +203,11 @@ def performance_html(b: dict) -> str:
                                                         "TBT", "INP"], zeilen, (0, 1, 2)))
 
 
+def _ctr(wert) -> str:
+    """Klickrate wie „2,5 %“, ohne Wert „–“ (die Position braucht das nicht: zahl() zeigt None selbst als „–“)."""
+    return "–" if wert is None else zahl(wert, 1) + " %"
+
+
 def suche_html(b: dict) -> str:
     s = b.get("suche")
     if not s:
@@ -206,22 +218,19 @@ def suche_html(b: dict) -> str:
         z = s["zeitraeume"][n]
         a, v = z["aktuell"], z["vorher"]
         zeilen.append([f"{n} Tage", zahl(a["klicks"]), zahl(v["klicks"]), zahl(a["impressionen"]),
-                       zahl(v["impressionen"]), "–" if a["ctr"] is None else zahl(a["ctr"], 1) + " %",
-                       "–" if a["position"] is None else zahl(a["position"], 1)])
+                       zahl(v["impressionen"]), _ctr(a["ctr"]), zahl(a["position"], 1)])
     out = (f'<p class="di-note">Nur zur Information, nicht im Score (Entscheid A4). Daten bis {escape(s["bis"])}.</p>'
            + _table(["Zeitraum", "Klicks", "Vorzeitraum", "Impressionen", "Vorzeitraum", "CTR", "Ø Position"], zeilen))
     if s.get("seiten"):
         out += '<div class="di-h">Seiten (28 Tage)</div><div class="di-scroll">' + _table(
             ["Seite", "Klicks", "Impressionen", "CTR", "Ø Position"],
-            [[_link(r["seite"]), zahl(r["klicks"]), zahl(r["impressionen"]),
-              "–" if r["ctr"] is None else zahl(r["ctr"], 1) + " %",
-              "–" if r["position"] is None else zahl(r["position"], 1)] for r in s["seiten"][:LISTE_HOECHSTENS]]) + "</div>"
+            [[_link(r["seite"]), zahl(r["klicks"]), zahl(r["impressionen"]), _ctr(r["ctr"]), zahl(r["position"], 1)]
+             for r in s["seiten"][:LISTE_HOECHSTENS]]) + "</div>"
     if s.get("begriffe"):
         out += '<div class="di-h">Suchbegriffe (28 Tage)</div><div class="di-scroll">' + _table(
             ["Suchbegriff", "Klicks", "Impressionen", "CTR", "Ø Position"],
-            [[escape(r["begriff"]), zahl(r["klicks"]), zahl(r["impressionen"]),
-              "–" if r["ctr"] is None else zahl(r["ctr"], 1) + " %",
-              "–" if r["position"] is None else zahl(r["position"], 1)] for r in s["begriffe"][:LISTE_HOECHSTENS]]) + "</div>"
+            [[escape(r["begriff"]), zahl(r["klicks"]), zahl(r["impressionen"]), _ctr(r["ctr"]), zahl(r["position"], 1)]
+             for r in s["begriffe"][:LISTE_HOECHSTENS]]) + "</div>"
     return out
 
 
@@ -271,9 +280,10 @@ def empfehlungen_tabelle(liste: list[dict]) -> str:
 
 
 def empfehlungen_html(e: dict | None) -> str:
-    if not e or not e.get("liste"):
-        return '<p class="di-note">Keine Empfehlungen – der Agent hat keinen Befund gefunden.</p>' if e else (
-            '<p class="di-note">Noch keine Empfehlungen (entstehen nach dem nächsten Lauf des Agenten).</p>')
+    if not e:
+        return '<p class="di-note">Noch keine Empfehlungen (entstehen nach dem nächsten Lauf des Agenten).</p>'
+    if not e.get("liste"):
+        return '<p class="di-note">Keine Empfehlungen – der Agent hat keinen Befund gefunden.</p>'
     aktiv = [x for x in e["liste"] if x["status"] in ("offen", "in_arbeit")]
     out = empfehlungen_kopf(e) + ki_hinweis(e)
     return out + (empfehlungen_tabelle(aktiv) if aktiv else '<p class="di-note">Nichts offen.</p>')
@@ -427,5 +437,6 @@ def render() -> None:
     if e and e.get("liste"):
         st.download_button("Alle Empfehlungen als CSV", csv_empfehlungen(e), file_name="seo-empfehlungen.csv",
                            mime="text/csv", key="seo-empfehlungen.csv")
-    st.caption("Die öffentliche Showcase-Seite folgt mit 0.42 (docs/10_SEO_Agent.md).")
+    st.caption("Öffentliche Showcase-Seite seit 0.42: /showcase/ki-automation/seo-agent (docs/10_SEO_Agent.md, "
+               "Abschnitt 9.3).")
     ui.footer()
