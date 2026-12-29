@@ -124,7 +124,7 @@ def stil(stufe: str | None) -> str:
 def balken_daten(k: dict) -> dict:
     """Balken nach Übergabe 4.2: Länge = Betrag/100 × 50 % der Breite, höchstens 50 %; über 100 % gekappt mit
     gestricheltem Streifen. Farbe: über dem Schnitt die Stufe (stark/mittel/gering), darunter rot; normal hell;
-    schraffiert = zu wenig Daten."""
+    schraffiert = zu wenig Daten und seit 0.45 auch „Nicht eingestuft“ (Fall C, UX-Review Release_27, Punkt 1)."""
     wert = k.get("abweichung")
     if wert is None:
         return {"breite": 0, "richtung": "hoch", "klasse": "f-schraffiert", "kappe": False}
@@ -133,7 +133,7 @@ def balken_daten(k: dict) -> dict:
     stufe = k.get("stufe")
     if stufe in STIL:
         klasse = f"f-{STIL[stufe]}" if richtung == "hoch" else "f-tief"
-    elif stufe == "zu_wenig_daten":
+    elif stufe == "zu_wenig_daten" or k.get("fall") == "C":
         klasse = "f-schraffiert"
     else:
         klasse = f"f-normal-{richtung}"
@@ -164,6 +164,7 @@ def _env() -> Environment:
 
 
 ENV = _env()
+ENV.filters["trennbar"] = N.trennbar              # seit 0.45: weiche Trennstellen in Teamnamen (nur sichtbarer Text)
 
 
 def _werte(k: Kontext) -> dict:

@@ -164,8 +164,10 @@ services:
       # Container – sonst fiele sie beim Neubau oder Stopp von Dashboard/Vorschau kurz auf die Platzhalterseite zurück.
       - "traefik.http.routers.soccerweb.middlewares=soccerweb-ratelimit,soccerweb-compress,soccerweb-hsts"
       - "traefik.http.routers.soccerweb.service=soccerweb"
-      - "traefik.http.middlewares.soccerweb-ratelimit.ratelimit.average=30"
-      - "traefik.http.middlewares.soccerweb-ratelimit.ratelimit.burst=100"
+      # Seit 0.45 (Sicherheitsprüfung, S1): 10 Anfragen pro Sekunde je Besucher-Adresse, kurzzeitig 50 (bis 0.44: 30/100).
+      # Ein Seitenaufruf braucht rund 10 Dateien, CSS/JS/Schriften liegen 30 Tage im Browser – reicht für Besucher und Google.
+      - "traefik.http.middlewares.soccerweb-ratelimit.ratelimit.average=10"
+      - "traefik.http.middlewares.soccerweb-ratelimit.ratelimit.burst=50"
       - "traefik.http.middlewares.soccerweb-compress.compress=true"
       - "traefik.http.middlewares.soccerweb-hsts.headers.stsSeconds=31536000"
       # www (seit 0.27.1, Entscheid Carsten 25.11.2026): eigener Router mit Zertifikat für www.soccer-intelligence.com,

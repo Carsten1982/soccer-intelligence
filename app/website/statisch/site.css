@@ -186,7 +186,6 @@ details.lesen[open] > summary svg { transform: rotate(180deg); }
 .tabs button { flex: 1 1 0; min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; background: #fff; color: var(--gruen); border: 1.5px solid #9DBBA6; }
 .tabs button[aria-pressed="true"] { background: var(--gruen); color: #F4F7F2; border-color: var(--gruen); }
 .legende { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin-top: 6px; }
-.muster { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: #fff; border: 1.5px solid #9DBBA6; }
 .legende details.lesen { margin-left: auto; }
 /* „Wie lese ich das?“ in einer Zeile mit Überschrift oder Legende: aufgeklappt über die ganze Breite */
 .legende details.lesen[open], .kopfzeile details.lesen[open], .kopfzeile-mitte details.lesen[open] { flex-basis: 100%; margin-left: 0; display: flex; flex-direction: column; align-items: flex-end; }
@@ -203,7 +202,7 @@ a.kachel:hover { text-decoration: none; border-color: var(--gruen); }
 .kachel--status { background: var(--grau); color: #5B6B61; border: 1px dashed #B3C2B8; }
 .kachel--gespielt { background: var(--grau); color: #4F5F55; border: 1px solid var(--rand); }
 .kachel .teams { flex: 1 1 auto; min-width: 0; display: block; }
-.kachel .team { display: block; font-family: var(--titel); font-weight: 600; font-size: 18px; line-height: 1.2; hyphens: auto; overflow-wrap: anywhere; }
+.kachel .team { display: block; font-family: var(--titel); font-weight: 600; font-size: 18px; line-height: 1.2; -webkit-hyphens: manual; hyphens: manual; overflow-wrap: break-word; }   /* seit 0.45: nur an weichen Trennstellen (Release_27, Punkt 3) */
 .kachel .gegen { display: block; margin: 3px 0; font-size: 13px; line-height: 1.2; color: var(--text3); }
 .kachel .wann { display: block; margin-top: 6px; font-size: 13px; line-height: 1.2; color: var(--text3); }
 .kachel--stark .gegen, .kachel--stark .wann, .kachel--mittel .gegen, .kachel--mittel .wann, .kachel--gering .gegen, .kachel--gering .wann { color: #4A5B50; }
@@ -225,7 +224,7 @@ a.kachel:hover { text-decoration: none; border-color: var(--gruen); }
 .sb-chip { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #F4F7F2; border: 1.5px solid var(--hell); }
 .sb-teams { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 24px; margin-top: 24px; }
 .sb-team { flex: 1 1 220px; min-width: 0; }
-.sb-name { font-family: var(--titel); font-weight: 700; font-size: clamp(27px, 5.85vw, 43.2px); line-height: 1.05; overflow-wrap: break-word; hyphens: auto; text-wrap: balance; }  /* seit 0.26 (Beschluss 56): nur zwischen Wörtern bzw. mit Trennstrich umbrechen, nie abschneiden */
+.sb-name { font-family: var(--titel); font-weight: 700; font-size: clamp(27px, 5.85vw, 43.2px); line-height: 1.05; overflow-wrap: break-word; -webkit-hyphens: manual; hyphens: manual; text-wrap: balance; }  /* seit 0.26 (Beschluss 56): nie abschneiden; seit 0.45 nur zwischen Wörtern oder an weichen Trennstellen (Release_27, Punkt 3) */
 .sb-strich { width: 56px; height: 4px; border-radius: 2px; margin: 12px auto 0; background: #5CC6D0; }
 .sb-strich.gast { background: #FF7FAE; }
 .sb-form { display: flex; gap: 6px; justify-content: center; margin-top: 14px; }
@@ -379,6 +378,7 @@ details.detail[open] > summary .chev { background: #fff; color: var(--gruen); tr
 .f-normal-tief { background: #E8B0A8; }
 .normal-hoch { color: #5E8C72; }
 .normal-tief { color: #C2685D; }
+.neutral { color: #6B7B71; }   /* seit 0.45: „Nicht eingestuft“ ohne Rot/Grün (UX-Review Release_27, Punkt 1) */
 .balken.b13 { height: 13px; margin: 0; }
 .balken.b13 .mitte { top: -5px; bottom: -5px; }
 /* Balken mit „Ligadurchschnitt“ unter dem Mittelstrich */
@@ -439,7 +439,8 @@ a.mc-card:hover { text-decoration: none; border-color: var(--gruen); }
 [data-panel]:first-of-type .tab-titel { margin-top: 12px; }
 .leg-sig { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-height: 44px; }
 .leg-titel { font-size: 14px; color: var(--text2); margin-right: 2px; }
-.leg-na { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--text2); }
+/* seit 0.45 (UX-Review Release_27, Punkt 2): „Nicht auffällig“ in derselben Form wie die Chips stark/mittel/gering, ohne Quadrat */
+.leg-na { display: inline-flex; align-items: center; align-self: center; justify-self: start; min-height: 28px; padding: 0 12px; border-radius: 8px; background: #FFFFFF; border: 1.5px solid #9DBBA6; font-size: 14px; font-weight: 600; line-height: 1.2; color: #3E5247; white-space: nowrap; }
 @container (max-width: 560px) {
   .legende { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "sig sig" "na info"; gap: 0 12px; align-items: center; }
   .leg-sig { grid-area: sig; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; min-height: 0; padding: 4px 0 2px; }
@@ -775,7 +776,7 @@ a.knopf-voll:hover, a.knopf-rand:hover { text-decoration: none; }
 /* ===== Seit 0.25: Auswertung nach dem Spiel (Entwurf Auswertung_D, Release_08) ===================================== */
 .klein.grau, p.klein.grau { color: #5F6E64; font-size: 13px; }
 .schwelle-wert { white-space: nowrap; }
-.a-teams { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+.a-teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }
 .a-teams .sb-team { text-align: center; }
 .a-stand { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .a-tore { font-family: "Outfit", sans-serif; font-size: 40px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -826,14 +827,17 @@ a.knopf-voll:hover, a.knopf-rand:hover { text-decoration: none; }
 .kg-inhalt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .kg-meta { font-size: 13px; color: #55655B; }
 .kg-team { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-family: "Outfit", sans-serif; font-size: 17px; }
-.kg-name { min-width: 0; overflow-wrap: anywhere; }
+.kg-name { min-width: 0; overflow-wrap: break-word; -webkit-hyphens: manual; hyphens: manual; }   /* seit 0.45: nur an weichen Trennstellen */
 .kg-tor { font-family: "Outfit", sans-serif; font-size: 21px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .kg-bilanz { margin-top: 2px; font-size: 14px; font-weight: 600; color: #3F4F45; }
 .kg-grau { color: #55655B; font-weight: 500; }
 .kg-alle { color: #1E6B43; }
 /* Auswertung: Teamnamen neben dem Spielstand kleiner und nur an Wortgrenzen umbrechen (Prüfung 25.11.2026) */
 .a-teams .sb-name { font-size: clamp(18px, 4.6vw, 32px); }
-@media (max-width: 380px) { .a-teams .sb-name { font-size: 17px; } .a-tore { font-size: 34px; } }
+@media (max-width: 380px) { .a-tore { font-size: 34px; } }
+/* seit 0.45 (UX-Review Release_27, Punkt 3): unter 1100 px Heimteam, Ergebnis, Gastteam untereinander wie auf der
+   Spielseite und im Design – die Namen bleiben gross und werden nur zwischen Wörtern getrennt. */
+@media (max-width: 1100px) { .a-teams { grid-template-columns: minmax(0, 1fr); gap: 10px; } .a-teams .sb-name { font-size: clamp(27px, 5.85vw, 43.2px); } }
 /* Spieltag: Link „Frühere Spieltage ansehen“ (seit 0.26, Beschluss 53) */
 .frueher { margin: 8px 0 0; }
 .frueher a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 15px; color: #3E5247; text-decoration: underline; text-underline-offset: 3px; }

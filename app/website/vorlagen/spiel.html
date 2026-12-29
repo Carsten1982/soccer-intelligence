@@ -30,8 +30,8 @@
 <div class="zahlen">
   <div class="block">
     <div class="klein">{{ t('spiel.d_letzte10_gelb') if k.summe else t('spiel.d_letzte10_btts') if k.prozent else t('spiel.d_letzte10') }}</div>
-    <div class="zeile team"><span><i class="farbpunkt" aria-hidden="true"></i>{{ heim_name }}</span><b>{{ zahl(k.heim, k) }}</b></div>
-    <div class="zeile team"><span><i class="farbpunkt gast" aria-hidden="true"></i>{{ gast_name }}</span><b>{{ zahl(k.gast, k) }}</b></div>
+    <div class="zeile team"><span><i class="farbpunkt" aria-hidden="true"></i>{{ heim_name|trennbar }}</span><b>{{ zahl(k.heim, k) }}</b></div>
+    <div class="zeile team"><span><i class="farbpunkt gast" aria-hidden="true"></i>{{ gast_name|trennbar }}</span><b>{{ zahl(k.gast, k) }}</b></div>
   </div>
   <div class="block">
     <div class="zeile"><span>{{ t('spiel.d_erwartung_quote') if k.prozent else t('spiel.d_erwartung_gelb') if k.summe else t('spiel.d_erwartung_tore') if k.kpi in ('kpi02', 'kpi03', 'kpi06', 'kpi07') else t('spiel.erwartungswert') }}</span><b>{{ zahl(k.erwartung, k) }}</b></div>
@@ -60,7 +60,7 @@
       {{ chip(k) }}
     </div>
     <div class="wertzeile">
-      <span class="gross {{ ('farbe-' ~ k.richtung) if k.fall == 'A' else ('normal-' ~ k.richtung) if k.richtung and k.fall != 'D' else '' }}">{% if k.richtung %}<svg class="pfeil-wert" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ 'M12 19V5M6 11l6-6 6 6' if k.richtung == 'hoch' else 'M12 5v14M6 13l6 6 6-6' }}"/></svg>{% endif %}{{ prozent(k.abweichung) }}</span>
+      <span class="gross {{ ('farbe-' ~ k.richtung) if k.fall == 'A' else 'neutral' if k.fall == 'C' and k.richtung else ('normal-' ~ k.richtung) if k.richtung and k.fall != 'D' else '' }}">{% if k.richtung %}<svg class="pfeil-wert" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ 'M12 19V5M6 11l6-6 6 6' if k.richtung == 'hoch' else 'M12 5v14M6 13l6 6 6-6' }}"/></svg>{% endif %}{{ prozent(k.abweichung) }}</span>
       <span class="satz">{{ t('spiel.keine_bewertung') if k.fall == 'D' or not k.richtung else t('kennzahl.' ~ k.kpi ~ '.' ~ k.richtung) }}</span>
     </div>
     {% if k.fall == 'C' %}<p class="c-notiz">{{ t('spiel.c_notiz', liga_in=liga_in_gross(seite.liga_key) if lang == 'en' else liga_in(seite.liga_key)) }}</p>{% endif %}
@@ -168,21 +168,21 @@
       <h1 class="unsichtbar">{{ h1 }}</h1>
       {% if seite.get('ansicht') == 'auswertung' %}
       <div class="sb-teams a-teams">
-        <div class="sb-team"><div class="sb-name">{{ heim_name }}</div><div class="sb-strich"></div></div>
+        <div class="sb-team"><div class="sb-name">{{ heim_name|trennbar }}</div><div class="sb-strich"></div></div>
         <div class="a-stand"><span class="unsichtbar">{{ t('spiel.a_endstand_sr', ergebnis='') }}</span><span class="a-tore">{{ ergebnis_text(seite.ergebnis) }}</span>
           {% if seite.halbzeit %}<span class="a-halbzeit">{{ t('spiel.a_halbzeit', ergebnis=ergebnis_text(seite.halbzeit)) }}</span>{% endif %}</div>
-        <div class="sb-team"><div class="sb-name">{{ gast_name }}</div><div class="sb-strich gast"></div></div>
+        <div class="sb-team"><div class="sb-name">{{ gast_name|trennbar }}</div><div class="sb-strich gast"></div></div>
       </div>
       {% else %}
       <div class="sb-teams">
         <div class="sb-team">
-          <div class="sb-name">{{ heim_name }}</div>
+          <div class="sb-name">{{ heim_name|trennbar }}</div>
           <div class="sb-strich"></div>
           {{ form(seite.form_heim) }}
         </div>
         <div class="sb-gegen">{{ t('spiel.gegen') }}</div>
         <div class="sb-team">
-          <div class="sb-name">{{ gast_name }}</div>
+          <div class="sb-name">{{ gast_name|trennbar }}</div>
           <div class="sb-strich gast"></div>
           {{ form(seite.form_gast) }}
         </div>

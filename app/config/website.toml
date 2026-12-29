@@ -29,3 +29,11 @@ ga4_messbeginn = "2026-11-26"
 # Bis zu diesem Datum zeigt das Besuchermonitoring den Hinweis „Analytics ist noch neu – Vergleiche folgen“ und keine
 # Veränderungen (seit 0.34, Release_21 Nachtrag 2, Entscheid Carsten 01.12.2026: 26.01.2027, zwei Monate nach Messbeginn).
 ga4_vergleich_ab = "2027-01-26"
+
+# Weiche Trennstellen in Teamnamen (seit 0.45, UX-Review Release_27, Punkt 3, Option B, beschlossen 29.12.2026): Die
+# Website trennt Teamnamen nur noch an diesen Stellen („|“), sonst bricht sie nur zwischen Wörtern um. Nur für Wörter ab
+# 12 Buchstaben, an der sprachlich richtigen Stelle; neue lange Namen (z. B. „Braunschweig“) hier einmal eintragen.
+# Gilt nur für den sichtbaren Text, nie für Title, Description, strukturierte Daten oder Adressen.
+[trennstellen]
+"Mönchengladbach" = "Mönchen|gladbach"
+"Wolverhampton" = "Wolver|hampton"
