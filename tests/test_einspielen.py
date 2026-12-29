@@ -220,6 +220,6 @@ def test_neuer_stand_darf_das_skript_selbst_ersetzen(u):
     # Ein Stand mit neuer Fassung von einspielen.sh: bash muss mit der alten Fassung sauber zu Ende laufen.
     neu = "#!/usr/bin/env bash\n" + "# neue Zeile, verschiebt alles\n" * 40 + (TOOLS / "einspielen.sh").read_text()
     u.neu_auf_github("tools/einspielen.sh", neu)
-    r = u.lauf("einspielen.sh", "github")
+    r = u.lauf("einspielen.sh", "github", antwort="j\nj")        # seit 0.45: zuerst Rückfrage wegen tools/ (S3)
     assert r.returncode == 0, r.stdout + r.stderr
     assert (u.server / "tools" / "einspielen.sh").read_text() == neu

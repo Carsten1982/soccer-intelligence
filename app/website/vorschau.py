@@ -213,6 +213,8 @@ def beantworten(pfad: str, query: str, daten: Daten = DATEN, cookies: str | None
     q = f"datum={quote(datum)}" if datum and not ungueltig else ""
 
     if rest.startswith("/daten/"):                           # Datensätze als JSON (Prüfung, Vorschau)
+        if not W.VORSCHAU:                                   # seit 0.45 (Sicherheitsprüfung, S2): nur in der Vorschau
+            return _html(404, fehlt_html(k.mit(lang="de"), stand))
         return _daten_json(rest, daten, zp)
 
     datei = MT.download_sprache(rest)                       # Excel-Datei der Methodik (seit 0.21)
@@ -283,8 +285,10 @@ def beantworten(pfad: str, query: str, daten: Daten = DATEN, cookies: str | None
 
     foto_da = (W.BILDER / W.FOTO).is_file()
     stand_daten = daten.dateistand() if hasattr(daten, "dateistand") else None     # Test-Attrappen haben keinen
-    schluessel = (id(daten), rest, query, stand_daten, zp.stand, zp.jetzt.replace(second=0, microsecond=0), foto_da,
-                  W.VORSCHAU)
+    # Seit 0.45 (Sicherheitsprüfung, S1): im Schlüssel nur die Angaben, die die Seite wirklich nutzt (Zeitreise der
+    # Vorschau), nicht die ganze Adresszeile – sonst rechnete jede erfundene Angabe (?x=1, ?x=2, …) die Seite neu.
+    schluessel = (id(daten), rest, q, ungueltig, stand_daten, zp.stand, zp.jetzt.replace(second=0, microsecond=0),
+                  foto_da, W.VORSCHAU)
     return SEITEN.holen(schluessel, rechnen)
 
 
@@ -311,6 +315,20 @@ def beantworten_post(pfad: str, inhalt: bytes, ip: str, daten: Daten = DATEN, se
     k = k.mit(jetzt=zp.jetzt)
     stand = zp.stand.isoformat(timespec="minutes") if zp.stand else None
     return Antwort(200, inhalt_html("kontakt", k, stand, f=f).encode("utf-8"), **{"Cache-Control": "no-store"})
+
+
+def fremde_herkunft(kopf) -> bool:
+    """Seit 0.45 (Sicherheitsprüfung, S4): Kommt ein Formular (Cookie-Wahl, Kontakt) von einer fremden Website? Der
+    Browser meldet das mit Sec-Fetch-Site bzw. Origin. Ohne beide Angaben (ältere Browser, Werkzeuge) gilt es als eigen –
+    die Sicherheitsfrage und die Bremse des Kontaktformulars bleiben ohnehin."""
+    seite = str(kopf.get("Sec-Fetch-Site") or "").strip().lower()
+    if seite:
+        return seite == "cross-site"
+    herkunft = str(kopf.get("Origin") or "").strip().rstrip("/").lower()
+    if not herkunft:
+        return False
+    eigen = W.DOMAIN.rstrip("/").lower()
+    return herkunft not in (eigen, eigen.replace("://", "://www.", 1))
 
 
 def _cookie_speichern(pfad: str, wahl: str, cookies: str | None) -> Antwort:
@@ -421,6 +439,14 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(413 if laenge > KT_MAX_BYTES else 400)
             return
         inhalt = self.rfile.read(laenge) if laenge else b""
+        if fremde_herkunft(self.headers):                    # seit 0.45 (S4): nur Formulare der eigenen Seite
+            a = Antwort(403, b"nicht erlaubt", "text/plain; charset=utf-8", **{"Cache-Control": "no-store"})
+            self.send_response(a.status)
+            for name, wert in {**SICHERHEIT, **a.kopf, "Content-Length": str(len(a.inhalt))}.items():
+                self.send_header(name, wert)
+            self.end_headers()
+            self.wfile.write(a.inhalt)
+            return
         # Absender-Adresse für die Anfragebremse: der letzte Eintrag stammt von Traefik (nicht vom Besucher fälschbar)
         weiter = [x.strip() for x in (self.headers.get("X-Forwarded-For") or "").split(",") if x.strip()]
         ip = weiter[-1] if weiter else self.client_address[0]

@@ -72,6 +72,17 @@ else
   info "Neu auf GitHub (wird übernommen):"
   git log --oneline "HEAD..$ZIEL" | sed 's/^/     /'
   git diff --stat "HEAD" "$ZIEL" | sed 's/^/   /'
+  # Seit 0.45 (Sicherheitsprüfung, S3): Dateien, die den Server selbst steuern (Container-Aufbau, Skripte, die als root
+  # laufen, Pakete, GitHub-Abläufe), nur nach ausdrücklicher Bestätigung übernehmen.
+  STEUERUNG=$(git diff --name-only "HEAD" "$ZIEL" | grep -E '^(docker-compose\.yml|Dockerfile|tools/|requirements[^/]*\.txt|\.github/)' || true)
+  if [ -n "$STEUERUNG" ]; then
+    info "ACHTUNG: Dieser Stand ändert Dateien, die den Server steuern (laufen als root oder bauen die Container):"
+    printf '%s\n' "$STEUERUNG" | sed 's/^/     /'
+    info "Bitte nur weiter, wenn diese Änderungen im Pull Request und in RELEASE.md angekündigt sind."
+    ANTWORT=""
+    read -r -p "   Übernehmen? (j/n) " ANTWORT || true
+    [ "$ANTWORT" = j ] || stopp "Abgebrochen auf Wunsch. Nichts geändert."
+  fi
   ok "Git-Stand vorher: $VORHER · neuer Stand: $(git rev-parse --short "$ZIEL")"
 fi
 

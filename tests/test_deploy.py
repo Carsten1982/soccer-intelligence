@@ -228,11 +228,10 @@ def test_website_container_livegang():
         assert any(f"traefik.http.middlewares.{name}." in z for z in zeilen), name
     assert "noindex" not in block and "basicauth" not in block and "SOCCER_VORSCHAU_AUTH" not in block
     assert "- ./data:/data:ro" in zeilen and "- ./import:/import:ro" in zeilen and "ports:" not in block
-    # gleiche Werte wie die gemeinsamen Middlewares von Dashboard und Vorschau
-    for alt, neu in (("soccerintel-ratelimit.ratelimit.average=30", "soccerweb-ratelimit.ratelimit.average=30"),
-                     ("soccerintel-ratelimit.ratelimit.burst=100", "soccerweb-ratelimit.ratelimit.burst=100"),
-                     ("soccerintel-hsts.headers.stsSeconds=31536000", "soccerweb-hsts.headers.stsSeconds=31536000")):
-        assert alt in compose and neu in block
+    # HSTS wie bei Dashboard und Vorschau; Anfragebremse seit 0.45 strenger (S1: 10/50 statt 30/100)
+    assert "soccerintel-hsts.headers.stsSeconds=31536000" in compose
+    assert "soccerweb-hsts.headers.stsSeconds=31536000" in block
+    assert "soccerweb-ratelimit.ratelimit.average=10" in block and "soccerweb-ratelimit.ratelimit.burst=50" in block
     # Priorität 40 schlägt die Platzhalterseite (Traefik: Länge der Regel), aber nicht /dashboard und /vorschau
     regel = lambda router: re.search(rf"routers\.{re.escape(router)}\.rule=([^\"]+)\"", compose).group(1)
     assert len(regel("soccer-placeholder")) < 40 < min(len(regel("soccer")), len(regel("soccervorschau")))

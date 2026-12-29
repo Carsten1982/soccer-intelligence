@@ -10,8 +10,8 @@
 <a class="kachel kachel--gespielt kg" href="{{ link('spiel', liga=seite.liga, slug=s.slug) }}">
   <span class="kg-inhalt">
     <span class="kg-meta">{{ termin(s) }} · {{ t('chip.gespielt') }}{% if s.sonderspiel %} · {{ t('chip.' ~ s.sonderspiel ~ '_nr', n=s.spieltag) }}{% endif %}</span>
-    <span class="kg-team"><span class="kg-name">{{ team(seite.liga, s.heim) }}</span>{% if s.ergebnis %}<b class="kg-tor" aria-hidden="true">{{ s.ergebnis[0] }}</b>{% endif %}</span>
-    <span class="kg-team"><span class="kg-name">{{ team(seite.liga, s.gast) }}</span>{% if s.ergebnis %}<b class="kg-tor" aria-hidden="true">{{ s.ergebnis[1] }}</b>{% endif %}</span>
+    <span class="kg-team"><span class="kg-name">{{ team(seite.liga, s.heim)|trennbar }}</span>{% if s.ergebnis %}<b class="kg-tor" aria-hidden="true">{{ s.ergebnis[0] }}</b>{% endif %}</span>
+    <span class="kg-team"><span class="kg-name">{{ team(seite.liga, s.gast)|trennbar }}</span>{% if s.ergebnis %}<b class="kg-tor" aria-hidden="true">{{ s.ergebnis[1] }}</b>{% endif %}</span>
     {% if s.ergebnis %}<span class="unsichtbar">{{ t('spieltag.endstand_sr', ergebnis=ergebnis_text(s.ergebnis)) }}</span>{% endif %}
     {% if not s.ergebnis %}<span class="kg-bilanz kg-grau">{{ t('spieltag.endstand_folgt') }}</span>
     {% elif b.folgt %}<span class="kg-bilanz kg-grau">{{ t('spieltag.bewertung_folgt') }}</span>
@@ -30,9 +30,9 @@
 {% set klasse = 'kachel--gespielt' if (s.art == 'gespielt' and not archiv) else ('kachel--' ~ q if auffaellig else ('kachel--status' if s.art in ('status', 'zu_wenig_daten') else '')) %}
 {% set innen %}
   <span class="teams">
-    <span class="team">{{ team(seite.liga, s.heim) }}</span>
+    <span class="team">{{ team(seite.liga, s.heim)|trennbar }}</span>
     <span class="gegen">{{ t('spieltag.gegen') }}</span>
-    <span class="team">{{ team(seite.liga, s.gast) }}</span>
+    <span class="team">{{ team(seite.liga, s.gast)|trennbar }}</span>
     <span class="wann">{{ termin(s) }}</span>
   </span>
   <span class="rechts">
@@ -61,7 +61,7 @@
     <span class="leg-titel">{{ t('spieltag.legende_titel') }}</span>
     {% for st in stufen %}{{ q_chip(st, kurz=true, extra='leg-chip') }}{% endfor %}
   </span>
-  <span class="leg-na"><span class="muster" aria-hidden="true"></span>{{ t('spieltag.nicht_auffaellig') }}</span>
+  <span class="leg-na">{{ t('spieltag.nicht_auffaellig') }}</span>
   <details class="lesen leg-info">
     <summary><span>{{ t('spieltag.wie_lesen') }}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
     <div class="hinweisbox"><ul>
