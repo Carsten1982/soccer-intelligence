@@ -1,13 +1,17 @@
-# Release: Version 0.45 – Sicherheit und UX-Review Release_27
+# Release: Version 0.45.1 – Sicherheit und UX-Review Release_27 (Korrektur der Tests)
 
-**Stand:** 29.12.2026 · Version 0.45 · freigegeben von Carsten 29.12.2026 („S1–S3 umsetzen. U1–U3“, „0.45 mit S4
+**Stand:** 29.12.2026 · Version 0.45.1 (0.45 ging nicht in Betrieb: Einspielen in Schritt 4 gestoppt, Tests) · freigegeben von Carsten 29.12.2026 („S1–S3 umsetzen. U1–U3“, „0.45 mit S4
 starten“, Darstellung freigegeben nach Vergleich vorher/nachher)
 (Einzelheiten: Sicherheit `docs/tests/pruefprotokoll_sicherheit_0.45.md`; Website `docs/08_Website.md`, Abschnitte 4
 und 11; Einspielen `docs/01_Technisches_Setup.md`, Abschnitt 0)
 
-**Commit:** Version 0.45: Sicherheit (Zwischenspeicher, Datensätze nur Vorschau, Rückfrage beim Einspielen, Formulare nur eigene Website) und UX-Review Release_27
+**Commit:** Version 0.45.1: Tests der Rückfrage beim Einspielen ohne git überspringen (wie die übrigen Einspiel-Tests); enthält Version 0.45
 
 ## Was ändert sich?
+
+**0.45.1:** Beim Einspielen von 0.45 brachen 6 neue Tests ab (Schritt 4, nichts übernommen): Sie stellen
+`einspielen.sh` mit git nach, und im Test-Container des Servers gibt es kein git. Sie werden dort jetzt übersprungen wie
+die übrigen Tests des Einspiel-Skripts; ein neuer Test achtet darauf. Sonst gilt alles von 0.45:
 
 **Website (UX-Review Release_27 des Design-Chats):**
 - **Spielseite:** Bei „Nicht eingestuft“ sind Wert und Pfeil grau statt rot/grün, der Balken ist schraffiert wie bei
@@ -38,8 +42,9 @@ zusätzlich „ACHTUNG … Übernehmen? (j/n)“. Keine neuen Schlüssel, keine 
 
 ## Erwartungswerte
 
-- Alle Tests bestanden, keine Fehler (lokal 1135, ganze Suite wie auf GitHub; auf dem Server wie gewohnt etwas
-  weniger). Dashboard-Fusszeile: „Version 0.45 – Sicherheit, UX-Review Release_27“.
+- Alle Tests bestanden, keine Fehler (lokal 1136, ganze Suite wie auf GitHub; auf dem Server wie gewohnt etwas
+  weniger). Dashboard-Fusszeile: „Version 0.45.1 – Sicherheit, UX-Review Release_27“. Auf dem Server 6 übersprungene Tests mehr
+  als bei 0.45 versucht (Rückfrage beim Einspielen, ohne git).
 - Zugangsprüfung wie bei 0.44: fünf Zeilen „… in Ordnung“.
 - Die nächste Zeile „lastmod: …“ im Protokoll von `soccer-import` meldet einmalig mehr geänderte Adressen als sonst:
   die Spielseiten (neue Darstellung von „Nicht eingestuft“) und die Seiten mit Mönchengladbach und Wolverhampton.
