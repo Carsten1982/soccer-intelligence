@@ -5,6 +5,12 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 29.12.2026 – Version 0.45: Sicherheit (Phase 2) und UX-Review Release_27
+
+- **Carsten** · Sicherheitsprüfung „aus Sicht eines Angreifers“ beauftragt; Server-Befehle ausgeführt; fail2ban für SSH eingerichtet (5 Fehlversuche in 15 Minuten → 15 Minuten Sperre); Dienst eines anderen Projekts auf dem Server bewusst nicht angefasst. Freigabe „S1–S3 umsetzen. U1–U3“, dann „0.45 mit S4 starten“; Cookie-Knöpfe bleiben wie bisher; UX-Paket Release_27 (Design-Chat) hochgeladen; Darstellung nach Vergleich vorher/nachher freigegeben.
+- **Claude** · Prüfung von Code, Git-Historie (keine Geheimnisse), Website von aussen und Server; Befunde, Schwere und Entscheide in `docs/tests/pruefprotokoll_sicherheit_0.45.md`. Umgesetzt: S1 Zwischenspeicher nach genutzten Angaben statt ganzer Adresszeile, Anfragebremse der Website 10/50; S2 `/daten/` nur in der Vorschau; S3 Rückfrage in `einspielen.sh` bei `docker-compose.yml`, `Dockerfile`, `tools/`, `requirements*.txt`, `.github/` (Test des Skripts angepasst: zwei Antworten); S4 POST fremder Herkunft (Sec-Fetch-Site/Origin) → 403.
+- **Claude** · UX-Review Release_27: U1 „Nicht eingestuft“ grau, Balken schraffiert (eine Detailzeile „Abweichung“ gibt es auf unserer Spielseite nicht); U2 Legende „Nicht auffällig“ als Chip; U3 `hyphens: manual`, weiche Trennstellen über `website.toml` nur im sichtbaren Text (Mönchengladbach, Wolverhampton – die einzigen Wörter ab 12 Buchstaben in der Namenstabelle), Auswertung unter 1100 px untereinander wie im Design. Vergleich vorher/nachher mit Testdaten (Fehler „Udi-/nese“ nachgestellt und behoben). Tests `tests/test_release_045.py` (30), Gegenprobe am Stand 0.44.
+
 ## 29.12.2026 – Version 0.44 eingespielt
 
 - **Carsten** · `einspielen.sh github`, Stand `0f46735` (Pull Request #51); „Server und GitHub sind gleich“.

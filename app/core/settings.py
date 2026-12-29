@@ -30,4 +30,4 @@ LEAGUE_SHEETS = REQUIRED_LEAGUE_SHEETS + OPTIONAL_LEAGUE_SHEETS
 # Anzeige-Zeitzone
 TIMEZONE = "Europe/Zurich"  # massgeblich für „heute“ (aktueller Spieltag)
 
-APP_VERSION = "0.44 – Code-Prüfung SEO-Agent, WebPage auf der Spielseite"
+APP_VERSION = "0.45 – Sicherheit, UX-Review Release_27"

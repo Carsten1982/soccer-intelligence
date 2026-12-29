@@ -685,6 +685,7 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
 | 0.36 | „Die auffälligsten Spiele“ mit Wetttyp-Mix: höchstens zwei je Kennzahl, Ersatz nur „stark“ (Regelwerk 2.6) |
 | 0.37 | Showcase KI und Projekt: Zurück-Link zur Übersichtsseite (Release_23) |
 | 0.42 | Showcase-Seite „SEO-Agent“ (DE/EN, `10_SEO_Agent.md`, Abschnitt 9.3), Karte 03 verlinkt; Methodik: zweiter Satz unter „Wann gilt ein Wert als auffällig?“ entfernt (Release_26) |
+| 0.45 | UX-Review Release_27: „Nicht eingestuft“ auf der Spielseite grau (`#6B7B71`) mit schraffiertem Balken; Legende „Nicht auffällig“ in Chip-Form; Teamnamen `hyphens: manual`, weiche Trennstellen nur aus `website.toml` (`[trennstellen]`, nur sichtbarer Text, nie Title/JSON-LD/Adresse); Auswertung unter 1100 px untereinander. Sicherheit: Datensätze `/daten/` nur in der Vorschau, Zwischenspeicher nur nach genutzten Angaben, POST nur von der eigenen Website (403), Anfragebremse 10/50 |
 | 0.44 | Spielseite mit `WebPage` im JSON-LD (Abschnitt 4.2); Code des SEO-Agenten und der Showcase-Seite vereinfacht, Zahlen der Showcase-Seite kaufmännisch gerundet (`10_SEO_Agent.md`, Abschnitt 3) |
 | 0.43 | `lastmod` in der Sitemap, gemessen über einen Fingerabdruck des Hauptinhalts im stündlichen Lauf von `soccer-import` (Abschnitte 4.2 und 10); Prüfungen hreflang und strukturierte Daten im SEO-Agenten (`10_SEO_Agent.md`, Abschnitt 14) |
 | später | Besuchermonitoring Teil 2 (Abruf und Dashboard), Rückblick für Fans |
