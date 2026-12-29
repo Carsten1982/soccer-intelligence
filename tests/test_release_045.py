@@ -2,7 +2,7 @@
 
 S1  Erfundene Angaben in der Adresse (?x=1, ?x=2, …) rechnen eine Seite nicht neu; Anfragebremse der Website 10/50.
 S2  Die Datensätze /daten/… gibt es nur in der Vorschau, auf der öffentlichen Website 404.
-S3  einspielen.sh fragt nach, bevor es Dateien übernimmt, die den Server steuern.
+S3  einspielen.sh fragt nach, bevor es Dateien übernimmt, die den Server steuern (ohne git übersprungen, 0.45.1).
 S4  Formulare (Cookie-Wahl, Kontakt) nur von der eigenen Website.
 U1  „Nicht eingestuft“ (Fall C): Wert und Pfeil grau, Balken schraffiert; „Keine Auffälligkeit“ (Fall B) unverändert.
 U2  „Nicht auffällig“ in der Legende des Spieltags in Chip-Form, ohne Quadrat.
@@ -14,6 +14,7 @@ from __future__ import annotations
 import http.client
 import json
 import re
+import shutil
 import threading
 from datetime import date
 from http.server import ThreadingHTTPServer
@@ -99,11 +100,16 @@ def test_s2_vorschau_liefert_die_daten_weiter(dienst, monkeypatch):
 
 # --- S3 Rückfrage beim Einspielen ---------------------------------------------------------------------------------------
 
+# Wie tests/test_einspielen.py: im Test-Container auf dem Server gibt es kein git (0.45.1, Tests brachen dort ab)
+OHNE_GIT = pytest.mark.skipif(not (shutil.which("git") and shutil.which("bash")), reason="git oder bash fehlt")
+
+
 @pytest.fixture
 def u(tmp_path):
     return Umgebung(tmp_path)
 
 
+@OHNE_GIT
 @pytest.mark.parametrize("datei", ["docker-compose.yml", "Dockerfile", "tools/neu.sh", "requirements.txt",
                                    ".github/workflows/tests.yml"])
 def test_s3_steuerdateien_nur_nach_bestaetigung(u, datei):
@@ -117,6 +123,7 @@ def test_s3_steuerdateien_nur_nach_bestaetigung(u, datei):
     assert u.kopf(u.server) == u.kopf(u.github, "main")
 
 
+@OHNE_GIT
 def test_s3_ohne_steuerdateien_keine_rueckfrage(u):
     u.neu_auf_github("app/website/neu.py", "x = 1\n")
     r = u.lauf("einspielen.sh", "github")
@@ -250,3 +257,14 @@ def test_u3_trennstelle_nur_im_sichtbaren_text(monkeypatch):
     assert f'<span class="team">Borussia Mönchen{WEICH}gladbach</span>' in kachel
     assert "monchengladbach" in kachel or "moenchengladbach" in kachel               # Adresse ohne Trennstelle
     assert all(WEICH not in href for href in re.findall(r'href="([^"]*)"', kachel))
+
+
+def test_0451_git_tests_werden_ohne_git_uebersprungen():
+    """0.45.1: Die S3-Tests brachen auf dem Server ab (Test-Container ohne git). Jede Testdatei, die das Einspiel-Skript
+    mit git nachstellt, muss sich ohne git überspringen."""
+    for datei in sorted((ROOT / "tests").glob("test_*.py")):
+        text = datei.read_text(encoding="utf-8")
+        if "Umgebung(" in text:
+            assert 'shutil.which("git")' in text, datei.name
+    assert all(any(m.name == "skipif" for m in getattr(f, "pytestmark", []))
+               for f in (test_s3_steuerdateien_nur_nach_bestaetigung, test_s3_ohne_steuerdateien_keine_rueckfrage))

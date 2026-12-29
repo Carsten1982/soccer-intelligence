@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 29.12.2026 – Version 0.45.1: Tests der Rückfrage beim Einspielen ohne git überspringen
+
+- **Carsten** · 0.45 eingespielt; Schritt 4 stoppte mit 6 Fehlern in `tests/test_release_045.py`, nichts übernommen.
+- **Claude** · Ursache: Die Tests zu S3 stellen `einspielen.sh` mit git nach; im Test-Container des Servers fehlt git (dort werden die Tests in `tests/test_einspielen.py` darum übersprungen, den neuen fehlte diese Weiche). Fehler ohne git nachgestellt, Weiche ergänzt, neuer Test: jede Testdatei, die das Skript mit git nachstellt, überspringt sich ohne git. Sonst unverändert gegenüber 0.45.
+
 ## 29.12.2026 – Version 0.45: Sicherheit (Phase 2) und UX-Review Release_27
 
 - **Carsten** · Sicherheitsprüfung „aus Sicht eines Angreifers“ beauftragt; Server-Befehle ausgeführt; fail2ban für SSH eingerichtet (5 Fehlversuche in 15 Minuten → 15 Minuten Sperre); Dienst eines anderen Projekts auf dem Server bewusst nicht angefasst. Freigabe „S1–S3 umsetzen. U1–U3“, dann „0.45 mit S4 starten“; Cookie-Knöpfe bleiben wie bisher; UX-Paket Release_27 (Design-Chat) hochgeladen; Darstellung nach Vergleich vorher/nachher freigegeben.
