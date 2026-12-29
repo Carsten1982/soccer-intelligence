@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 29.12.2026 – Server-Pflege
+
+- **Carsten** · Snapshot bei Hostinger, Ubuntu-Updates eingespielt, Neustart mit neuem Kernel; alle Container danach von selbst wieder gestartet, Dienste aktiv.
+- **Claude** · Anleitung Schritt für Schritt; Website, Dashboard und Vorschau vor und nach dem Neustart von aussen geprüft. Kein Wechsel auf eine neue Ubuntu-Version (bewusst, eigenes Vorhaben).
+
 ## 29.12.2026 – Version 0.45.1 eingespielt
 
 - **Carsten** · Eingespielt `690ba4c`: Tests 1115 bestanden, 21 übersprungen; Container, Testmails, GA4 und alle Zugänge des SEO-Agenten in Ordnung; Browser-Prüfung bestätigt. Server und GitHub gleich.
