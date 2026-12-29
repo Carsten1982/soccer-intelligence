@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 29.12.2026 – Version 0.44 eingespielt
+
+- **Carsten** · `einspielen.sh github`, Stand `0f46735` (Pull Request #51); „Server und GitHub sind gleich“.
+- **Claude** · Rückblick auf Paket 1 auf Frage von Carsten: Vereinfachungen überwiegend Kosmetik, Nutzen vor allem aus den Nebenbefunden. Vorschlag: Phase 2 Sicherheit vorziehen, Paket 2 als Fehlersuche (`code-review`), Paket 3 nur B1 und B6 (Entscheid offen; `01`, Abschnitt 0).
+
 ## 29.12.2026 – Version 0.44: Code-Prüfung Paket 1 (SEO-Agent), WebPage auf der Spielseite
 
 - **Carsten** · Code mit dem code-simplifier prüfen, danach die Sicherheit; Plan in drei Paketen freigegeben (SEO-Agent 0.44, Website und Betrieb 0.45, Rechenkern/Import/Dashboard 0.46; je Prüfung, dann Release, dann das nächste Paket). „Ich gebe 0.44 so frei“ mit den Punkten 1, 2 und 6 der Befunde; dazu den vorgemerkten SEO-Punkt `WebPage`.
