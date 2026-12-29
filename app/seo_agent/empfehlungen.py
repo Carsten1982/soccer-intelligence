@@ -347,12 +347,16 @@ def text_hash(e: dict) -> str:
 
 # --- Aus den Befunden ableiten ----------------------------------------------------------------------------------
 
+def _neueste(ergebnisse) -> str | None:
+    """Späteste Zeit („zeit“) der Ergebnisse einer Quelle; None, wenn keines eine Zeit hat."""
+    return max((r["zeit"] for r in ergebnisse if r.get("zeit")), default=None)
+
+
 def quellen(crawl, insp, psi) -> dict:
     """Stand je Datenquelle. Nur wenn eine Quelle vollständig vorliegt, darf der Agent Empfehlungen aus ihr als
     behoben erkennen (ein abgebrochener Crawler-Lauf schliesst nichts)."""
     return {"crawl": None if not crawl or crawl.get("abgebrochen") else crawl.get("zeit"),
-            "inspektion": max((r["zeit"] for r in insp.values() if r.get("zeit")), default=None),
-            "pagespeed": max((r["zeit"] for r in psi if r.get("zeit")), default=None)}
+            "inspektion": _neueste(insp.values()), "pagespeed": _neueste(psi)}
 
 
 def ableiten(crawl, insp, psi, pr, probleme_alle, konfig, onpage=None) -> list[dict]:
@@ -361,7 +365,7 @@ def ableiten(crawl, insp, psi, pr, probleme_alle, konfig, onpage=None) -> list[d
     domain = konfig["domain"]
     seiten = (crawl or {}).get("seiten", {})
     crawl_zeit = (crawl or {}).get("zeit")
-    psi_zeit = max((r["zeit"] for r in psi if r.get("zeit")), default=None)
+    psi_zeit = _neueste(psi)
     gruppen: dict[tuple[str, str], dict] = {}
 
     def art_von(url: str, regel: str) -> str:
@@ -519,10 +523,10 @@ def liste_bauen(db, jetzt: datetime) -> dict:
             continue                                      # Regel entfallen: nur noch im Verlauf
         ki = S.ki_text(db, e["hash"]) if e.get("hash") else None
         texte = {k: ki[k] for k in ("de", "en")} if ki else regeltexte(e)
+        art_de, art_en = ART.get(e["art"], (e["art"], e["art"]))
         liste.append({
             "id": e["id"], "regel": e["regel"], "bereich": e["bereich"], "bereich_text": BEREICHE.get(e["bereich"]),
-            "art": e["art"], "art_text": ART.get(e["art"], (e["art"], e["art"]))[0],
-            "art_text_en": ART.get(e["art"], (e["art"], e["art"]))[1],
+            "art": e["art"], "art_text": art_de, "art_text_en": art_en,
             "dringlichkeit": e["dringlichkeit"], "anzahl": e["anzahl"], "beispiele": e["beispiele"],
             "status": e["status"], "status_text": STATUS[e["status"]], "status_zeit": e["status_zeit"],
             "status_quelle": e["status_quelle"], "notiz": e.get("notiz") or "", "behoben": e.get("behoben"),

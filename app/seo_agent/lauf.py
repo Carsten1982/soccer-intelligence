@@ -131,6 +131,13 @@ def vertreter(crawl: dict, arten: list[str]) -> list[tuple[str, str, str]]:
     Bundesliga (neuester Spieltag), Spielseite die meistverlinkte."""
     seiten = {u: s for u, s in crawl.get("seiten", {}).items() if s.get("status") == 200 and "title" in s}
     inlinks = crawl.get("inlinks", {})
+
+    def spieltag_rang(u):
+        """Bundesliga vor anderen Ligen, dann neueste Saison, dann höchste Nummer am Ende der Adresse."""
+        letzter = u.rstrip("/").split("/")[-1]
+        nr = int(letzter) if letzter.isdigit() else 0
+        return (seiten[u].get("liga") == "bundesliga", seiten[u].get("saison") or "", nr, u)
+
     out = []
     for art in arten:
         for lang in ("de", "en"):
@@ -138,11 +145,7 @@ def vertreter(crawl: dict, arten: list[str]) -> list[tuple[str, str, str]]:
             if not kand:
                 continue
             if art in ("spieltag", "archiv"):
-                def schluessel(u, s=seiten):
-                    teile = [t for t in u.rstrip("/").split("/")]
-                    nr = int(teile[-1]) if teile[-1].isdigit() else 0
-                    return (s[u].get("liga") == "bundesliga", s[u].get("saison") or "", nr, u)
-                wahl = max(kand, key=schluessel)
+                wahl = max(kand, key=spieltag_rang)
             elif art == "spiel":
                 wahl = min(kand, key=lambda u: (-inlinks.get(u, 0), u))
             else:
@@ -258,12 +261,13 @@ def auftrag_inspektion(konfig, db, jetzt, sitzung_bauen=None, inspizieren=None, 
         return "0 Adressen geprüft – Tageskontingent erschöpft, Rest am nächsten Termin"
     S.inspektion_speichern(db, liste[0], jetzt, e)
     n, gescheitert = 1, 0
-    with ThreadPoolExecutor(max_workers=max(1, int(k.get("parallel", 1)))) as pool:
+    parallel = max(1, int(k.get("parallel", 1)))
+    with ThreadPoolExecutor(max_workers=parallel) as pool:
         offen = set()
         rest = iter(liste[1:])
         for url in rest:                                   # nicht alle auf einmal einreihen: Stopp greift sofort
             offen.add(pool.submit(eine, url))
-            if len(offen) >= 2 * max(1, int(k.get("parallel", 1))):
+            if len(offen) >= 2 * parallel:
                 break
         while offen:
             fertig, offen = wait(offen, return_when=FIRST_COMPLETED)

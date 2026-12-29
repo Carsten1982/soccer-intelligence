@@ -109,5 +109,5 @@ def haeufigkeit(text: str) -> str:
     if len(tage) == 7:
         return f"Täglich {um:%H:%M}"
     namen = ", ".join(TAG_NAMEN[t] for t in sorted(tage, key=lambda t: (t != 6, t)))
-    art = "Wöchentlich" if len(tage) == 1 else ("Zweimal wöchentlich" if len(tage) == 2 else f"{len(tage)}× wöchentlich")
+    art = {1: "Wöchentlich", 2: "Zweimal wöchentlich"}.get(len(tage), f"{len(tage)}× wöchentlich")
     return f"{art} ({namen}) {um:%H:%M}"

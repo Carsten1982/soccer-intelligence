@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import zlib
-from contextlib import closing, contextmanager
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -73,11 +73,8 @@ def lauf_ende(db, lauf_id: int, ende: datetime, ok: bool, meldung: str) -> None:
 
 
 def letzte_laeufe(db) -> dict[str, dict]:
-    """Je Auftrag der letzte beendete Lauf."""
-    out = {}
-    for r in db.execute("SELECT * FROM laeufe WHERE ende IS NOT NULL ORDER BY id"):
-        out[r["auftrag"]] = dict(r)
-    return out
+    """Je Auftrag der letzte beendete Lauf (spätere Läufe überschreiben frühere)."""
+    return {r["auftrag"]: dict(r) for r in db.execute("SELECT * FROM laeufe WHERE ende IS NOT NULL ORDER BY id")}
 
 
 # --- Crawler ----------------------------------------------------------------------------------------------------
@@ -88,15 +85,18 @@ def crawl_speichern(db, ergebnis: dict) -> None:
                    (ergebnis["zeit"], zlib.compress(json.dumps(ergebnis, ensure_ascii=False).encode("utf-8"))))
 
 
-def letzter_crawl(db) -> dict | None:
-    r = db.execute("SELECT daten FROM crawls ORDER BY id DESC LIMIT 1").fetchone()
+def _crawl_daten(r) -> dict | None:
+    """Ein gespeicherter Lauf (zlib-komprimiertes JSON) oder None."""
     return json.loads(zlib.decompress(r["daten"]).decode("utf-8")) if r else None
+
+
+def letzter_crawl(db) -> dict | None:
+    return _crawl_daten(db.execute("SELECT daten FROM crawls ORDER BY id DESC LIMIT 1").fetchone())
 
 
 def vorletzter_crawl(db) -> dict | None:
     """Seit 0.43: der Lauf vor dem letzten (Prüfung „Sitemap-Inhalt“: stand die Adresse schon damals in der Sitemap?)."""
-    r = db.execute("SELECT daten FROM crawls ORDER BY id DESC LIMIT 1 OFFSET 1").fetchone()
-    return json.loads(zlib.decompress(r["daten"]).decode("utf-8")) if r else None
+    return _crawl_daten(db.execute("SELECT daten FROM crawls ORDER BY id DESC LIMIT 1 OFFSET 1").fetchone())
 
 
 # --- Indexierungsprüfung -----------------------------------------------------------------------------------------
@@ -308,8 +308,3 @@ def aufraeumen(db, jetzt: datetime, url_wochen: int = 12, gsc_monate: int = 16) 
         db.execute("DELETE FROM gsc_sitemaps WHERE zeit < ?", (grenze,))
         for t in ("gsc_tage", "gsc_seiten", "gsc_begriffe"):
             db.execute(f"DELETE FROM {t} WHERE datum < ?", (gsc_grenze,))  # noqa: S608 - feste Namen
-
-
-def schliessen(db) -> None:
-    with closing(db):
-        pass
