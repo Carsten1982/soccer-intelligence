@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 30.12.2026 – Prognose-Controlling: Entscheide und Briefing
+
+- **Carsten** · Karte 04 im Showcase („Competitor Intelligence Agent“) wird durch ein Prognose-Controlling ersetzt. Entscheide: Voraussage = Spiel der laufenden Saison mit Signalqualität stark, mittel oder gering; Vergleich der Trefferquote mit den Vorjahren 2019/20–2025/26, gerechnet mit den heutigen Schwellen; Status „im Rahmen“ / „beobachten“ (schlechter als das schwächste Vorjahr und mindestens 5 Pp. unter dem Durchschnitt) / „Handlungsbedarf“ (zusätzlich ganze Spanne unter dem Durchschnitt), positiv nur ausweisen; unter 20 Voraussagen „zu wenige Daten“; Warnhinweis unter 12 Spieltagen; zuerst nur im Showcase, später eine Unterseite der Plattform.
+- **Claude** · Vorschlag und Briefing für den Design-Chat. Nächste Schritte: Regeln ins Regelwerk (11.6), Testfälle mit echten Zahlen zur Bestätigung, Entwurf des Design-Chats, Umsetzung.
+
 ## 30.12.2026 – Zugänge gehärtet
 
 - **Carsten** · Zwei-Faktor-Anmeldung bei Hostinger und GitHub eingeschaltet (GitHub zusätzlich mit Passkey); Anmeldung am Server eingeschränkt, nach Prüfung der Einstellungen vor dem Aktivieren; Zugang über die Webkonsole getestet.
