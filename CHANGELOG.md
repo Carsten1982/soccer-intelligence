@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 30.12.2026 – Zugänge gehärtet
+
+- **Carsten** · Zwei-Faktor-Anmeldung bei Hostinger und GitHub eingeschaltet (GitHub zusätzlich mit Passkey); Anmeldung am Server eingeschränkt, nach Prüfung der Einstellungen vor dem Aktivieren; Zugang über die Webkonsole getestet.
+- **Claude** · Anleitung Schritt für Schritt mit Sicherung und Rückweg; Wirkung von innen und von aussen geprüft.
+
 ## 29.12.2026 – Server-Pflege
 
 - **Carsten** · Snapshot bei Hostinger, Ubuntu-Updates eingespielt, Neustart mit neuem Kernel; alle Container danach von selbst wieder gestartet, Dienste aktiv.
