@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 31.12.2026 – Version 0.46: Prognose-Controlling und Release 27/28
+
+- **Carsten** · Testfälle des Prognose-Controllings bestätigt, R1 („Es zählen nur Saisons mit mindestens 20 Voraussagen“) und R2 (Vorschläge bei Handlungsbedarf) freigegeben („R1 Vorschlag passt, R2 passt“).
+- **Claude** · Rechnung `app/core/prognose.py` nach Regelwerk 11.6 (0 Abweichungen gegen den bestätigten Testfall, 23 Zeilen und 41 ohne Signal), Betrieb `app/betrieb/prognose.py`: der Import-Dienst rechnet bei neuem Dateistand als eigener Prozess und schreibt `import/prognose.json` (Fehler behalten den letzten Stand, neuer Versuch nach einer Stunde, kein Alarm). Showcase-Seite `/showcase/ki-automation/forecast` (DE/EN) nach dem Entwurf Release_28, ohne Skript und eingebettete Stile; Abweichungen vom Entwurf in `08`, Abschnitt 14. KI-Seite: Reihenfolge 01 Besucher, 02 Daten, Karte 04 Prognose-Controlling verlinkt und „Im Betrieb“; Projekt-Kachel umbenannt; Datenmonitoring mit Zeitraum „Saison 2018/19 bis heute“ aus den Daten; Besuchermonitoring mit beschrifteter y-Achse bis zum Doppelten des höchsten Werts (Titel „Besucher pro Tag/Woche/Monat“, denn Wochen- und Monatswerte sind eindeutige Besucher, keine Tagesdurchschnitte); Rückbau U1 aus 0.45 („Nicht eingestuft“ wieder hellgrün/hellrot, Chip und Hinweis bleiben). Tests `tests/test_prognose_046.py` (26) und `tests/test_release_046.py` (29); Doku `03` 11.6, `08` Abschnitte 12 und 14, `09` Abschnitt 4.2.
+
 ## 31.12.2026 – Release 27/28 (Design-Chat), Gegenprüfung, Regelwerk 11.6 (Entwurf)
 
 - **Carsten** · Paket „Release_27_28_Final“ hochgeladen: Entwurf Prognose-Controlling, Karte 04, Projekt-Kachel, Reihenfolge der KI-Seite, Zeitraum bei „Spiele je Liga“, y-Achse „Besucher im Verlauf“; Release 27 Punkt 1 („Nicht eingestuft“ grau) **zurückgenommen** – Darstellung wieder hellgrün/hellrot, wird zurückgebaut. Entscheide zur Gegenprüfung: E1 „über den Vorjahren“ spiegelbildlich (über dem besten Vorjahr und mindestens +5 Pp.); E2 Ø der Vorjahre gepoolt; E3 y-Achse bleibt beim doppelten Höchstwert; E4 Empfehlungen regelbasiert, Darstellung als KI-Agent.

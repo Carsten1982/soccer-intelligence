@@ -406,7 +406,7 @@ def html(seite: str, lang: str, k, daten, jetzt: datetime, zeitraum: str = "", s
         werte["a"] = SA.ansicht(import_dir, lang, p, jetzt, basis)
         werte["q"] = lambda **neu: SA.abfrage({**p, "_basis": basis}, **neu)
         werte["sprach_url"] = lambda sp: SA.abfrage({**p, "_basis": url(k.prefix, "seo", sp)})
-    if seite == "prognose":                                  # seit 0.46 (KPI-Regelwerk 11.6, docs/08_Website.md, Abschnitt 15)
+    if seite == "prognose":                                  # seit 0.46 (KPI-Regelwerk 11.6, docs/08_Website.md, Abschnitt 14)
         from importer.einstellungen import IMPORT_DIR
 
         from . import prognose as PC

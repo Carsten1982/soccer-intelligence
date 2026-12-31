@@ -1,5 +1,5 @@
 """Showcase-Dashboard „Prognose-Controlling“ (seit 0.46; Release_28 des Design-Chats, KPI-Regelwerk 11.6,
-docs/08_Website.md, Abschnitt 15).
+docs/08_Website.md, Abschnitt 14).
 
 Liest nur /import/prognose.json (vom Import-Dienst nach jeder neuen Fassung der Datenbank gerechnet, betrieb/prognose.py)
 und bereitet die Werte für die Vorlage auf. Rechnet keine Status selbst – die kommen aus dem Rechenkern

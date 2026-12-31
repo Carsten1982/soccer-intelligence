@@ -1370,7 +1370,7 @@
       "mittel": "mittel",
       "gering": "gering",
       "empty": "Noch keine Auswertung",
-      "emptyText": "Die Berechnung ist noch nicht gelaufen. Sie startet nach dem nächsten abgeschlossenen Spieltag, sobald genug Spiele vorliegen.",
+      "emptyText": "Die Berechnung ist noch nicht gelaufen. Sie startet automatisch und wird nach jedem Spieltag wiederholt.",
       "hTitle": "Wie lese ich das?",
       "w1": "Voraussage",
       "w1t": "Ein Spiel dieser Saison, das die Plattform vorab mit «stark», «mittel» oder «gering» markiert hat, zum Beispiel «mehr Ecken erwartet».",

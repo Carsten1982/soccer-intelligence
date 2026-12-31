@@ -1,4 +1,4 @@
-"""Prognose-Controlling: Berechnung für den Showcase (seit 0.46; KPI-Regelwerk 11.6, docs/09, Abschnitt 4.3).
+"""Prognose-Controlling: Berechnung für den Showcase (seit 0.46; KPI-Regelwerk 11.6, docs/09_Betrieb_EMail.md, Abschnitt 4.2).
 
 Der Import-Dienst prüft jede Minute (betrieb_pruefen), ob neu zu rechnen ist: wenn sich Datenbank, Schwellen oder
 Ligen geändert haben oder der Aufbau der Datei (core/prognose.FASSUNG) neu ist. Dann startet er einen eigenen Prozess

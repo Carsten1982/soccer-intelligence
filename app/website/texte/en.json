@@ -1370,7 +1370,7 @@
       "mittel": "Medium",
       "gering": "Low",
       "empty": "No evaluation yet",
-      "emptyText": "The calculation has not run yet. It starts after the next completed matchday, once enough matches are available.",
+      "emptyText": "The calculation has not run yet. It starts automatically and is repeated after every matchday.",
       "hTitle": "How to read this",
       "w1": "Forecast",
       "w1t": "A match of this season that the platform marked in advance as “High”, “Medium” or “Low”, for example “more corners expected”.",
