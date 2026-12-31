@@ -8,6 +8,7 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 ## 31.12.2026 – Version 0.46 eingespielt
 
 - **Carsten** · Eingespielt `bf8f331`: Tests bestanden; Container, Testmails, GA4 und alle Zugänge des SEO-Agenten in Ordnung; Browser-Prüfung bestätigt. Server und GitHub gleich. Prognose-Controlling auf dem Server berechnet (13:35, Saison 2026/27, 23 Zeilen, kein Fehler).
+- **Carsten** · Entscheid: Karte 04 „Prognose-Controlling“ und die Projekt-Kachel bleiben „Im Betrieb“ (Entwurf: „In Entwicklung“). Ergebnisqualität der laufenden Saison zufriedenstellend (8 von 9 bewerteten Kennzahlen im Rahmen oder darüber, 14 noch mit zu wenigen Daten).
 - **Claude** · Rückmeldung an den Design-Chat erstellt (Antworten auf Briefing Release 28 §11, Abweichungen, geänderte und neue Texte, Fragen); Kontrast der neuen Seite mit axe-core geprüft (DE/EN, 1280 und 1680 px, mit und ohne Daten): kein Befund, Status-Chips 5,1–8,6 : 1. Text „Vorjahre“ präzisiert (R1 gilt nur für das schwächste Vorjahr).
 
 ## 31.12.2026 – Version 0.46: Prognose-Controlling und Release 27/28

@@ -734,7 +734,7 @@ je Stil – die Sicherheitsrichtlinie erlaubt keine eingebetteten Stile).
   „Im Betrieb“); Karten 03–04 ohne Link, Status „In Entwicklung“. Seit 0.42 Karte 03 → SEO-Agent. **Seit 0.46**
   (Release 28 §10): Reihenfolge 01 Besuchermonitoring, 02 Datenmonitoring (Kategorie A „Monitoring“), 03 SEO-Agent,
   04 Prognose-Controlling (Kategorie B „KI-Agenten“); Karte 04 ersetzt den „Competitor Intelligence Agent“, verlinkt
-  und „Im Betrieb“ (Symbol Säulen mit Haken, Text Release 28 §7). Alle vier Karten sind verlinkt.
+  und „Im Betrieb“ (Entscheid Carsten 31.12.2026; Entwurf: „In Entwicklung“; Symbol Säulen mit Haken, Text Release 28 §7). Alle vier Karten sind verlinkt.
 - **Zurück-Link (seit 0.37, Release_23, Entwurf 598):** Seiten KI und Projekt haben im Hero über der kleinen Überschrift
   „Zurück zur Übersichtsseite“ / „Back to overview page“ (Schlüssel `showcase.kopf.back_ov`) zur Showcase-Startseite der
   Sprache (`/showcase`, `/en/showcase`); Darstellung wie der Zurück-Link der Dashboards (17 px, 600, #E3EEE6, Pfeil 22 px),
