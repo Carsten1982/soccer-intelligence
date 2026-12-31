@@ -1,7 +1,7 @@
 # Testfall Prognose-Controlling (Regelwerk 11.6)
 
-**Stand:** 31.12.2026 · **Status:** Entwurf, **Bestätigung durch Carsten offen**
-**Regelwerk:** `03_KPI_Regelwerk.md`, Abschnitt 11.6 (Entscheide 30./31.12.2026; Vorschläge R1 und R2 offen)
+**Stand:** 31.12.2026 · **Status:** Bestätigt durch Carsten am 31.12.2026 (mit R1 und R2)
+**Regelwerk:** `03_KPI_Regelwerk.md`, Abschnitt 11.6 (Entscheide 30./31.12.2026; R1 und R2 bestätigt 31.12.2026)
 **Datenbasis:** `tests/referenz/Database-Soccer-Intelligence_451348b6.xlsx`, SHA-256
 `451348b6550b91f4df3a26450a26d205e76f69c13ac520d080d3a427ff084904` (Stand 10.11.2026, laufende Saison 2026/27 mit 9–12
 Spieltagen) · **Schwellen:** `app/config/schwellen.toml` (Grundlage 2019/20–2025/26, Freigabe 18.11.2026)
@@ -40,19 +40,19 @@ Alle Werte auf zwei Stellen gerundet, Abweichung = q − Ø.
 Abgeschlossene Spieltage 2026/27: Bundesliga 9, Premier League 10, Serie A 11, LaLiga 12 → **Warnhinweis** für
 Bundesliga, Premier League und Serie A, **nicht** für LaLiga (genau 12 zählt nicht mehr als „weniger als 12“).
 
-Schwächstes / bestes Vorjahr nach Vorschlag R1 (nur Saisons mit mindestens 20 Voraussagen).
+Schwächstes / bestes Vorjahr nach R1 (nur Saisons mit mindestens 20 Voraussagen).
 
 | Liga | Kennzahl | Richtung | Stufe | Vorjahre | Ø | schwächstes | bestes | 2026/27 | Quote | Spanne | Abw. | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Bundesliga | Gelbe Karten | mehr | gering | 291/558 | 52,15 | 36,51 | 58,97 | 10/15 | 66,67 | 41,71–84,82 | 14,52 | **zu wenige Daten** |
-| Bundesliga | Erwartete Tore 1. HZ | weniger | mittel | 390/610 | 63,93 | 59,49 | 72,22 | 3/3 | 100,00 | 43,85–100,00 | 36,07 | **zu wenige Daten** |
+| Bundesliga | Erwartete Tore 1. Halbzeit | weniger | mittel | 390/610 | 63,93 | 59,49 | 72,22 | 3/3 | 100,00 | 43,85–100,00 | 36,07 | **zu wenige Daten** |
 | Bundesliga | Beide Teams treffen | weniger | stark | 35/55 | 63,64 | – | – | 0/0 | – | – | – | **zu wenige Daten** |
 | Bundesliga | Erwartete Schüsse aufs Tor | mehr | stark | 57/87 | 65,52 | 61,90 | 69,57 | 6/10 | 60,00 | 31,27–83,18 | −5,52 | **zu wenige Daten** |
 | Bundesliga | Erwartete Schüsse aufs Tor | weniger | stark | 143/227 | 63,00 | 50,00 | 77,42 | 0/0 | – | – | – | **zu wenige Daten** |
 | Premier League | Erwartete Tore | weniger | mittel | 323/568 | 56,87 | 45,83 | 65,22 | 8/11 | 72,73 | 43,44–90,25 | 15,86 | **zu wenige Daten** |
 | Premier League | Über 2,5 Tore | mehr | stark | 184/289 | 63,67 | 55,56 | 68,29 | 1/6 | 16,67 | 3,01–56,35 | −47,00 | **zu wenige Daten** |
 | Premier League | Gelbe Karten | mehr | mittel | 399/728 | 54,81 | 43,02 | 60,42 | 17/23 | 73,91 | 53,53–87,45 | 19,10 | **über den Vorjahren** |
-| Premier League | Erwartete Tore 1. HZ | weniger | stark | 173/240 | 72,08 | 58,62 | 81,25 | 12/12 | 100,00 | 75,75–100,00 | 27,92 | **zu wenige Daten** |
+| Premier League | Erwartete Tore 1. Halbzeit | weniger | stark | 173/240 | 72,08 | 58,62 | 81,25 | 12/12 | 100,00 | 75,75–100,00 | 27,92 | **zu wenige Daten** |
 | Premier League | Beide Teams treffen | mehr | stark | 160/254 | 62,99 | 53,19 | 78,95 | 4/8 | 50,00 | 21,52–78,48 | −12,99 | **zu wenige Daten** |
 | Premier League | Erwartete Schüsse aufs Tor | mehr | mittel | 165/285 | 57,89 | 46,88 | 64,81 | 3/9 | 33,33 | 12,06–64,58 | −24,56 | **zu wenige Daten** |
 | Serie A | Erwartete Tore | weniger | stark | 204/328 | 62,20 | 48,48 | 71,64 | 4/7 | 57,14 | 25,05–84,18 | −5,06 | **zu wenige Daten** |
@@ -68,7 +68,7 @@ Schwächstes / bestes Vorjahr nach Vorschlag R1 (nur Saisons mit mindestens 20 V
 | LaLiga | Erwartete Schüsse aufs Tor | mehr | stark | 222/365 | 60,82 | 56,41 | 70,37 | 13/24 | 54,17 | 35,07–72,11 | −6,65 | **beobachten** |
 | LaLiga | Erwartete Schüsse aufs Tor | weniger | stark | 231/357 | 64,71 | 57,89 | 70,49 | 5/8 | 62,50 | 30,57–86,32 | −2,21 | **zu wenige Daten** |
 
-**Was R1 hier ändert:** Ohne R1 (alle Saisons zählen, auch mit 1 bis 19 Voraussagen) wäre bei LaLiga, Über 2,5 Tore,
+**Was R1 hier ändert** (Vergleich, warum R1 nötig ist): Ohne R1 (alle Saisons zählen, auch mit 1 bis 19 Voraussagen) wäre bei LaLiga, Über 2,5 Tore,
 mehr, das beste Vorjahr 82,35 % (2022/23 mit 14 von 17) statt 72,09 %, und der Status „im Rahmen“ statt „über den
 Vorjahren“. Bei Serie A, Über 2,5 Tore, mehr, wäre das schwächste Vorjahr 0,00 % (2025/26 mit 0 von 1).
 

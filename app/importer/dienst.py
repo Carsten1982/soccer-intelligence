@@ -438,6 +438,11 @@ def betrieb_pruefen(base: Path, data_dir: Path, now: datetime, senden=None) -> N
         besucher.aktualisieren(base, local)
     except Exception:  # noqa: BLE001
         traceback.print_exc()
+    try:                                                  # seit 0.46: Prognose-Controlling (eigener Prozess, Regelwerk 11.6)
+        from betrieb import prognose
+        prognose.starten(base, local)
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
     try:                                                  # seit 0.40: SEO-Agent (eigener Prozess, docs/10)
         from seo_agent import zeitplan as seo_zeitplan
         seo_zeitplan.starten(base, local)

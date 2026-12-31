@@ -1,0 +1,209 @@
+/* Showcase Prognose-Controlling (seit 0.46) – Werte aus dem Entwurf Showcase_G_Prognose_Controlling (Release_28),
+   als Klassen (die Sicherheitsrichtlinie erlaubt keine eingebetteten Stile). Status immer mit Symbol und Wort. */
+
+/* Kopf (wie Besuchermonitoring) */
+.pc-hero{position:relative;overflow:hidden;background:#0B3D2E;color:#F4F7F2;border-radius:36px;padding:32px 80px 56px;margin-top:24px}
+.pc-hero-bild{position:absolute;right:0;top:0;height:100%;width:55%;opacity:0.10}
+.pc-hero-verlauf{position:absolute;left:0;right:0;bottom:0;height:140px;background:linear-gradient(0deg,rgba(63,160,40,0.35),rgba(63,160,40,0));pointer-events:none}
+.pc-hero-innen{position:relative}
+.pc-zurueck{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:17px;font-weight:600;color:#E3EEE6;text-decoration:none}
+.pc-ic{flex:0 0 auto}
+.pc-hero-zeile{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-top:36px}
+.pc-hero-text{min-width:0}
+.pc-eyebrow{font-size:22px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#C6F26B}
+.pc-h1{margin:10px 0 0;font-family:'Outfit',sans-serif;font-weight:700;font-size:68px;line-height:1.05;letter-spacing:-0.02em;white-space:nowrap;color:#FFFFFF}
+.pc-lead{margin:18px 0 0;font-size:22px;line-height:1.55;color:#E3EEE6;max-width:36em}
+.pc-hero-rechts{display:flex;flex-direction:column;align-items:flex-end;gap:12px;flex:0 0 auto}
+.pc-pille{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(198,242,107,0.5);background:rgba(198,242,107,0.12);font-size:18px;font-weight:600;color:#F4F7F2}
+.pc-pille-punkt{width:10px;height:10px;border-radius:50%;background:#C6F26B}
+.pc-stand{font-size:17px;color:#C4DACD}
+
+/* Kacheln, Karten */
+.pc-kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:24px}
+.pc-kachel{display:flex;flex-direction:column;gap:8px;background:#FFFFFF;border:1px solid #D3DED5;border-radius:24px;padding:22px 26px;min-width:0;box-shadow:0 6px 20px rgba(14,42,31,0.05)}
+.pc-kachel-titel{font-size:17px;font-weight:600;color:#3E5247;line-height:1.3}
+.pc-kachel-zeile{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pc-kachel-wert{font-family:'Outfit',sans-serif;font-weight:700;font-size:56px;line-height:1;color:#0E2A1F}
+.pc-delta{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;background:#EEF1EE;border:1.5px solid #C4D3C8;color:#2F4A3C;font-size:15px;font-weight:600}
+.pc-kachel-sub{font-size:16px;line-height:1.45;color:#5B6B61}
+.pc-karte{background:#FFFFFF;border:1px solid #D3DED5;border-radius:28px;padding:32px 36px;min-width:0;box-shadow:0 6px 20px rgba(14,42,31,0.05);margin-top:28px}
+.pc-karte-eng{padding:24px 32px 14px;margin-top:20px}
+.pc-kopf{display:flex;align-items:center;gap:16px}
+.pc-kopf-ic{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:16px;background:#0B3D2E;color:#C6F26B}
+.pc-h2{margin:0;font-family:'Outfit',sans-serif;font-weight:700;font-size:32px;line-height:1.15;color:#0E2A1F}
+.pc-h2-klein{font-size:26px;line-height:1.2}
+.pc-sub{margin:12px 0 0;font-size:18px;line-height:1.55;color:#3E5247;max-width:62em}
+.pc-sub-klein{margin:6px 0 0;font-size:17px;line-height:1.5;color:#5B6B61}
+.pc-fehler{margin-top:16px;padding:12px 18px;border-radius:14px;background:#F1F3F2;border:1.5px dashed #B5C1B9;color:#3E5247;font-size:16px}
+
+/* Status-Chips (Farben Release_28 §4) */
+.pc-chip{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;min-height:28px;padding:0 10px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap;border:1.5px solid transparent}
+.pc-chip-gross{min-height:32px;font-size:16px}
+.pc-st-ueber{color:#17467F;background:#E3EEF9;border-color:#A9C6E6}
+.pc-st-rahmen{color:#2F4A3C;background:#EEF3EC;border-color:#C4D3C8}
+.pc-st-beobachten{color:#6B4A00;background:#FFF1CC;border-color:#E8C96A}
+.pc-st-handlung{color:#7A1B45;background:#F9E1EC;border-color:#E3A0BD}
+.pc-st-wenig{color:#5B6B61;background:#F1F3F2;border-color:#B5C1B9;border-style:dashed}
+.pc-st-kein{color:#7A887F;background:transparent;border-color:transparent}
+.pc-legende .pc-st-kein{color:#C4DACD}
+
+/* Der Stand in Kürze */
+.pc-agenda{margin-top:14px}
+.pc-agenda-zeile{display:grid;grid-template-columns:190px 250px minmax(0,1fr);align-items:center;gap:18px;padding:14px 4px;border-top:1px solid #E1EAE2}
+.pc-agenda-n{display:flex;align-items:baseline;gap:10px}
+.pc-agenda-zahl{font-family:'Outfit',sans-serif;font-weight:700;font-size:38px;line-height:1;color:#0E2A1F}
+.pc-agenda-wort{font-size:16px;color:#5B6B61}
+.pc-agenda-text{font-size:18px;line-height:1.45;color:#2F4A3C}
+
+/* Warnhinweise */
+.pc-warnung{display:flex;align-items:center;gap:14px;margin-top:16px;padding:16px 22px;border-radius:18px;background:#FFF1CC;border:1.5px solid #E8C96A;color:#5A3E00;font-size:18px;line-height:1.45}
+.pc-warnung-klein{gap:12px;margin-top:14px;padding:12px 18px;border-radius:14px;font-size:17px}
+
+/* Reiter */
+.pc-reiter{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.pc-tab{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-size:18px;font-weight:600;border:1.5px solid #D3DED5;background:#FFFFFF;color:#0E2A1F;text-decoration:none}
+.pc-tab:hover{text-decoration:none;border-color:#0B3D2E}
+.pc-tab-aktiv{border-color:#0B3D2E;background:#0B3D2E;color:#FFFFFF}
+.pc-zahl{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:999px;font-size:15px;font-weight:700;background:#FFF1CC;color:#6B4A00;border:1px solid #E8C96A}
+.pc-zahl-handlung{background:#F9E1EC;color:#7A1B45;border-color:#E3A0BD}
+.pc-hinweis{margin:12px 0 0;font-size:16px;color:#5B6B61}
+.pc-liga{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:18px;font-size:17px;color:#3E5247}
+.pc-liga b{color:#0E2A1F}
+
+/* Tabelle je Liga */
+.pc-tabelle-rahmen{margin-top:20px;border:1px solid #D3DED5;border-radius:20px;overflow-x:auto}
+.pc-tabelle{width:100%;min-width:1340px;border-collapse:collapse;table-layout:fixed}   /* schmaler: seitlich scrollen */
+.pc-tabelle th{padding:12px 10px;background:#F1F4F1;border-bottom:1px solid #D3DED5;font-size:15px;font-weight:600;color:#5B6B61;line-height:1.25;text-align:left;vertical-align:bottom}
+.pc-tabelle th:first-child,.pc-tabelle td:first-child{padding-left:20px}
+.pc-tabelle th:last-child,.pc-tabelle td:last-child{padding-right:20px}
+.pc-tabelle .pc-r{text-align:right}
+.pc-tabelle td{padding:12px 10px;border-bottom:1px solid #E1EAE2;vertical-align:middle}
+.pc-tabelle tr{position:relative}
+.pc-col-name{width:auto;min-width:240px}.pc-col-stufe{width:110px}.pc-col-n{width:118px}.pc-col-q{width:96px}.pc-col-avg{width:102px}
+.pc-col-min{width:112px}.pc-col-dev{width:106px}.pc-col-st{width:198px}.pc-col-cmp{width:210px}
+.pc-zeile td:first-child{border-left:6px solid #9AA9A0}
+.pc-zeile-handlung{background:#FEF5F9}.pc-zeile-handlung td:first-child{border-left-color:#A0245A}
+.pc-zeile-beobachten{background:#FFFAEB}.pc-zeile-beobachten td:first-child{border-left-color:#C98A00}
+.pc-zeile-ueber{background:#F4F8FD}.pc-zeile-ueber td:first-child{border-left-color:#1F5FA8}
+.pc-zeile-rahmen{background:#FFFFFF}.pc-zeile-rahmen td:first-child{border-left-color:#5E8C72}
+.pc-zeile-wenig{background:#FAFBFA}
+.pc-zeile-aktiv td{box-shadow:inset 0 2.5px 0 #0B3D2E,inset 0 -2.5px 0 #0B3D2E}
+.pc-zeile-aktiv td:last-child{box-shadow:inset 0 2.5px 0 #0B3D2E,inset 0 -2.5px 0 #0B3D2E,inset -2.5px 0 0 #0B3D2E}
+.pc-zeile-link{display:flex;flex-direction:column;gap:2px;color:#0E2A1F;text-decoration:none}
+.pc-zeile-link::after{content:"";position:absolute;inset:0}
+.pc-zeile-link:hover .pc-zeile-name{text-decoration:underline}
+.pc-zeile-link:focus-visible{outline:none}
+.pc-zeile:focus-within td{box-shadow:inset 0 3px 0 #2E8B2A,inset 0 -3px 0 #2E8B2A}
+.pc-zeile-name{font-size:18px;font-weight:700}
+.pc-zeile-richtung{font-size:15px;color:#5B6B61}
+.pc-stufe{display:inline-flex;align-items:center;gap:8px;font-size:16px;color:#3E5247}
+.pc-stufe-balken{display:inline-flex;align-items:flex-end;gap:2px}
+.pc-stufe-balken span{display:block;width:4px;border-radius:1px;background:#D3E2D8}
+.pc-stufe-balken span:nth-child(1){height:6px}.pc-stufe-balken span:nth-child(2){height:10px}.pc-stufe-balken span:nth-child(3){height:14px}
+.pc-stufe-balken span.an{background:#4F7A63}
+.pc-stufe-gross span{width:6px;border-radius:1.5px}
+.pc-stufe-gross span:nth-child(1){height:8px}.pc-stufe-gross span:nth-child(2){height:14px}.pc-stufe-gross span:nth-child(3){height:20px}
+.pc-n{font-size:17px;color:#0E2A1F;white-space:nowrap}
+.pc-q{font-family:'Outfit',sans-serif;font-weight:700;font-size:21px;color:#0E2A1F;white-space:nowrap}
+.pc-q-wenig{color:#7A887F}
+.pc-wert{font-size:17px;color:#0E2A1F;white-space:nowrap}
+.pc-dev{font-weight:600}
+
+/* Legende, Spanne */
+.pc-legende-zeile{display:flex;flex-wrap:wrap;align-items:center;gap:18px 26px;margin-top:14px;font-size:15px;color:#5B6B61}
+.pc-leg{display:inline-flex;align-items:center;gap:8px}
+.pc-info{margin-top:0}
+.pc-info summary{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 10px;border-radius:999px;border:1.5px solid #9DBBA6;background:#FFFFFF;color:#0E2A1F;font-size:15px;font-weight:600;cursor:pointer;list-style:none}
+.pc-info summary::-webkit-details-marker{display:none}
+.pc-info[open] summary{border-color:#17467F}
+.pc-info-text{margin-top:14px;padding:18px 22px;border-radius:18px;background:#E3EEF9;border:1.5px solid #A9C6E6;color:#17467F}
+.pc-info-titel{font-size:18px;font-weight:700}
+.pc-info-text p{margin:6px 0 0;font-size:17px;line-height:1.55}
+.pc-satz{display:flex;align-items:flex-start;gap:14px;margin-top:22px;padding:16px 22px;border-radius:18px;background:#F7F9F6;border:1px solid #E1EAE2;font-size:18px;line-height:1.5;color:#0E2A1F}
+
+/* Diagramme der gewählten Zeile */
+.pc-diagramme{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:18px}
+.pc-diagramm{background:#F7F9F6;border:1px solid #E1EAE2;border-radius:22px;padding:22px 26px 20px}
+.pc-h3{margin:0;font-family:'Outfit',sans-serif;font-weight:700;font-size:23px;line-height:1.2;color:#0E2A1F}
+.pc-diagramm-name{margin-top:4px;font-size:17px;color:#3E5247}
+.pc-svg{display:block;margin-top:10px}
+.pc-diagramm-leg{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;color:#3E5247}
+.pc-diagramm-notiz{font-size:15px;line-height:1.45;color:#5B6B61}
+
+/* Kein Signal */
+.pc-kein{margin-top:26px;padding:18px 22px;border-radius:18px;background:#F7F9F6;border:1px dashed #A9BBAE}
+.pc-kein-titel{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;color:#3E5247}
+.pc-kein p{margin:8px 0 0;font-size:16px;line-height:1.55;color:#5B6B61}
+.pc-kein-liste{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pc-kein-chip{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid #D3DED5;background:#FFFFFF;font-size:15px;color:#3E5247}
+
+/* Handlungsempfehlungen */
+.pc-gruppe{margin-top:26px}
+.pc-gruppe-kopf{display:flex;align-items:center;gap:12px}
+.pc-h3-gruppe{margin:0;font-family:'Outfit',sans-serif;font-weight:700;font-size:24px;color:#0E2A1F}
+.pc-anzahl{font-family:'Outfit',sans-serif;font-weight:700;font-size:20px}
+.pc-anzahl-handlung{color:#7A1B45}.pc-anzahl-beobachten{color:#6B4A00}.pc-anzahl-gut{color:#2F4A3C}
+.pc-raster-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:14px}
+.pc-raster-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:14px}
+.pc-akt{background:#FFF7FB;border:1.5px solid #E3A0BD;border-radius:22px;padding:22px 26px 24px;min-width:0}
+.pc-akt-kopf{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pc-akt-titel{font-family:'Outfit',sans-serif;font-weight:700;font-size:23px;color:#0E2A1F}
+.pc-akt p{margin:12px 0 0;font-size:17px;line-height:1.55;color:#3E5247}
+.pc-vorschlag{margin-top:14px;padding:14px 18px;border-radius:14px;background:#FFFFFF;border:1px solid #E9C3D4}
+.pc-vorschlag-kopf{font-size:14px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#7A1B45}
+.pc-vorschlag p{margin:6px 0 0;font-size:17px;line-height:1.55;color:#0E2A1F}
+.pc-obs{background:#FFFBEF;border:1.5px solid #E8C96A;border-radius:22px;padding:20px 22px 22px;min-width:0}
+.pc-obs-kopf{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.pc-obs-titel{font-family:'Outfit',sans-serif;font-weight:700;font-size:21px;line-height:1.2;color:#0E2A1F}
+.pc-obs p{margin:10px 0 0;font-size:16px;line-height:1.55;color:#3E5247}
+.pc-obs p.pc-obs-hinweis{line-height:1.5;color:#6B4A00;font-weight:600}
+.pc-meldung{display:flex;align-items:center;gap:18px;margin-top:26px;padding:24px 28px;border-radius:22px}
+.pc-meldung-gut{background:#EEF5EF;border:1.5px solid #B9D2C0}
+.pc-meldung-frueh{background:#F1F3F2;border:1.5px dashed #B5C1B9}
+.pc-meldung-ic{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%}
+.pc-meldung-gut .pc-meldung-ic{background:#0B3D2E;color:#C6F26B}
+.pc-meldung-frueh .pc-meldung-ic{background:#FFFFFF;border:2px dashed #9AA9A0;color:#5B6B61}
+.pc-meldung-titel{font-family:'Outfit',sans-serif;font-weight:700;font-size:26px;color:#0E2A1F}
+.pc-meldung p{margin:6px 0 0;font-size:18px;line-height:1.55;color:#3E5247}
+.pc-gut-liste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:10px}
+.pc-gut{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #E1EAE2;font-size:16px;color:#0E2A1F;min-width:0}
+.pc-gut-titel{min-width:0}
+.pc-gut-rechts{display:inline-flex;align-items:center;gap:10px;flex:0 0 auto}
+.pc-gut-wert{color:#5B6B61}
+.pc-nie{margin:26px 0 0;font-size:16px;line-height:1.5;color:#5B6B61}
+
+/* Auswertung je Signalstufe */
+.pc-stufen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}
+.pc-stufe-karte{background:#F7F9F6;border:1px solid #E1EAE2;border-radius:22px;padding:22px 26px;min-width:0}
+.pc-stufe-kopf{display:flex;align-items:center;gap:12px}
+.pc-stufe-name{font-family:'Outfit',sans-serif;font-weight:700;font-size:24px;color:#0E2A1F}
+.pc-stufe-zeile{display:flex;align-items:baseline;gap:12px;margin-top:12px}
+.pc-stufe-wert{font-family:'Outfit',sans-serif;font-weight:700;font-size:44px;line-height:1;color:#0E2A1F}
+.pc-stufe-n{font-size:17px;color:#3E5247}
+.pc-stufe-svg{display:block;margin-top:12px}
+.pc-stufe-avg{margin-top:6px;font-size:16px;line-height:1.45;color:#3E5247}
+.pc-stufen-text{margin:18px 0 0;font-size:18px;line-height:1.55;color:#0E2A1F;font-weight:500}
+
+/* Leerzustand */
+.pc-leer{margin-top:28px;background:#FFFFFF;border:1px dashed #A9BBAE;border-radius:28px;padding:64px 32px;text-align:center;box-shadow:0 6px 20px rgba(14,42,31,0.05)}
+.pc-leer-ic{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;background:#EEF1EE;color:#5B6B61}
+.pc-leer h2{margin:18px 0 0;font-family:'Outfit',sans-serif;font-weight:700;font-size:30px;line-height:1.2;color:#0E2A1F}
+.pc-leer p{margin:12px auto 0;font-size:19px;line-height:1.55;color:#3E5247;max-width:34em}
+
+/* Wie lese ich das? */
+.pc-lesen{margin-top:28px;background:#0B3D2E;color:#F4F7F2;border-radius:32px;padding:32px 36px 36px}
+.pc-lesen-kopf{display:flex;align-items:center;gap:18px}
+.pc-lesen-ic{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:18px;border:2.5px solid #C6F26B;color:#C6F26B}
+.pc-lesen h2{margin:0;font-family:'Outfit',sans-serif;font-weight:700;font-size:34px;line-height:1.1;color:#FFFFFF}
+.pc-begriffe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:24px}
+.pc-begriff{display:flex;flex-direction:column;gap:12px;background:#0F4A38;border:1.5px solid rgba(198,242,107,0.3);border-radius:22px;padding:24px 22px 26px;min-width:0}
+.pc-begriff-kopf{display:flex;align-items:center;gap:12px;color:#C6F26B}
+.pc-begriff h3{margin:0;font-family:'Outfit',sans-serif;font-weight:700;font-size:22px;line-height:1.15;color:#FFFFFF}
+.pc-begriff p{margin:0;font-size:17px;line-height:1.55;color:#E3EEE6}
+.pc-lesen-h3{margin:28px 0 0;font-family:'Outfit',sans-serif;font-weight:700;font-size:26px;color:#FFFFFF}
+.pc-legende{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.pc-legende-karte{display:flex;flex-direction:column;gap:10px;background:#0F4A38;border:1.5px solid rgba(198,242,107,0.3);border-radius:20px;padding:18px 20px 20px;min-width:0}
+.pc-legende-karte p{margin:0;font-size:17px;line-height:1.5;color:#E3EEE6}
+.pc-schluessel{display:flex;align-items:flex-start;gap:16px;margin-top:24px;padding:20px 24px;border-radius:18px;background:rgba(198,242,107,0.12);border:1px solid rgba(198,242,107,0.35);font-size:18px;line-height:1.55;color:#F4F7F2}
+.pc-schluessel-ic{color:#C6F26B;flex:0 0 auto;margin-top:2px}
+.pc-schluessel b{display:block;font-size:20px;margin-bottom:4px}

@@ -699,10 +699,11 @@ Abgeschlossen ist eine Saison, wenn alle Spiele gespielt sind (Teams × (Teams �
 
 Bis Version 0.10.1 (Wunsch Carsten 09.11.2026): alle abgeschlossenen (2021/22–2025/26), letzte 4, 3, 2 Saisons, letzte Saison, aktuelle Saison.
 
-### 11.6 Prognose-Controlling (Showcase; Entwurf 31.12.2026, Bestätigung der Testfälle offen)
+### 11.6 Prognose-Controlling (Showcase; seit Version 0.46)
 
 Vergleicht, wie oft die Voraussagen der **laufenden Saison** eintreffen, mit den **Vorjahren**, je Liga, KPI und Richtung.
-Entscheide Carsten 30./31.12.2026; Testfälle `docs/tests/test_prognose_controlling.md`. Darstellung: Showcase-Seite
+Entscheide Carsten 30./31.12.2026; Testfälle `docs/tests/test_prognose_controlling.md` (bestätigt 31.12.2026);
+  Umsetzung `app/core/prognose.py`. Darstellung: Showcase-Seite
 „Prognose-Controlling“ (Release_28 des Design-Chats). Ändert nie Schwellen oder Signalqualität.
 
 - **Zeile:** jede Kombination Liga × KPI 02–09 × Richtung. **Kein Signal:** Die Kombination hat in `schwellen.toml`
@@ -717,8 +718,8 @@ Entscheide Carsten 30./31.12.2026; Testfälle `docs/tests/test_prognose_controll
   **heutigen** Schwellen gerechnet (Entscheid E2-Variante a, 30.12.2026).
   - **Durchschnitt der Vorjahre (Ø):** alle eingetroffenen ÷ alle Voraussagen dieser Saisons zusammen (gepoolt,
     Entscheid E2, 31.12.2026); entspricht der Trefferquote der Sensitivitätsanalyse mit denselben Saisons.
-  - **Schwächstes / bestes Vorjahr:** tiefste bzw. höchste Trefferquote einer einzelnen Saison. *Vorschlag (R1,
-    offen):* Es zählen nur Saisons mit mindestens 20 Voraussagen; gibt es keine, gilt dieser Teil der Regel als erfüllt
+  - **Schwächstes / bestes Vorjahr:** tiefste bzw. höchste Trefferquote einer einzelnen Saison. **R1** (bestätigt 31.12.2026):
+    Es zählen nur Saisons mit mindestens 20 Voraussagen; gibt es keine, gilt dieser Teil der Regel als erfüllt
     (dann entscheiden nur Abweichung und Spanne).
 - **Spanne:** Wilson-Intervall 95 % der Trefferquote der laufenden Saison (wie 11.3, `wilson`).
 - **Rundung:** Trefferquoten, Ø, Spanne kaufmännisch auf zwei Nachkommastellen; **Abweichung** = gerundete
@@ -739,7 +740,7 @@ Entscheide Carsten 30./31.12.2026; Testfälle `docs/tests/test_prognose_controll
   und Vorjahre getrennt).
 - **Verlauf:** kumulierte Trefferquote der Zeile nach jedem abgeschlossenen Spieltag der laufenden Saison; wird bei
   jeder Berechnung neu gerechnet, nichts gespeichert.
-- **Empfehlungen** (regelbasiert, Entscheid E4, 31.12.2026; keine Texte von einer KI). *Vorschlag (R2, offen):* bei
+- **Empfehlungen** (regelbasiert, Entscheid E4, 31.12.2026; keine Texte von einer KI). **R2** (bestätigt 31.12.2026): bei
   „Handlungsbedarf“ wird die Sensitivitätsanalyse für diese Zeile mit Vorjahren **plus** laufender Saison gerechnet
   (Schwellenvorschlag 11.3): andere Schwelle → „Schwelle prüfen: … schlägt x % statt y % vor“; keine Schwelle mehr →
   „Signal prüfen: … erfüllt die Bedingungen für ein Signal nicht mehr“; gleiche Schwelle → „Signalstufe prüfen: trifft
@@ -757,4 +758,4 @@ Werden Anomalien später neu definiert, wird das hier mit Datum festgehalten und
 | 11.11.2026 | Sensitivitätsanalyse: vier Schwellen, Ø pro Spieltag, Spieltagsabdeckung, Grundquote aller Spiele, Wilson/Newcombe-Spanne, Empfehlung in sechs Stufen; Urteil vorher/nachher entfällt (Version 0.12) |
 | 14.11.2026 | Neue gültige Schwellen (2.2), mit der Sensitivitätsanalyse festgelegt; Ergebnisqualität auch für die starke Schwelle, vier Zeilen je KPI; Definition „eingetroffen“ unverändert (Version 0.13) |
 | 18.11.2026 | Auffälligkeit und Prognosewert statt leicht/stark (2.2, 2.6): eine Schwelle je Liga, KPI und Richtung; Empfehlung „Funktioniert“ mit linkem Rand > +2 Pp.; Stabilität und Prognosewert; Schwellenvorschlag; Erklärfeld neu, Änderungshistorie nur noch hier; Definition „eingetroffen“ unverändert (Version 0.19, Freigabe Carsten) |
-| 31.12.2026 | Prognose-Controlling (11.6, Entwurf): laufende Saison gegen die Vorjahre; Definition „eingetroffen“ unverändert |
+| 31.12.2026 | Prognose-Controlling (11.6): laufende Saison gegen die Vorjahre, R1 und R2 bestätigt; Definition „eingetroffen“ unverändert (Version 0.46) |
