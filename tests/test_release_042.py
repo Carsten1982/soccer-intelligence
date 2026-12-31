@@ -81,7 +81,7 @@ def test_s1_karte_03_verlinkt(dienst):  # noqa: F811
         ki = _html(dienst, pfad)
         ziel = "/vorschau" + (DE if lang == "de" else EN)
         assert f'<a id="seo-agent" class="sg-card sx-108" href="{ziel}">' in ki
-        assert "sc-ohne-link" in ki and ki.count("sc-ohne-link") == 1          # nur noch Karte 04
+        assert "sc-ohne-link" not in ki                                       # seit 0.46 auch Karte 04 verlinkt
     assert SC.STATUS["s3"] == "live"
 
 

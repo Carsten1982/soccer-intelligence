@@ -124,7 +124,8 @@ def stil(stufe: str | None) -> str:
 def balken_daten(k: dict) -> dict:
     """Balken nach Übergabe 4.2: Länge = Betrag/100 × 50 % der Breite, höchstens 50 %; über 100 % gekappt mit
     gestricheltem Streifen. Farbe: über dem Schnitt die Stufe (stark/mittel/gering), darunter rot; normal hell;
-    schraffiert = zu wenig Daten und seit 0.45 auch „Nicht eingestuft“ (Fall C, UX-Review Release_27, Punkt 1)."""
+    schraffiert = zu wenig Daten. „Nicht eingestuft“ (Fall C) wieder wie „normal“ (0.46: Rückbau von 0.45, Release 27
+    Punkt 1, Entscheid Carsten 31.12.2026; Chip und Hinweis bleiben)."""
     wert = k.get("abweichung")
     if wert is None:
         return {"breite": 0, "richtung": "hoch", "klasse": "f-schraffiert", "kappe": False}
@@ -133,7 +134,7 @@ def balken_daten(k: dict) -> dict:
     stufe = k.get("stufe")
     if stufe in STIL:
         klasse = f"f-{STIL[stufe]}" if richtung == "hoch" else "f-tief"
-    elif stufe == "zu_wenig_daten" or k.get("fall") == "C":
+    elif stufe == "zu_wenig_daten":
         klasse = "f-schraffiert"
     else:
         klasse = f"f-normal-{richtung}"

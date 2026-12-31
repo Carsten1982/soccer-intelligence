@@ -186,14 +186,15 @@ def _spielseite(monkeypatch=None, signal=None) -> str:
     return seiten.spiel_html(spiel.spiel_daten(d, 5, zp("2026-11-20T10:00")), seiten.Kontext())
 
 
-def test_u1_nicht_eingestuft_grau_und_schraffiert():
+def test_u1_nicht_eingestuft_wieder_rot_gruen():
+    """0.45 machte Fall C grau und schraffiert; 0.46 nimmt das zurück (Entscheid Carsten 31.12.2026, Release 27
+    Punkt 1). Chip „Nicht eingestuft“ und Hinweis bleiben (test_release_046.py prüft den Rückbau ausführlich)."""
     html = _spielseite()
     klassen = re.findall(r'class="gross ([^"]*)"', html)
-    assert klassen[0] == "farbe-hoch" and set(klassen[1:]) == {"neutral"}           # Fall A, sonst Fall C
-    assert "normal-hoch" not in html and "normal-tief" not in html
-    assert len(re.findall(r'class="fuell (?:hoch|tief) f-schraffiert', html)) == 7
+    assert klassen[0] == "farbe-hoch" and set(klassen[1:]) <= {"normal-hoch", "normal-tief"}     # Fall A, sonst Fall C
+    assert "neutral" not in klassen and not re.findall(r'class="fuell (?:hoch|tief) f-schraffiert', html)
     assert "Nicht eingestuft" in html
-    assert re.search(r"\.neutral \{ color: #6B7B71; \}", CSS)
+    assert ".neutral" not in CSS
 
 
 def test_u1_keine_auffaelligkeit_bleibt_rot_gruen(monkeypatch):
@@ -203,7 +204,7 @@ def test_u1_keine_auffaelligkeit_bleibt_rot_gruen(monkeypatch):
     assert "neutral" not in klassen and "normal-hoch" in klassen and "normal-tief" in klassen
     assert "f-normal-hoch" in html and "f-normal-tief" in html
     assert seiten.balken_daten({"abweichung": 20, "stufe": "normal", "fall": "B"})["klasse"] == "f-normal-hoch"
-    assert seiten.balken_daten({"abweichung": 20, "stufe": "normal", "fall": "C"})["klasse"] == "f-schraffiert"
+    assert seiten.balken_daten({"abweichung": 20, "stufe": "normal", "fall": "C"})["klasse"] == "f-normal-hoch"
 
 
 # --- U2 Legende „Nicht auffällig“ -------------------------------------------------------------------------------------------

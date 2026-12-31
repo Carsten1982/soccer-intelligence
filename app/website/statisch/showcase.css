@@ -123,3 +123,4 @@ a.sg-card:hover { text-decoration: none; border-color: #0B3D2E; }
 .sc-w-95 { width: 95%; }
 .sc-w-100 { width: 100%; }
 .sx-142 .sx-143 { white-space: normal; min-height: 0; padding: 3px 10px; }
+.sc-zeitraum { margin: -6px 0 14px; font-size: 16px; line-height: 1.4; color: #3E5247; text-align: center; }   /* seit 0.46: „Saison … bis heute“ (Spiele je Liga) */

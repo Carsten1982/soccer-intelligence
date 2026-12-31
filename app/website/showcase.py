@@ -37,7 +37,7 @@ PFADE = {"de": {"start": "/showcase", "projekt": "/showcase/project", "ki": "/sh
 SPRACHEN_FREI = ("de", "en")        # Englisch seit 0.31 freigeschaltet (Release_15 §9.1, Entscheid Carsten 26.11.2026)
 REITER = {"start": "start", "projekt": "projekt", "ki": "ki", "daten": "ki", "besucher": "ki", "seo": "ki", "prognose": "ki"}
 # Datenmonitoring (0.30), Besuchermonitoring (0.33) und SEO-Agent (0.42, Entscheid Carsten 17.12.2026) im Betrieb
-STATUS = {"s1": "live", "s2": "live", "s3": "live", "s4": "dev"}
+STATUS = {"s1": "live", "s2": "live", "s3": "live", "s4": "live"}     # s4 seit 0.46: Prognose-Controlling
 FOTO = "showcase-portrait.webp"                                   # nur auf dem Server (website-bilder/), nie in Git
 VORSCHAU_BILD = {"de": "showcase-vorschau.jpg", "en": "showcase-vorschau-en.jpg"}   # Linkvorschau 1200 × 630, nur auf dem Server
 LIGEN = ("Bundesliga", "Premier League", "Serie A", "LaLiga")     # Reihenfolge wie im Entwurf
@@ -115,6 +115,17 @@ def spiele(daten) -> dict[str, int] | None:
     except Exception:  # noqa: BLE001 - Showcase zeigt dann „–“
         return None
     return {name: len(ligen[name]) for name in LIGEN if name in ligen} or None
+
+
+def aelteste_saison(daten) -> str | None:
+    """Älteste Saison der Spiele, die „Spiele je Liga“ zählt (alle Ligen, Referenzsaison eingeschlossen), z. B.
+    „2018/2019“ (seit 0.46, Zeile unter der Überschrift; Release 28, Gegenprüfung 31.12.2026)."""
+    try:
+        ligen = daten.bestand().db.leagues
+        saisons = [str(s) for name in LIGEN if name in ligen for s in ligen[name]["Season"].dropna().unique()]
+    except Exception:  # noqa: BLE001 - dann ohne Zeitraum
+        return None
+    return min(saisons) if saisons else None
 
 
 def projekt(daten, lang: str) -> dict:
@@ -296,6 +307,8 @@ def monitoring(daten, jetzt: datetime, lang: str) -> dict:
     je = spiele(daten)
     gesamt = sum(je.values()) if je else None
     m["spiele"] = zahl(gesamt, lang)
+    von = aelteste_saison(daten) if je else None
+    m["zeitraum"] = tx("m_p1z", von=f"{von[:4]}/{von[-2:]}") if von else None
     m["ligen"] = len(je) if je else "–"
     umfang = 2 * 3.14159265 * 70
     ring, start = [], 0.0
