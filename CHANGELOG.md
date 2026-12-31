@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 31.12.2026 – Release 27/28 (Design-Chat), Gegenprüfung, Regelwerk 11.6 (Entwurf)
+
+- **Carsten** · Paket „Release_27_28_Final“ hochgeladen: Entwurf Prognose-Controlling, Karte 04, Projekt-Kachel, Reihenfolge der KI-Seite, Zeitraum bei „Spiele je Liga“, y-Achse „Besucher im Verlauf“; Release 27 Punkt 1 („Nicht eingestuft“ grau) **zurückgenommen** – Darstellung wieder hellgrün/hellrot, wird zurückgebaut. Entscheide zur Gegenprüfung: E1 „über den Vorjahren“ spiegelbildlich (über dem besten Vorjahr und mindestens +5 Pp.); E2 Ø der Vorjahre gepoolt; E3 y-Achse bleibt beim doppelten Höchstwert; E4 Empfehlungen regelbasiert, Darstellung als KI-Agent.
+- **Claude** · Gegenprüfung: „Saison 2019/20 bis heute“ falsch (Karte zählt ab Referenzsaison 2018/19; künftig aus der Datei gelesen); echte Vorjahreszahlen statt Beispielwerte (23 Kombinationen mit Signal). Regelwerk 11.6 als Entwurf, Testfälle `docs/tests/test_prognose_controlling.md` mit der Referenz-Datenbank 451348b6 zur Bestätigung; offen: R1 (schwächstes/bestes Vorjahr nur aus Saisons mit mindestens 20 Voraussagen), R2 (Regeln der Empfehlungen).
+
 ## 30.12.2026 – Prognose-Controlling: Entscheide und Briefing
 
 - **Carsten** · Karte 04 im Showcase („Competitor Intelligence Agent“) wird durch ein Prognose-Controlling ersetzt. Entscheide: Voraussage = Spiel der laufenden Saison mit Signalqualität stark, mittel oder gering; Vergleich der Trefferquote mit den Vorjahren 2019/20–2025/26, gerechnet mit den heutigen Schwellen; Status „im Rahmen“ / „beobachten“ (schlechter als das schwächste Vorjahr und mindestens 5 Pp. unter dem Durchschnitt) / „Handlungsbedarf“ (zusätzlich ganze Spanne unter dem Durchschnitt), positiv nur ausweisen; unter 20 Voraussagen „zu wenige Daten“; Warnhinweis unter 12 Spieltagen; zuerst nur im Showcase, später eine Unterseite der Plattform.
