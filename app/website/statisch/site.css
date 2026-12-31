@@ -378,7 +378,6 @@ details.detail[open] > summary .chev { background: #fff; color: var(--gruen); tr
 .f-normal-tief { background: #E8B0A8; }
 .normal-hoch { color: #5E8C72; }
 .normal-tief { color: #C2685D; }
-.neutral { color: #6B7B71; }   /* seit 0.45: „Nicht eingestuft“ ohne Rot/Grün (UX-Review Release_27, Punkt 1) */
 .balken.b13 { height: 13px; margin: 0; }
 .balken.b13 .mitte { top: -5px; bottom: -5px; }
 /* Balken mit „Ligadurchschnitt“ unter dem Mittelstrich */

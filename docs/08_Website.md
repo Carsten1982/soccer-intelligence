@@ -707,6 +707,7 @@ je Stil – die Sicherheitsrichtlinie erlaubt keine eingebetteten Stile).
 | Datenmonitoring (Dashboard) | `/showcase/ki-automation/data` | `/en/showcase/ai-automation/data` |
 | Besuchermonitoring (Dashboard, seit 0.33, Abschnitt 13) | `/showcase/ki-automation/visitors` | `/en/showcase/ai-automation/visitors` |
 | SEO-Agent (seit 0.42, `10_SEO_Agent.md`, Abschnitt 9.3) | `/showcase/ki-automation/seo-agent` | `/en/showcase/ai-automation/seo-agent` |
+| Prognose-Controlling (seit 0.46, Abschnitt 14) | `/showcase/ki-automation/forecast` | `/en/showcase/ai-automation/forecast` |
 
 - **Sichtbarkeit:** `noindex, nofollow` im HTML und im Kopf `X-Robots-Tag`; nicht in der Sitemap, nicht in robots.txt
   gesperrt; **keine Verlinkung von der Plattform** (Test S3) – nur der Showcase verlinkt auf die Plattform. Kein
@@ -730,7 +731,10 @@ je Stil – die Sicherheitsrichtlinie erlaubt keine eingebetteten Stile).
   40 px, damit der Kopf mit der Sprachauswahl bei 1280 px passt. Das Dashboard hat keinen Foto-Hero und bleibt gleich.
 - **Navigation:** Showcase · Projekt · Plattform (Startseite der Plattform) · KI & Automatisierung · Kontakt; aktiver
   Reiter mit `aria-current`. KI-Seite: Karte 01 → Datenmonitoring, seit 0.33 Karte 02 → Besuchermonitoring (beide
-  „Im Betrieb“); Karten 03–04 ohne Link, Status „In Entwicklung“.
+  „Im Betrieb“); Karten 03–04 ohne Link, Status „In Entwicklung“. Seit 0.42 Karte 03 → SEO-Agent. **Seit 0.46**
+  (Release 28 §10): Reihenfolge 01 Besuchermonitoring, 02 Datenmonitoring (Kategorie A „Monitoring“), 03 SEO-Agent,
+  04 Prognose-Controlling (Kategorie B „KI-Agenten“); Karte 04 ersetzt den „Competitor Intelligence Agent“, verlinkt
+  und „Im Betrieb“ (Symbol Säulen mit Haken, Text Release 28 §7). Alle vier Karten sind verlinkt.
 - **Zurück-Link (seit 0.37, Release_23, Entwurf 598):** Seiten KI und Projekt haben im Hero über der kleinen Überschrift
   „Zurück zur Übersichtsseite“ / „Back to overview page“ (Schlüssel `showcase.kopf.back_ov`) zur Showcase-Startseite der
   Sprache (`/showcase`, `/en/showcase`); Darstellung wie der Zurück-Link der Dashboards (17 px, 600, #E3EEE6, Pfeil 22 px),
@@ -740,13 +744,16 @@ je Stil – die Sicherheitsrichtlinie erlaubt keine eingebetteten Stile).
   Dashboard), 23 Kombinationen live aus der Schwellendatei (wie die Methodik), Ligen 4. Feste Zahlen nach Entscheid
   Carsten 26.11.2026: 7’524 Codezeilen Backend, 4’621 Frontend, „> 800 Testfälle“ (gezählt am 26.11.2026: rund 5’200
   Rechenkern/Import/Betrieb + 2’200 internes Dashboard, 4’500 Website; 810 Testfälle). Karte „Wettbewerbsmonitoring“ mit
-  Chip „In Entwicklung“; n8n bleibt.
+  Chip „In Entwicklung“; n8n bleibt. Seit 0.46 heisst die Agenten-Kachel „Prognose-Controlling (Qualität der
+  Voraussagen)“ / „Forecast controlling (Forecast quality)“, mit dem Symbol der Karte 04 und demselben Status wie dort
+  („Im Betrieb“).
 - **Dashboard „Datenmonitoring“** – Werte serverseitig aus dem Backend (keine öffentliche Schnittstelle), Seite höchstens
   1 Minute alt, nur zusammengefasste Werte (nie Container- oder Servernamen, Pfade, Fehlertexte):
 
 | Anzeige | Quelle |
 |---|---|
 | Spiele in der Datenbank, je Liga (Ring), Ligen; Datenprüfung (Fehler, Warnungen, Hinweise in Datenbank und Spielplan); letzter Datenstand (Änderung der Datenbank) | geladener Bestand der Website |
+| Zeitraum unter „Spiele je Liga“ (seit 0.46): „Saison {älteste} bis heute“ / „Season … to date“ | älteste Saison der gezählten Spiele (alle Ligen, Referenzsaison eingeschlossen; heute 2018/19) |
 | Letzter Import | letzter erfolgreicher Lauf (Importstand) |
 | Letzte Importe (Tabelle, fünf Läufe), „Diese Woche: …“ | `import/ereignisse.jsonl` |
 | Nächster geplanter Lauf | Spielplan (Anpfiff + 2¼ h), Wiederholung aus dem Zustand, sonst Kontrolllauf 04:00 |
@@ -900,3 +907,40 @@ Zeitraum. Seite höchstens 1 Minute im Speicher, liest nur `besucher.json` und d
   Widerspruch zur Aussage des Dashboards. Ehrliche Alternative: **Hochrechnung mit gemessener Zustimmungsquote** – der
   Server zählt, wie viele Besucher zustimmen bzw. ablehnen, und zeigt „geschätzte Besucher insgesamt“ klar als
   Hochrechnung gekennzeichnet neben den gemessenen Zahlen. Vor einer Umsetzung mit Carsten und dem Design-Chat klären.
+
+## 14. Prognose-Controlling (seit 0.46)
+
+Grundlage: Release_28 des Design-Chats (Briefing und Entwurf `Showcase_G_Prognose_Controlling`, Stand 31.12.2026) mit
+den Entscheiden Carsten 31.12.2026 (E1 „über den Vorjahren“ spiegelbildlich, E2 Ø gepoolt, E3 y-Achse beim
+Besuchermonitoring bis zum Doppelten, E4 regelbasierte Empfehlungen, dargestellt als KI-Agent); Regeln im KPI-Regelwerk, Abschnitt 11.6 (R1, R2 bestätigt 31.12.2026), Testfälle
+`docs/tests/test_prognose_controlling.md`. Code: Rechnung `app/core/prognose.py`, Betrieb `app/betrieb/prognose.py`
+(`09_Betrieb_EMail.md`, Abschnitt 4.2), Anzeige `app/website/prognose.py`, Vorlage `vorlagen/showcase/prognose.html`,
+Stile `statisch/showcase-prognose.css` (Klassen `pc-…`, nur auf dieser Seite geladen). Tests `tests/test_prognose_046.py`
+(Rechnung) und `tests/test_release_046.py` (Betrieb, Seite, übrige Showcase-Änderungen).
+
+- **Was die Seite zeigt:** Wie oft die Voraussagen der Plattform (Spiele mit Signal stark/mittel/gering, Regelwerk 11.6)
+  in der laufenden Saison eingetroffen sind, je Liga, Kennzahl und Richtung, im Vergleich zu den Vorjahren der
+  Schwellendatei (`[grundlage] saisons`, heute 2019/20 bis 2025/26). Nur abgeschlossene Spieltage zählen.
+- **Aufbau (wie der Entwurf):** Kopf mit Statuspille („Letzte Berechnung: …“) und Datenstand; zwei Kacheln
+  (Trefferquote der Saison mit Abweichung in Pp., Durchschnitt der Vorjahre); „Der Stand in Kürze“ (eine Zeile je Status
+  mit Treffern, Reihenfolge Handlungsbedarf, beobachten, über den Vorjahren, im Rahmen, zu wenige Daten); Warnhinweis je
+  Liga unter 12 Spieltagen; „Ergebnisse je Liga“ mit Reitern, Tabelle (Kennzahl/Richtung, Stufe, Voraussagen,
+  Trefferquote mit einer Nachkommastelle, Ø Vorjahre, schwächstes Vorjahr, Abweichung, Status, Vergleichsstreifen),
+  Satz zur Spanne und zwei Diagrammen der gewählten Zeile (Trefferquote je Saison, Verlauf der laufenden Saison), Liste
+  „Kein Signal“; Handlungsempfehlungen (Handlungsbedarf mit Vorschlag nach R2, beobachten mit Hinweis, „Läuft gut“,
+  Meldungen „Alles im Rahmen“ / „Noch zu früh“); Auswertung je Signalstufe; „Wie lese ich das?“ (bleibt auch ohne Daten).
+- **Status immer mit Symbol und Wort**, nie nur Farbe (Farben Release 28 §4).
+- **Ohne Skript:** Liga und Zeile über die Adresse (`?liga=bundesliga|premier-league|serie-a|laliga&zeile=kpi05-mehr`,
+  Sprung zu `#ergebnisse`); nur geprüfte Werte, alles andere fällt auf die erste Liga bzw. die erste Zeile zurück und
+  erzeugt keine neuen Einträge im Seitenspeicher. Der Sprachwechsel behält Liga und Zeile. „Was bedeutet «Spanne»?“
+  als `<details>`.
+- **Zahlen:** Deutsch „57 %“ (geschütztes Leerzeichen, Komma), Englisch „57%“; Abweichung „+6,7 Pp.“ / „+6.7 pp“;
+  kaufmännisch gerundet aus den Werten der Datei (keine eigene Rechnung auf der Seite).
+- **Leerzustand:** ohne `prognose.json` Karte „Noch keine Auswertung“, Statuspille „Noch nicht berechnet“; ist die letzte
+  Berechnung gescheitert, steht der Stand davor mit Hinweis.
+- **Abweichungen vom Entwurf (bewusst):** keine Prototyp-Leiste, kein Entwurfsband; Statuspille mit der Zeit der
+  Berechnung statt „nach Spieltag …“ (je Liga verschieden, Briefing §11 Punkt 7); Vorjahre unter 20 Voraussagen im
+  Diagramm hell und gestrichelt, im Streifen ohne Punkt (R1); Saisons aus den Daten; Reiter und Zeilen als Links statt
+  Schaltflächen, Info als `<details>`; Tabelle als `<table>` statt Gitter mit Rollen; unter 1340 px Tabellenbreite
+  scrollt nur die Tabelle waagerecht.
+- **Sichtbarkeit wie die übrigen Showcase-Seiten:** noindex, nicht in der Sitemap, nicht von der Plattform verlinkt.

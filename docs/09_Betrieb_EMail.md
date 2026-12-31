@@ -146,6 +146,24 @@ Dateien nach `import/` (die Website liest sie nur):
   [Prüfungen, davon Startseite erreichbar], 35 Tage.
 - `release.json` – Einspiel-Skript nach den Tests: Version, Anzahl Testfälle (bestanden + übersprungen + abgewählt).
 
+### 4.2 Prognose-Controlling für den Showcase (seit 0.46)
+
+Für die Showcase-Seite „Prognose-Controlling“ (`08_Website.md`, Abschnitt 14; Regeln im KPI-Regelwerk, Abschnitt 11.6)
+schreibt der Import-Dienst `import/prognose.json` (`betrieb/prognose.py`). Die Website liest die Datei nur.
+- **Wann:** Der Import-Dienst prüft jede Minute (`betrieb_pruefen`), ob sich Datenbank, Schwellendatei oder Ligendatei
+  geändert haben (Dateistand wie beim Seitenspeicher) oder die Fassung der Datei neu ist. Nur dann rechnet er neu, also
+  praktisch nach jeder neuen Fassung der Datenbank (nach jedem Spiel) und nach einer neuen Schwellendatei.
+- **Wie:** als eigener Prozess (`python -m betrieb.prognose`, wie `lastmod`), nie zwei gleichzeitig; der Dienst wartet
+  nicht. Gemessen mit der Referenz-Datenbank (31.12.2026, lokal): 9,3 s und höchstens 174 MB Speicher für alle vier Ligen.
+- **Inhalt:** nur Zahlen (je Signal-Zeile Vorjahre je Saison, Durchschnitt, schwächstes und bestes Vorjahr, laufende
+  Saison, Spanne, Abweichung, Status, Verlauf je Spieltag, bei Handlungsbedarf der Vorschlag nach R2), dazu „kein
+  Signal“, Summen, Stufen, Zeit der Berechnung und Datenstand je Liga. Keine Texte, keine Namen von Dateien oder Servern.
+- **Fehler:** Die Datei behält den letzten Stand; dazu `fehler` mit Zeit und Art des Fehlers (ohne Text). Die Seite zeigt
+  dann den letzten Stand mit dem Hinweis „Die letzte Berechnung … ist fehlgeschlagen“. Neuer Versuch frühestens nach
+  einer Stunde (oder sofort bei neuem Dateistand). **Kein Alarm-Mail** (Showcase, wie der SEO-Agent); Fehlerausgabe im
+  Protokoll von `soccer-import`. Eine Datenbank mit Fehlern der Datenprüfung wird nicht ausgewertet.
+- **Abschalten:** `SI_PROGNOSE=0` (Tests setzen das immer, wie `SI_SEO_AGENT=0`).
+
 ## 5. Laufzeiten (M7)
 
 - Datei `app/config/laufzeiten.toml` (keine Geheimnisse, Änderung über Git): je Eintrag Name, Ablaufdatum,

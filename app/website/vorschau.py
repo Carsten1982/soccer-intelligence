@@ -229,6 +229,9 @@ def beantworten(pfad: str, query: str, daten: Daten = DATEN, cookies: str | None
         zr = ((werte.get("zeitraum") or [""])[0] or "") if seite == "besucher" else ""   # seit 0.33: 30 / 90 / 365
         zr = zr if zr in ("30", "90", "365") else ""
         seo_p = SA.parameter(werte) if seite == "seo" else None   # seit 0.42: nur geprüfte Werte (Bereich, Filter, …)
+        if seite == "prognose":                              # seit 0.46: Liga und Zeile (nur geprüfte Werte)
+            from . import prognose as PC
+            seo_p = PC.parameter(werte)
         schluessel = ("showcase", id(daten), seite, lang, zr, tuple(sorted((seo_p or {}).items())),
                       zp.jetzt.replace(second=0, microsecond=0), W.VORSCHAU,
                       (W.BILDER / SC.FOTO).is_file(), (W.BILDER / SC.VORSCHAU_BILD[lang]).is_file())

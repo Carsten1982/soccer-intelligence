@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "app"))
 os.environ.setdefault("SI_VORLADEN", "0")      # kein Vorladen im Hintergrund während der Tests (0.15.1, F4)
 os.environ.setdefault("SI_SEO_AGENT", "0")     # seit 0.40: kein SEO-Agent (Crawler im eigenen Prozess) aus Tests heraus
+os.environ.setdefault("SI_PROGNOSE", "0")      # seit 0.46: keine Rechnung des Prognose-Controllings (eigener Prozess) aus Tests
 
 
 def pytest_configure(config):

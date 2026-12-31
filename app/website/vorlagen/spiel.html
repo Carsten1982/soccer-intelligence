@@ -60,7 +60,7 @@
       {{ chip(k) }}
     </div>
     <div class="wertzeile">
-      <span class="gross {{ ('farbe-' ~ k.richtung) if k.fall == 'A' else 'neutral' if k.fall == 'C' and k.richtung else ('normal-' ~ k.richtung) if k.richtung and k.fall != 'D' else '' }}">{% if k.richtung %}<svg class="pfeil-wert" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ 'M12 19V5M6 11l6-6 6 6' if k.richtung == 'hoch' else 'M12 5v14M6 13l6 6 6-6' }}"/></svg>{% endif %}{{ prozent(k.abweichung) }}</span>
+      <span class="gross {{ ('farbe-' ~ k.richtung) if k.fall == 'A' else ('normal-' ~ k.richtung) if k.richtung and k.fall != 'D' else '' }}">{% if k.richtung %}<svg class="pfeil-wert" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ 'M12 19V5M6 11l6-6 6 6' if k.richtung == 'hoch' else 'M12 5v14M6 13l6 6 6-6' }}"/></svg>{% endif %}{{ prozent(k.abweichung) }}</span>
       <span class="satz">{{ t('spiel.keine_bewertung') if k.fall == 'D' or not k.richtung else t('kennzahl.' ~ k.kpi ~ '.' ~ k.richtung) }}</span>
     </div>
     {% if k.fall == 'C' %}<p class="c-notiz">{{ t('spiel.c_notiz', liga_in=liga_in_gross(seite.liga_key) if lang == 'en' else liga_in(seite.liga_key)) }}</p>{% endif %}

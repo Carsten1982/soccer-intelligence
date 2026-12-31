@@ -38,7 +38,8 @@ LAND_DE = {"CH": "Schweiz", "DE": "Deutschland", "AT": "Österreich", "LI": "Lie
            "RS": "Serbien", "RO": "Rumänien", "GR": "Griechenland", "TR": "Türkei", "UA": "Ukraine", "CA": "Kanada",
            "AU": "Australien", "IN": "Indien", "BR": "Brasilien", "CN": "China", "JP": "Japan", "SG": "Singapur"}
 UMFANG = 2 * math.pi * 70                                            # Ring der Geräte (Entwurf: r = 70)
-DIAGRAMM = {"links": 18, "rechts": 622, "oben": 30, "unten": 272}    # Verlauf (Entwurf: viewBox 640 × 316)
+DIAGRAMM = {"links": 52, "rechts": 622, "oben": 30, "unten": 272}    # Verlauf (Entwurf: viewBox 640 × 316; links
+#                                                                   seit 0.46 Platz für die y-Achse, Release 28 §10)
 MONATE = {"de": ("Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"),
           "en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")}
 
@@ -146,18 +147,32 @@ def _label(stufe: str, key: str, lang: str) -> str:
     return f"{MONATE[lang][int(key[4:6]) - 1]} {key[2:4]}"
 
 
+def achse(hoechster: float) -> tuple[int, int]:
+    """y-Achse (seit 0.46, Release 28 §10, Entscheid E3): bis zum Doppelten des höchsten Werts, runde Schritte (1, 2, 5
+    oder 10 mal eine Zehnerpotenz, höchstens 6 Schritte), nur ganze Besucher. Gibt (Schritt, oberes Ende) zurück;
+    Beispiel: höchster Wert 5 → Schritt 2, Achse bis 10."""
+    roh = 2 * max(1.0, float(hoechster))
+    mag = 10.0 ** math.floor(math.log10(roh / 5))
+    schritt = next(m * mag for m in (1, 2, 5, 10) if roh / (m * mag) <= 6)
+    schritt = max(1, int(round(schritt)))
+    return schritt, schritt * math.ceil(roh / schritt)
+
+
 def verlauf(v: dict | None, lang: str) -> dict | None:
-    """SVG-Koordinaten des Verlaufs wie im Entwurf (Fläche, Linie, Endpunkt, höchstens 5 Beschriftungen)."""
+    """SVG-Koordinaten des Verlaufs wie im Entwurf (Fläche, Linie, Endpunkt, höchstens 5 Beschriftungen, y-Achse)."""
     punkte = (v or {}).get("punkte") or []
     if not punkte or not any(w for _, w in punkte):
         return None
     stufe = v.get("stufe", "date")
     d = DIAGRAMM
-    hoch = max(w for _, w in punkte) * 1.08
+    schritt, hoch = achse(max(w for _, w in punkte))
+    py = lambda w: d["unten"] - (d["unten"] - d["oben"]) * (w / hoch)    # noqa: E731
+    gitter = [{"y": f"{py(k * schritt):.1f}", "ty": f"{py(k * schritt) + 4.5:.1f}", "text": _zahl(k * schritt, lang)}
+              for k in range(hoch // schritt + 1)]
     n = len(punkte)
     xs = [d["links"] + (i * (d["rechts"] - d["links"]) / (n - 1) if n > 1 else (d["rechts"] - d["links"]) / 2)
           for i in range(n)]
-    ys = [d["unten"] - (d["unten"] - d["oben"]) * (w / hoch) for _, w in punkte]
+    ys = [py(w) for _, w in punkte]
     linie = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
     flaeche = (f"M{xs[0]:.1f},{d['unten']} L" + " L".join(f"{x:.1f} {y:.1f}" for x, y in zip(xs, ys))
                + f" L{xs[-1]:.1f},{d['unten']} Z")
@@ -165,7 +180,7 @@ def verlauf(v: dict | None, lang: str) -> dict | None:
     idx = sorted({round(i * (n - 1) / (k - 1)) for i in range(k)}) if k > 1 else [0]
     return {"linie": linie, "flaeche": flaeche, "x": f"{xs[-1]:.1f}", "y": f"{ys[-1]:.1f}",
             "labels": [{"x": f"{xs[i]:.1f}", "text": _label(stufe, punkte[i][0], lang)} for i in idx],
-            "stufe": stufe, "einzeln": n == 1}
+            "stufe": stufe, "einzeln": n == 1, "gitter": gitter}
 
 
 # --- Ring der Geräte ------------------------------------------------------------------------------------------------
@@ -281,6 +296,7 @@ def ansicht(import_dir: Path, lang: str, zr: str, jetzt_text, heute: date | None
         stufe = {"date": "d", "isoYearIsoWeek": "w", "yearMonth": "m"}[vl["stufe"]]
         punkte = z["verlauf"]["punkte"]
         vl["notiz"] = tx("p1n" if stufe == "d" else f"p1n_{stufe}")
+        vl["achse"] = tx(f"p1alt_{stufe}")              # Titel der y-Achse: Besucher pro Tag / Woche / Monat
         vl["alt"] = tx("p1alt", einheit=tx(f"p1alt_{stufe}"), von=_label(vl["stufe"], punkte[0][0], lang),
                        bis=_label(vl["stufe"], punkte[-1][0], lang))
     m["verlauf"] = vl

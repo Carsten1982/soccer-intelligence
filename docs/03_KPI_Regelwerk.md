@@ -699,6 +699,54 @@ Abgeschlossen ist eine Saison, wenn alle Spiele gespielt sind (Teams × (Teams �
 
 Bis Version 0.10.1 (Wunsch Carsten 09.11.2026): alle abgeschlossenen (2021/22–2025/26), letzte 4, 3, 2 Saisons, letzte Saison, aktuelle Saison.
 
+### 11.6 Prognose-Controlling (Showcase; seit Version 0.46)
+
+Vergleicht, wie oft die Voraussagen der **laufenden Saison** eintreffen, mit den **Vorjahren**, je Liga, KPI und Richtung.
+Entscheide Carsten 30./31.12.2026; Testfälle `docs/tests/test_prognose_controlling.md` (bestätigt 31.12.2026);
+  Umsetzung `app/core/prognose.py`. Darstellung: Showcase-Seite
+„Prognose-Controlling“ (Release_28 des Design-Chats). Ändert nie Schwellen oder Signalqualität.
+
+- **Zeile:** jede Kombination Liga × KPI 02–09 × Richtung. **Kein Signal:** Die Kombination hat in `schwellen.toml`
+  keine Schwelle; dort gibt es keine Voraussagen und keinen Status.
+- **Voraussage:** ein Spiel der laufenden Saison, dessen gerundete Abweichung über der gültigen Schwelle liegt
+  (2.2; Signalqualität stark, mittel oder gering). Berechnet wie in der Sensitivitätsanalyse (11.2: Stichtag =
+  Spieldatum, ohne vorläufige Werte, nur abgeschlossene Spieltage); das ist dieselbe Einstufung, die die Website vor dem
+  Spiel zeigt. Gezählt werden nur Voraussagen mit bekanntem Ergebnis.
+- **Eingetroffen:** Regel 11.1, unverändert (= „Bestätigt“ auf der Website).
+- **Trefferquote** = eingetroffen ÷ Voraussagen × 100.
+- **Vorjahre:** die Saisons der Herleitung in `schwellen.toml` (`[grundlage] saisons`, heute 2019/20–2025/26), mit den
+  **heutigen** Schwellen gerechnet (Entscheid E2-Variante a, 30.12.2026).
+  - **Durchschnitt der Vorjahre (Ø):** alle eingetroffenen ÷ alle Voraussagen dieser Saisons zusammen (gepoolt,
+    Entscheid E2, 31.12.2026); entspricht der Trefferquote der Sensitivitätsanalyse mit denselben Saisons.
+  - **Schwächstes / bestes Vorjahr:** tiefste bzw. höchste Trefferquote einer einzelnen Saison. **R1** (bestätigt 31.12.2026):
+    Es zählen nur Saisons mit mindestens 20 Voraussagen; gibt es keine, gilt dieser Teil der Regel als erfüllt
+    (dann entscheiden nur Abweichung und Spanne).
+- **Spanne:** Wilson-Intervall 95 % der Trefferquote der laufenden Saison (wie 11.3, `wilson`).
+- **Rundung:** Trefferquoten, Ø, Spanne kaufmännisch auf zwei Nachkommastellen; **Abweichung** = gerundete
+  Trefferquote − gerundeter Ø, in Pp. Alle Vergleiche mit den gerundeten Werten.
+- **Status** (die erste zutreffende Regel gilt):
+
+| Reihenfolge | Status | Regel |
+|---|---|---|
+| 1 | kein Signal | keine Schwelle (siehe oben) |
+| 2 | zu wenige Daten | unter **20** Voraussagen (Entscheid 30.12.2026) |
+| 3 | Handlungsbedarf | Trefferquote **unter** dem schwächsten Vorjahr **und** Abweichung ≤ −5,00 Pp. **und** rechter Rand der Spanne **unter** Ø |
+| 4 | beobachten | Trefferquote unter dem schwächsten Vorjahr **und** Abweichung ≤ −5,00 Pp. |
+| 5 | über den Vorjahren | Trefferquote **über** dem besten Vorjahr **und** Abweichung ≥ +5,00 Pp. (Entscheid E1, 31.12.2026: spiegelbildlich zu „beobachten“) |
+| 6 | im Rahmen | alles übrige |
+
+- **Warnhinweis:** Liga mit weniger als **12** abgeschlossenen Spieltagen der laufenden Saison (Entscheid 30.12.2026).
+- **Gesamt und je Signalstufe:** gepoolt über alle Zeilen mit Signal bzw. alle Zeilen einer Stufe (laufende Saison
+  und Vorjahre getrennt).
+- **Verlauf:** kumulierte Trefferquote der Zeile nach jedem abgeschlossenen Spieltag der laufenden Saison; wird bei
+  jeder Berechnung neu gerechnet, nichts gespeichert.
+- **Empfehlungen** (regelbasiert, Entscheid E4, 31.12.2026; keine Texte von einer KI). **R2** (bestätigt 31.12.2026): bei
+  „Handlungsbedarf“ wird die Sensitivitätsanalyse für diese Zeile mit Vorjahren **plus** laufender Saison gerechnet
+  (Schwellenvorschlag 11.3): andere Schwelle → „Schwelle prüfen: … schlägt x % statt y % vor“; keine Schwelle mehr →
+  „Signal prüfen: … erfüllt die Bedingungen für ein Signal nicht mehr“; gleiche Schwelle → „Signalstufe prüfen: trifft
+  deutlich seltener als in allen Vorjahren“. Bei „beobachten“: „Im Auge behalten; bei der Neuberechnung im Sommer
+  besonders prüfen.“ Positive Status werden nur ausgewiesen.
+
 ### 11.5 Änderungen an den Definitionen
 
 Werden Anomalien später neu definiert, wird das hier mit Datum festgehalten und im Bereich „Definitionen und Änderungen“ des Tabs angezeigt (`app/core/simulation.py`, `DEFINITION_CHANGES`).
@@ -710,3 +758,4 @@ Werden Anomalien später neu definiert, wird das hier mit Datum festgehalten und
 | 11.11.2026 | Sensitivitätsanalyse: vier Schwellen, Ø pro Spieltag, Spieltagsabdeckung, Grundquote aller Spiele, Wilson/Newcombe-Spanne, Empfehlung in sechs Stufen; Urteil vorher/nachher entfällt (Version 0.12) |
 | 14.11.2026 | Neue gültige Schwellen (2.2), mit der Sensitivitätsanalyse festgelegt; Ergebnisqualität auch für die starke Schwelle, vier Zeilen je KPI; Definition „eingetroffen“ unverändert (Version 0.13) |
 | 18.11.2026 | Auffälligkeit und Prognosewert statt leicht/stark (2.2, 2.6): eine Schwelle je Liga, KPI und Richtung; Empfehlung „Funktioniert“ mit linkem Rand > +2 Pp.; Stabilität und Prognosewert; Schwellenvorschlag; Erklärfeld neu, Änderungshistorie nur noch hier; Definition „eingetroffen“ unverändert (Version 0.19, Freigabe Carsten) |
+| 31.12.2026 | Prognose-Controlling (11.6): laufende Saison gegen die Vorjahre, R1 und R2 bestätigt; Definition „eingetroffen“ unverändert (Version 0.46) |
