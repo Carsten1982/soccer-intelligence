@@ -156,7 +156,7 @@ def test_b_kacheln_und_fuss(dienst):
     ("start.c2", "Experience Soccer Intelligence live. Visit the website and see for yourself."),
     ("start.c3", "AI-powered monitoring, quality checks and automated processes at work."),
     ("start.lapLabel", "Example view of the platform on a tablet: Bundesliga, matchday 24, VfB Stuttgart v Bayern Munich, corners +38.81%, signal quality: High"),
-    ("projekt.p_big", "Analyse matches. Identify standout statistics. Assess possible match developments."),
+    ("projekt.p_big", "Analyse matches. Identify standout statistics. Forecast possible match developments."),   # 0.47 (Release_29)
     ("projekt.k_sub", "A complete platform, built with Claude Code."),
     ("projekt.r_sub", "From an idea to a working product."),
     ("projekt.ana_s", "(Standout statistics & interpretation)"),

@@ -4,7 +4,8 @@ Der Import-Dienst prüft jede Minute (betrieb_pruefen), ob neu zu rechnen ist: w
 Ligen geändert haben oder der Aufbau der Datei (core/prognose.FASSUNG) neu ist. Dann startet er einen eigenen Prozess
 (python -m betrieb.prognose), damit der Dienst nicht wartet und die Spiele nicht dauerhaft im Speicher hält. Ergebnis:
 /import/prognose.json (nur Zahlen, keine Texte); die Website liest nur diese Datei. Scheitert die Rechnung, bleibt der
-letzte Stand stehen (mit Fehler und Zeit des Versuchs); neuer Versuch frühestens nach einer Stunde.
+letzte Stand stehen (mit Fehler und Zeit des Versuchs); neuer Versuch frühestens nach einer Stunde. Seit 0.47 gilt das
+auch, wenn der Prozess hart beendet wird (z. B. Speicher voll): Dann schreibt starten() den Fehler selbst.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ from . import alarme
 
 DATEI = "prognose.json"
 NEUER_VERSUCH = timedelta(hours=1)
-_PROZESS: dict = {"p": None}
+_PROZESS: dict = {"p": None, "start": None}      # laufender Prozess; Schlüssel und Zeit seines Starts
 
 
 def schluessel() -> list:
@@ -88,15 +89,35 @@ def starten(base: Path, jetzt: datetime, popen=None, env=None) -> bool:
     if (env.get("SI_PROGNOSE") or "1").strip() == "0":
         return False
     p = _PROZESS["p"]
-    if p is not None and p.poll() is None:            # läuft noch; poll() holt einen beendeten Prozess ab
-        return False
+    if p is not None:
+        code = p.poll()                               # poll() holt einen beendeten Prozess ab
+        if code is None:                              # läuft noch
+            return False
+        if code != 0:
+            abbruch_merken(base, _PROZESS.get("start"), code)
     _PROZESS["p"] = None
     if not faellig(base, jetzt):
         return False
+    _PROZESS["start"] = (schluessel(), jetzt.replace(microsecond=0).isoformat())
     _PROZESS["p"] = (popen or subprocess.Popen)(
         [sys.executable, "-m", "betrieb.prognose"], cwd=str(Path(__file__).resolve().parents[1]),
         env={**os.environ, "SI_IMPORT_DIR": str(base)})
     return True
+
+
+def abbruch_merken(base: Path, start: tuple | None, code: int) -> None:
+    """Seit 0.47 (Code-Prüfung Paket 2, Befund 7): Endete die Rechnung ohne Erfolg und ohne eigenen Fehlereintrag
+    (hart beendet, z. B. vom Kernel bei vollem Speicher), den Fehler hier festhalten – mit der Startzeit. Sonst wäre
+    die Rechnung weiter fällig und startete jede Minute neu."""
+    if not start:
+        return
+    s, zeit = start
+    alt = laden(base)
+    f = alt.get("fehler") or {}
+    if f.get("schluessel") == s and str(f.get("zeit") or "") >= zeit:     # rechnen() hat den Fehler schon geschrieben
+        return
+    alt["fehler"] = {"zeit": zeit, "schluessel": s, "meldung": f"Prozess beendet (Code {code})"}
+    alarme.speichern(Path(base) / DATEI, alt)
 
 
 def main() -> int:

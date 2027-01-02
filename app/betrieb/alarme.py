@@ -4,9 +4,11 @@ Eine Prüfung liefert die gerade zutreffenden Befunde (Schlüssel, Stufe, Titel,
 dem gespeicherten Zustand und entscheidet, ob eine Mail geht:
 - neuer Alarm → Mail; tritt dieselbe Alarmart innerhalb einer Stunde nach ihrer letzten Mail neu auf, wartet die
   Meldung, bis die Stunde um ist (höchstens eine Mail pro Stunde je Alarmart, M5);
-- Stufe steigt (Warnung → Kritisch) → sofort Mail;
+- Stufe steigt (Warnung → Kritisch) → sofort Mail; scheitert sie, wird sie nachgeholt (seit 0.47: „gemeldet“ hält die
+  Stufe der letzten gesendeten Mail);
 - besteht er weiter → Erinnerung alle 24 Stunden;
-- behoben → Mail „BEHOBEN“;
+- behoben → Mail „BEHOBEN“; scheitert sie, wird sie bei den nächsten Prüfungen nachgeholt (seit 0.47, Liste
+  „entwarnungen“, höchstens 7 Tage; kommt der Alarm vorher wieder, entfällt sie);
 - höchstens 3 Mails je Alarm, egal was sonst passiert (F5, Carsten 20.11.2026).
 Der Zustand liegt in einer JSON-Datei (Container: /import/alarme.json, Prüfskript: /import/ueberwachung.json); der
 Verlauf (letzte 200 Alarme) dient Dashboard und Statusmail.
@@ -29,6 +31,7 @@ RANG = {"warnung": 1, "kritisch": 2}
 STUFE_TEXT = {"warnung": "WARNUNG", "kritisch": "KRITISCH"}
 VERLAUF_MAX = 200
 VERSAND_PAUSE = timedelta(minutes=15)    # nach einem gescheiterten Versand erst wieder nach 15 Minuten
+ENTWARNUNG_MAX = timedelta(days=7)       # so lange wird eine gescheiterte Entwarnung nachgeholt (seit 0.47)
 DASHBOARD = "https://soccer-intelligence.com/dashboard/ (Reiter Datenimport/API)"
 
 
@@ -64,7 +67,7 @@ def _text(art: str, a: dict, b: Befund | None, now: datetime) -> tuple[str, str]
     nr = a["mails"] + 1
     seit = _zeit(a["seit"])
     if art == "behoben":
-        dauer = now - seit
+        dauer = (_zeit(a.get("bis")) or now) - seit                 # seit 0.47: nachgeholte Entwarnung mit echter Dauer
         std, rest = divmod(int(dauer.total_seconds()) // 60, 60)
         betreff = f"BEHOBEN: {a['titel']}"
         text = (f"{a['titel']} ist behoben.\n\nBestand seit {seit:%d.%m.%Y %H:%M} ({std} h {rest} min), "
@@ -88,10 +91,13 @@ def verarbeiten(pfad: Path, befunde: list[Befund], now: datetime, senden, protok
     verlauf: list = zustand.setdefault("verlauf", [])
     aktionen = []
 
-    def mail(art: str, key: str, a: dict, b: Befund | None) -> None:
+    offen: dict = zustand.setdefault("entwarnungen", {})
+
+    def mail(art: str, key: str, a: dict, b: Befund | None) -> bool:
+        """Mail senden; True, wenn sie gesendet ist (False auch in der Pause nach einem gescheiterten Versand)."""
         v = zustand.get("versand") or {}
         if v and not v.get("ok") and now - _zeit(v["zeit"]) < VERSAND_PAUSE:    # Versand gestört: nicht jede Minute
-            return
+            return False
         betreff, text = _text(art, a, b, now)
         ok, meldung = senden(betreff, text)
         eintrag = {"zeit": now.isoformat(), "art": "alarm_mail", "alarm": key, "anlass": art, "ok": ok,
@@ -104,8 +110,18 @@ def verarbeiten(pfad: Path, befunde: list[Befund], now: datetime, senden, protok
             a["mails"] += 1
             a["letzte_mail"] = now.isoformat()
             letzte[key] = now.isoformat()
+            if b is not None:
+                a["gemeldet"] = b.stufe
+        return bool(ok)
 
     jetzt = {b.schluessel: b for b in befunde}
+    # Seit 0.47 (Code-Prüfung Paket 2, Befund 5): gescheiterte Entwarnungen nachholen, ausser der Alarm ist wieder da
+    for key in list(offen):
+        a = offen[key]
+        if key in jetzt or now - (_zeit(a.get("bis")) or now) >= ENTWARNUNG_MAX or a["mails"] >= MAX_MAILS:
+            del offen[key]
+        elif mail("behoben", key, a, None):
+            del offen[key]
     for key, b in jetzt.items():
         a = aktiv.get(key)
         if a is None:
@@ -117,7 +133,10 @@ def verarbeiten(pfad: Path, befunde: list[Befund], now: datetime, senden, protok
             if frueher is None or now - frueher >= DROSSEL:
                 mail("neu", key, a, b)
             continue
-        hoeher = RANG[b.stufe] > RANG[a["stufe"]]
+        # Seit 0.47 (Befund 4): auch gegen die zuletzt gemeldete Stufe vergleichen – so wird eine gescheiterte Mail
+        # „Stufe gestiegen“ nachgeholt (vorher stand die neue Stufe schon im Zustand, und es kam nur die Erinnerung).
+        gemeldet = a.get("gemeldet") or a["stufe"]
+        hoeher = RANG[b.stufe] > min(RANG[a["stufe"]], RANG[gemeldet])
         a.update(titel=b.titel, stufe=b.stufe, text=b.text)
         if RANG[b.stufe] > RANG[a["hoechste"]]:
             a["hoechste"] = b.stufe
@@ -134,8 +153,9 @@ def verarbeiten(pfad: Path, befunde: list[Befund], now: datetime, senden, protok
             mail("erinnerung", key, a, b)
     for key in [k for k in aktiv if k not in jetzt]:
         a = aktiv.pop(key)
-        if 0 < a["mails"] < MAX_MAILS:
-            mail("behoben", key, a, None)
+        a["bis"] = now.isoformat()
+        if 0 < a["mails"] < MAX_MAILS and not mail("behoben", key, a, None):
+            offen[key] = a                                            # nachholen (seit 0.47)
         verlauf.append({"alarm": key, "titel": a["titel"], "stufe": a["hoechste"], "seit": a["seit"],
                         "bis": now.isoformat(), "mails": a["mails"]})
         if protokoll:

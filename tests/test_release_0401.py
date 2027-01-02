@@ -171,4 +171,6 @@ def test_f3_sitemap_bleibt_im_speicher(monkeypatch):
 def test_f3_sitemap_haelt_seiten_nicht_auf():
     """Eigener Speicher mit eigener Sperre: Die Rechnung der Sitemap blockiert keine Seite."""
     assert vorschau.SITEMAPS is not vorschau.SEITEN
-    assert vorschau.SITEMAPS._rechnen is not vorschau.SEITEN._rechnen
+    # seit 0.47 Sperre je Seite und eigene Plätze je Speicher (Befund 9, tests/test_release_047.py)
+    assert vorschau.SITEMAPS._sperre is not vorschau.SEITEN._sperre
+    assert vorschau.SITEMAPS._plaetze is not vorschau.SEITEN._plaetze

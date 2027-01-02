@@ -64,6 +64,9 @@ if [ "$(git rev-parse HEAD)" = "$(git rev-parse "$ZIEL")" ]; then
     ok "Stand $VORHER ist schon geholt, aber noch nicht fertig eingespielt (letzter Lauf abgebrochen)."
     info "Es geht mit den Tests und dem Neubau weiter (Schritte 4 bis 6)."
   else
+    # Seit 0.47 (Code-Prüfung Paket 2, Befund 6): Marke eines verworfenen Stands (abgebrochen, dann Rückweg) entfernen –
+    # sonst verschiebt die Server-Überwachung den Neustart am Dienstag bis zum nächsten Release.
+    if [ -f "$OFFEN" ]; then rm -f "$OFFEN"; info "Alte Marke eines abgebrochenen Laufs entfernt ($OFFEN)."; fi
     ok "Nichts Neues auf GitHub. Der Server ist schon auf dem Stand $VORHER."
     exit 0
   fi
@@ -73,8 +76,9 @@ else
   git log --oneline "HEAD..$ZIEL" | sed 's/^/     /'
   git diff --stat "HEAD" "$ZIEL" | sed 's/^/   /'
   # Seit 0.45 (Sicherheitsprüfung, S3): Dateien, die den Server selbst steuern (Container-Aufbau, Skripte, die als root
-  # laufen, Pakete, GitHub-Abläufe), nur nach ausdrücklicher Bestätigung übernehmen.
-  STEUERUNG=$(git diff --name-only "HEAD" "$ZIEL" | grep -E '^(docker-compose\.yml|Dockerfile|tools/|requirements[^/]*\.txt|\.github/)' || true)
+  # laufen, Pakete, GitHub-Abläufe), nur nach ausdrücklicher Bestätigung übernehmen. Seit 0.47 (Befund 2) auch die
+  # Module aus app/betrieb/, die tools/ueberwachen.py als root auf dem Server lädt (Alarme, Mail).
+  STEUERUNG=$(git diff --name-only "HEAD" "$ZIEL" | grep -E '^(docker-compose\.yml|Dockerfile|tools/|requirements[^/]*\.txt|\.github/|app/betrieb/(__init__|alarme|mail)\.py$)' || true)
   if [ -n "$STEUERUNG" ]; then
     info "ACHTUNG: Dieser Stand ändert Dateien, die den Server steuern (laufen als root oder bauen die Container):"
     printf '%s\n' "$STEUERUNG" | sed 's/^/     /'

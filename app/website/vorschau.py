@@ -16,9 +16,14 @@ import mimetypes
 import sys
 import threading
 import traceback
+from collections import OrderedDict
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, quote, urlsplit
+
+from core import settings
+from core.files import file_key
 
 from . import adressen as AD
 from . import einstellungen as W
@@ -132,29 +137,55 @@ def _wurzel(name: str) -> Antwort:
 
 class Seitenspeicher:
     """Fertige Seiten (nur Status 200) für kurze Zeit. Bei gleichzeitigen Aufrufen derselben neuen Seite rechnet nur
-    einer; die anderen warten kurz und bekommen dasselbe Ergebnis (auf 1 vCPU schneller als parallel zu rechnen)."""
+    einer; die anderen warten kurz und bekommen dasselbe Ergebnis.
+
+    Seit 0.47 (Code-Prüfung Paket 2, Befund 9): eine Sperre je Schlüssel statt einer für alle Seiten – eine langsame
+    Seite hält keine anderen mehr auf (höchstens GLEICHZEITIG Rechnungen zugleich). Ist der Speicher voll, fallen die am längsten nicht genutzten Seiten weg
+    (vorher wurde er ganz geleert, auch die oft besuchten Seiten)."""
     MAX_EINTRAEGE = 500                                  # rund 10 MB bei ≈ 20 KB je Seite
+    GLEICHZEITIG = 4                                     # höchstens so viele Rechnungen zugleich (1 vCPU, Speicher)
 
     def __init__(self) -> None:
-        self._seiten: dict = {}
-        self._rechnen = threading.Lock()
+        self._seiten: OrderedDict = OrderedDict()
+        self._plaetze = threading.BoundedSemaphore(self.GLEICHZEITIG)
+        self._sperre = threading.Lock()                  # schützt die beiden Wörterbücher (nur kurz gehalten)
+        self._rechnend: dict = {}                        # Schlüssel → Sperre der laufenden Rechnung
 
     def holen(self, schluessel, rechnen) -> Antwort:
-        a = self._seiten.get(schluessel)
-        if a is not None:
-            return a
-        with self._rechnen:
+        with self._sperre:
             a = self._seiten.get(schluessel)
-            if a is None:
-                a = rechnen()
-                if a.status == 200:
-                    if len(self._seiten) >= self.MAX_EINTRAEGE:
-                        self._seiten.clear()
-                    self._seiten[schluessel] = a
+            if a is not None:
+                self._seiten.move_to_end(schluessel)
+                return a
+            sperre = self._rechnend.setdefault(schluessel, threading.Lock())
+        with sperre:
+            with self._sperre:
+                a = self._seiten.get(schluessel)
+            if a is not None:                            # ein anderer Aufruf hat die Seite inzwischen gerechnet
+                return a
+            try:
+                with self._plaetze:
+                    a = rechnen()
+            except BaseException:
+                self._fertig(schluessel, sperre, None)
+                raise
+            self._fertig(schluessel, sperre, a)
             return a
 
+    def _fertig(self, schluessel, sperre, a: Antwort | None) -> None:
+        """Ergebnis ablegen (nur Status 200) und die Sperre der Rechnung freigeben – in einem Schritt, damit ein neuer
+        Aufruf entweder die fertige Seite findet oder selbst rechnet, nie dazwischen."""
+        with self._sperre:
+            if a is not None and a.status == 200:
+                self._seiten[schluessel] = a
+                while len(self._seiten) > self.MAX_EINTRAEGE:
+                    self._seiten.popitem(last=False)
+            if self._rechnend.get(schluessel) is sperre:
+                del self._rechnend[schluessel]
+
     def leeren(self) -> None:
-        self._seiten.clear()
+        with self._sperre:
+            self._seiten.clear()
 
 
 SEITEN = Seitenspeicher()
@@ -219,9 +250,13 @@ def beantworten(pfad: str, query: str, daten: Daten = DATEN, cookies: str | None
 
     datei = MT.download_sprache(rest)                       # Excel-Datei der Methodik (seit 0.21)
     if datei:
-        return Antwort(200, MT.excel(datei), MT.XLSX, **{
-            "Cache-Control": "no-store" if W.VORSCHAU else "public, max-age=86400",
-            "Content-Disposition": f'attachment; filename="{MT.DATEI[datei]}"'})
+        # Seit 0.47 (Code-Prüfung Paket 2, Befund 3): einmal je Sprache und Stand der Schwellendatei erzeugen und im
+        # Seitenspeicher halten; vorher baute jeder Aufruf die Datei neu (rechenintensiv, ohne Bremse).
+        def excel() -> Antwort:
+            return Antwort(200, MT.excel(datei), MT.XLSX, **{
+                "Cache-Control": "no-store" if W.VORSCHAU else "public, max-age=86400",
+                "Content-Disposition": f'attachment; filename="{MT.DATEI[datei]}"'})
+        return SEITEN.holen(("methodik-excel", datei, file_key(settings.THRESHOLDS_FILE), W.VORSCHAU), excel)
 
     sc = SC.erkennen(rest)                                   # Showcase (seit 0.30): nie im Index, nie zwischen Nutzern
     if sc:                                                   # unterschiedlich; höchstens 1 Minute alt
@@ -229,6 +264,9 @@ def beantworten(pfad: str, query: str, daten: Daten = DATEN, cookies: str | None
         zr = ((werte.get("zeitraum") or [""])[0] or "") if seite == "besucher" else ""   # seit 0.33: 30 / 90 / 365
         zr = zr if zr in ("30", "90", "365") else ""
         seo_p = SA.parameter(werte) if seite == "seo" else None   # seit 0.42: nur geprüfte Werte (Bereich, Filter, …)
+        if seo_p is not None:                                # seit 0.47: nur Adressen und Seiten, die es im Bericht gibt
+            from importer.einstellungen import IMPORT_DIR
+            seo_p = SA.eingrenzen(seo_p, Path(getattr(daten, "import_dir", None) or IMPORT_DIR))
         if seite == "prognose":                              # seit 0.46: Liga und Zeile (nur geprüfte Werte)
             from . import prognose as PC
             seo_p = PC.parameter(werte)

@@ -105,12 +105,16 @@ der Mailversand noch nicht eingerichtet, sagt das Skript das und schickt nichts.
 ### 3.3 Häufigkeit und „Behoben“ (M5)
 
 - Je Alarmart (z. B. „Festplatte“, „Container soccer-vorschau“) **höchstens eine Mail pro Stunde**.
-- Steigt die Stufe (Warnung → Kritisch), geht sofort eine Mail, auch innerhalb der Stunde.
+- Steigt die Stufe (Warnung → Kritisch), geht sofort eine Mail, auch innerhalb der Stunde. Scheitert sie, wird sie
+  nachgeholt (seit 0.47; vorher kam erst die Erinnerung nach 24 Stunden).
 - **Erinnerung** alle 24 Stunden, solange ein Alarm besteht.
 - **Höchstens 3 Mails je Alarm, egal was sonst passiert** (F5, Carsten 20.11.2026): Meldung, höhere Stufe,
   Erinnerung und „Behoben“ zählen zusammen. Danach steht der Alarm nur noch im Dashboard und in der Statusmail.
   Endet ein Alarm und tritt später neu auf, ist das ein neuer Alarm.
-- Ist das Problem behoben, eine Mail **„BEHOBEN: …“** mit Dauer (sofern die 3 Mails nicht aufgebraucht sind).
+- Ist das Problem behoben, eine Mail **„BEHOBEN: …“** mit Dauer (sofern die 3 Mails nicht aufgebraucht sind). Scheitert
+  sie, wird sie bei den nächsten Prüfungen nachgeholt, höchstens 7 Tage lang; kommt der Alarm vorher wieder, entfällt sie
+  (seit 0.47; vorher ging die Entwarnung verloren).
+- Nach einem gescheiterten Versand wartet jede weitere Alarm-Mail 15 Minuten (nicht jede Minute ein neuer Versuch).
 - Alle Alarme und Mails stehen im Ereignisprotokoll (`import/ereignisse.jsonl`) und im Reiter Datenimport/API
   (Block „Alarme“: offene Alarme, letzte 14 Tage).
 
@@ -160,7 +164,8 @@ schreibt der Import-Dienst `import/prognose.json` (`betrieb/prognose.py`). Die W
   Signal“, Summen, Stufen, Zeit der Berechnung und Datenstand je Liga. Keine Texte, keine Namen von Dateien oder Servern.
 - **Fehler:** Die Datei behält den letzten Stand; dazu `fehler` mit Zeit und Art des Fehlers (ohne Text). Die Seite zeigt
   dann den letzten Stand mit dem Hinweis „Die letzte Berechnung … ist fehlgeschlagen“. Neuer Versuch frühestens nach
-  einer Stunde (oder sofort bei neuem Dateistand). **Kein Alarm-Mail** (Showcase, wie der SEO-Agent); Fehlerausgabe im
+  einer Stunde (oder sofort bei neuem Dateistand). Seit 0.47 auch, wenn der Prozess hart beendet wird (z. B. Speicher
+  voll) und selbst keinen Fehler schreiben kann: Dann trägt der Dienst den Fehler mit der Startzeit ein. **Kein Alarm-Mail** (Showcase, wie der SEO-Agent); Fehlerausgabe im
   Protokoll von `soccer-import`. Eine Datenbank mit Fehlern der Datenprüfung wird nicht ausgewertet.
 - **Abschalten:** `SI_PROGNOSE=0` (Tests setzen das immer, wie `SI_SEO_AGENT=0`).
 

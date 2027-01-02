@@ -135,7 +135,8 @@ def ansicht(import_dir: Path, lang: str, p: dict, basis: str, jetzt_text) -> dic
     m: dict = {"daten": True, "pill": tx("pill", zeit=jetzt_text(d["zeit"])) if d.get("zeit") else tx("pill_leer"),
                "stand": tx("stand", saison=saison_kurz(d["saison"]), datum=_datum(bis_alle, lang)),
                "fehler": tx("fehler", zeit=jetzt_text(d["fehler"]["zeit"])) if (d.get("fehler") or {}).get("zeit") else None,
-               "legende": _legende(tx), "w4t": tx("w4t", von=von, bis=bis)}
+               "legende": _legende(tx), "w4t": tx("w4t", von=von, bis=bis),
+               "dsub": tx("dSub", saison=saison_kurz(d["saison"]))}     # seit 0.47: laufende Saison aus den Daten
     ligen_text = tx("ligen_alle", n=ZAHLWORT[lang].get(len(ligen), len(ligen)))
 
     # Kacheln

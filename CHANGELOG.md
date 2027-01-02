@@ -5,6 +5,19 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 02.01.2027 – Version 0.47: Code-Prüfung Paket 2, Release 29
+
+- **Carsten** · Code-Prüfung Paket 2 (Website, Betrieb, Werkzeuge) aus Sicht eines externen Experten beauftragt; Befunde 1–9 zur Behebung freigegeben, zusammen mit dem Paket „Release_29_Textaenderungen“ des Design-Chats (Antwort auf die Umsetzung von 0.46) und einer neuen Zählung der Codezeilen.
+- **Claude** · Befunde 1–9 behoben, je mit Test (`tests/test_release_047.py`): SEO-Seite nur mit Adressen und Seitenzahlen aus dem Bericht (`website/seoagent.py` `eingrenzen`), Rückfrage in `einspielen.sh` auch für `app/betrieb/__init__.py`, `alarme.py`, `mail.py`, Excel der Methodik im Seitenspeicher, Alarm-Mail bei höherer Stufe und Entwarnung werden nachgeholt (Entwarnung höchstens 7 Tage, Dauer bis zur Behebung), Marke `backup/EINSPIELEN_OFFEN` nach `zurueck.sh` und veraltet entfernt, harter Abbruch des Prognose-Controllings als Fehler mit neuem Versuch nach einer Stunde, GA4-Abruf als eigener Prozess (`betrieb.besucher starten`, `SI_BESUCHER=0` in den Tests), Seitenspeicher mit Sperre je Seite, höchstens 4 Rechnungen zugleich und Verdrängung der ältesten Seiten (höchstens 500). Angepasst: `test_release_042.py` S5 (unbekannte Adresse ohne Detailspalte), `test_besucher_033.py`, `test_release_0401.py` F3 (eigene Sperre der Sitemap unter neuem Namen), `test_release_031.py` und `test_showcase_030.py` (neue Texte und Zahlen).
+- **Claude** · Showcase-Texte nach Release_29 B1–B4 (Einleitung Start und Projekt, Produkt, Prognose-Controlling mit der laufenden Saison aus `prognose.json`, Einwilligungssatz) in Deutsch und Englisch; Zurück-Link des Prognose-Controllings „KI-Agenten & Automatisierung“. Übrige Punkte des Pakets waren schon umgesetzt. Nicht übernommen, bis Carsten entscheidet: Karte 04 «vorerst In Entwicklung» (bleibt „Im Betrieb“ nach Entscheid 31.12.2026), «Voraussagen» statt «Prognosen» (B5.1), neuer Wortlaut zur Zustimmung (B5.2).
+- **Claude** · Codezeilen neu gezählt (02.01.2027, Regeln wie 01.12.2026, jetzt genau beschrieben in `01`, Abschnitt 8.1): Backend 13’925 (vorher 9’771), Frontend 7’678 (vorher 5’938); Testfälle „> 1’200“ (1’242 gesammelt, vorher „> 950“).
+
+## 31.12.2026 – Version 0.46 eingespielt
+
+- **Carsten** · Eingespielt `bf8f331`: Tests bestanden; Container, Testmails, GA4 und alle Zugänge des SEO-Agenten in Ordnung; Browser-Prüfung bestätigt. Server und GitHub gleich. Prognose-Controlling auf dem Server berechnet (13:35, Saison 2026/27, 23 Zeilen, kein Fehler).
+- **Carsten** · Entscheid: Karte 04 „Prognose-Controlling“ und die Projekt-Kachel bleiben „Im Betrieb“ (Entwurf: „In Entwicklung“). Ergebnisqualität der laufenden Saison zufriedenstellend (8 von 9 bewerteten Kennzahlen im Rahmen oder darüber, 14 noch mit zu wenigen Daten).
+- **Claude** · Rückmeldung an den Design-Chat erstellt (Antworten auf Briefing Release 28 §11, Abweichungen, geänderte und neue Texte, Fragen); Kontrast der neuen Seite mit axe-core geprüft (DE/EN, 1280 und 1680 px, mit und ohne Daten): kein Befund, Status-Chips 5,1–8,6 : 1. Text „Vorjahre“ präzisiert (R1 gilt nur für das schwächste Vorjahr).
+
 ## 31.12.2026 – Version 0.46: Prognose-Controlling und Release 27/28
 
 - **Carsten** · Testfälle des Prognose-Controllings bestätigt, R1 („Es zählen nur Saisons mit mindestens 20 Voraussagen“) und R2 (Vorschläge bei Handlungsbedarf) freigegeben („R1 Vorschlag passt, R2 passt“).

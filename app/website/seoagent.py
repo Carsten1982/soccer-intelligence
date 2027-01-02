@@ -121,6 +121,66 @@ def parameter(werte: dict) -> dict:
     return p
 
 
+# Seit 0.47 (Code-Prüfung Paket 2, Befund 1): bekannte Adressen und Seitenzahlen des aktuellen Berichts, je Dateistand
+# einmal gelesen. Vorher erzeugte jede erfundene Adresse (?url=/x1 …) und jede Seitenzahl bis 10’000 einen eigenen
+# Eintrag im Seitenspeicher und eine eigene Rechnung.
+_GRENZEN: tuple = (None, (frozenset(), {}))
+
+
+def _dateistand(p: Path) -> tuple | None:
+    try:
+        s = p.stat()
+    except OSError:
+        return None
+    return s.st_mtime_ns, s.st_size
+
+
+def _seitenzahl(n: int) -> int:
+    return max(1, -(-n // PRO_SEITE))
+
+
+def grenzen(import_dir: Path) -> tuple[frozenset, dict]:
+    """(bekannte URL-Pfade, höchste Seitenzahl je Liste) aus bericht.json und empfehlungen.json. Die Seitenzahl gilt
+    für die ungefilterte Liste; ein Filter kann sie nur verkleinern (blaettern zeigt dann die letzte Seite)."""
+    global _GRENZEN
+    from seo_agent import einstellungen as SE
+    ordner = SE.ordner(Path(import_dir))
+    stand = (_dateistand(ordner / SE.BERICHT), _dateistand(ordner / "empfehlungen.json"))
+    if _GRENZEN[0] == stand:
+        return _GRENZEN[1]
+    b, e = laden(import_dir)
+    b = b or {}
+    idx = (b.get("indexierung") or {}).get("urls") or []
+    technik = (b.get("technik") or {}).get("probleme") or []
+    onp = [u for u in (b.get("onpage") or {}).get("urls") or [] if u.get("probleme")]
+    messungen = (b.get("performance") or {}).get("messungen") or []
+    suche = b.get("suche") or {}
+    urls = ([u.get("url") for u in idx] + [u.get("url") for u in onp] + [m.get("url") for m in messungen]
+            + [x.get("url") for x in technik] + [r.get("seite") for r in suche.get("seiten") or []])
+    bekannt = frozenset(pfad(u) for u in urls if isinstance(u, str) and u)
+    seiten = {"indexierung": _seitenzahl(len(idx)), "technik": _seitenzahl(len(technik)),
+              "onpage": _seitenzahl(len(onp)),
+              "performance": _seitenzahl(len({m.get("url") for m in messungen if m.get("leistung") is not None})),
+              "empfehlungen": _seitenzahl(len((e or {}).get("liste") or [])),
+              "suche": _seitenzahl(len(suche.get("seiten") or [])),
+              "suche_begriffe": _seitenzahl(len(suche.get("begriffe") or []))}
+    _GRENZEN = (stand, (bekannt, seiten))
+    return _GRENZEN[1]
+
+
+def eingrenzen(p: dict, import_dir: Path) -> dict:
+    """Geprüfte Parameter (parameter) an den aktuellen Bericht anpassen: url nur, wenn die Adresse im Bericht vorkommt;
+    seite/bseite höchstens bis zur letzten Seite der Liste; die Übersicht hat keine Seiten. So gibt es je Datenstand nur
+    endlich viele Ansichten (Schlüssel im Seitenspeicher), egal welche Adressen aufgerufen werden."""
+    bekannt, seiten = grenzen(import_dir)
+    q = dict(p)
+    if q["url"] and q["url"] not in bekannt:
+        q["url"] = ""
+    q["seite"] = str(min(int(q["seite"]), seiten.get(q["bereich"], 1)))
+    q["bseite"] = str(min(int(q["bseite"]), seiten["suche_begriffe"])) if q["bereich"] == "suche" else "1"
+    return q
+
+
 def abfrage(p: dict, **neu) -> str:
     """Link („<basis>?bereich=…“) aus den aktuellen Parametern mit Änderungen; die Adresse der Seite steht in
     p["_basis"] (nur beim Erzeugen der Seite, nie im Schlüssel des Seitenspeichers). Wechselt der

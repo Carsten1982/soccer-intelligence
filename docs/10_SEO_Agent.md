@@ -282,7 +282,9 @@ Minute im Seitenspeicher.
   PageSpeed (falls die Seite gemessen wurde), Google-Suche 28 Tage, Empfehlungen zu dieser Seite.
 - **Ohne JavaScript (A2):** Bereich, Filter, Zeitraum, Seite und Detail sind Links mit Parametern (`bereich`, `filter`,
   `prio`, `status`, `grund`, `zeitraum`, `seite`, `bseite`, `url`). Nur erlaubte Werte zählen; alles andere fällt auf den
-  Standard zurück (auch im Seitenspeicher). Höchstens 50 Zeilen je Liste mit „Zurück/Weiter“ (A18).
+  Standard zurück (auch im Seitenspeicher). Seit 0.47 (Code-Prüfung Paket 2): `url` nur, wenn die Adresse im Bericht
+  vorkommt (sonst ohne Detailspalte), `seite`/`bseite` höchstens bis zur letzten Seite der Liste; so gibt es je
+  Datenstand nur endlich viele Ansichten. Höchstens 50 Zeilen je Liste mit „Zurück/Weiter“ (A18).
 - **Sprache:** Deutsch mit „ß“ (T5; bekannte Wörter aus dem Bericht wie „ausserhalb“ werden umgestellt), Englisch
   britisch. Die genauen Befundsätze des Berichts gibt es nur auf Deutsch; Englisch zeigt dafür die Regeltexte der
   Empfehlungen, Prüfungsnamen und Gründe von Google (Begriffe der Search Console) auf Englisch und bei den Prüfungen
