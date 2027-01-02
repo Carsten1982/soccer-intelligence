@@ -5,6 +5,10 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 02.01.2027 – Entscheid Karte 04
+
+- **Carsten** · Karte 04 „Prognose-Controlling“ und die Projekt-Kachel bleiben „Im Betrieb“ (Release_29 schlug «vorerst In Entwicklung» vor).
+
 ## 02.01.2027 – Version 0.47: Code-Prüfung Paket 2, Release 29
 
 - **Carsten** · Code-Prüfung Paket 2 (Website, Betrieb, Werkzeuge) aus Sicht eines externen Experten beauftragt; Befunde 1–9 zur Behebung freigegeben, zusammen mit dem Paket „Release_29_Textaenderungen“ des Design-Chats (Antwort auf die Umsetzung von 0.46) und einer neuen Zählung der Codezeilen.
