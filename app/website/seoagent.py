@@ -21,6 +21,7 @@ from fractions import Fraction
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
+from core import jsonio
 from seo_agent.pruefungen import dezimal
 
 from .texte import t
@@ -78,11 +79,7 @@ SZ = {"ausserhalb": "außerhalb", "Ausserhalb": "Außerhalb", "gross": "groß", 
       "Grösse": "Größe", "Massnahme": "Maßnahme"}
 
 
-def _json(p: Path):
-    try:
-        return json.loads(Path(p).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
+_json = jsonio.lesen                 # seit 0.48 gemeinsame Lesehilfe (core/jsonio.py, Code-Review A1)
 
 
 def laden(import_dir: Path) -> tuple[dict | None, dict | None]:

@@ -12,10 +12,13 @@
 
 from __future__ import annotations
 
+import threading
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 import openpyxl
+
+from core.files import file_key
 
 from . import einstellungen as E
 
@@ -35,8 +38,42 @@ def spiele(fx_path: Path, tage: set[date]) -> dict[datetime, list[str]]:
     """Anstosszeit -> Partien („Heim – Gast“) geplanter Spiele an diesen Tagen (seit 0.22.1 für „Läufe heute“)."""
     if not fx_path.exists():
         return {}
-    wb = openpyxl.load_workbook(fx_path, read_only=True)
+    je_tag = _geplante_spiele(fx_path)
     out: dict[datetime, list[str]] = {}
+    for tag in sorted(t for t in tage if t in je_tag):
+        for anstoss, partie in je_tag[tag]:
+            out.setdefault(anstoss, []).append(partie)
+    return out
+
+
+# Seit 0.48 (Code-Review 02.01.2027, B1): Der Import-Dienst fragt alle 30 Sekunden nach fälligen Läufen, für heute und
+# gestern. Bis 0.47 öffnete jede Frage die Excel-Datei neu (rund viermal pro Minute). Jetzt wird sie nur gelesen,
+# wenn sich ihr Dateistand ändert (core.files.file_key, wie die übrigen Zwischenspeicher); das Ergebnis ist gleich.
+_GELESEN: dict[str, tuple[tuple, dict]] = {}          # Pfad -> (Dateistand, {Tag: ((Anstoss, Partie), …)})
+_GELESEN_MAX = 4
+_SPERRE = threading.Lock()
+
+
+def _geplante_spiele(fx_path: Path) -> dict:
+    """Alle geplanten Spiele mit Anstosszeit je Tag, einmal je Dateistand gelesen."""
+    stand = file_key(fx_path)
+    with _SPERRE:
+        treffer = _GELESEN.get(str(fx_path))
+        if treffer and treffer[0] == stand:
+            return treffer[1]
+    je_tag = _einlesen(fx_path)
+    with _SPERRE:
+        _GELESEN.pop(str(fx_path), None)
+        while len(_GELESEN) >= _GELESEN_MAX:
+            _GELESEN.pop(next(iter(_GELESEN)))
+        _GELESEN[str(fx_path)] = (stand, je_tag)
+    return je_tag
+
+
+def _einlesen(fx_path: Path) -> dict:
+    """Spielplan lesen: je Tag die geplanten Spiele (ohne Status, mit Uhrzeit) in der Reihenfolge der Datei."""
+    wb = openpyxl.load_workbook(fx_path, read_only=True)
+    out: dict = {}
     try:
         for ws in wb.worksheets:
             rows = ws.iter_rows(values_only=True)
@@ -49,17 +86,18 @@ def spiele(fx_path: Path, tage: set[date]) -> dict[datetime, list[str]]:
             for r in rows:
                 tag, anstoss = r[col["Datum von"]], r[col["Anstoss"]]
                 tag = tag.date() if isinstance(tag, datetime) else tag
-                if tag not in tage or r[col["Status"]] or r[col["Termin"]] == "Zeit offen" or not anstoss:
+                if not isinstance(tag, date) or r[col["Status"]] or r[col["Termin"]] == "Zeit offen" or not anstoss:
                     continue
                 try:
                     hh, mm = (int(x) for x in str(anstoss).split(":")[:2])
+                    beginn = datetime.combine(tag, time(hh, mm))
                 except ValueError:
                     continue
                 partie = f"{r[col['Heimmannschaft']]} – {r[col['Gastmannschaft']]}" if "Heimmannschaft" in col else ""
-                out.setdefault(datetime.combine(tag, time(hh, mm)), []).append(partie)
+                out.setdefault(tag, []).append((beginn, partie))
     finally:
         wb.close()
-    return out
+    return {tag: tuple(liste) for tag, liste in out.items()}
 
 
 def laufzeiten(anstoesse: list[datetime]) -> list[datetime]:

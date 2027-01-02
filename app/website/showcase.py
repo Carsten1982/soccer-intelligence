@@ -21,7 +21,7 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from core import settings
+from core import jsonio, settings
 from core.issues import FEHLER, HINWEIS, WARNUNG
 
 from . import einstellungen as W
@@ -94,11 +94,7 @@ def datum(d: date, lang: str, wochentag: bool = False) -> str:
     return f"{TAGE[lang][d.weekday()]} {text}" if wochentag else text
 
 
-def _json(p: Path):
-    try:
-        return json.loads(Path(p).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
+_json = jsonio.lesen                 # seit 0.48 gemeinsame Lesehilfe (core/jsonio.py, Code-Review A1)
 
 
 # --- Seite „Projekt“: Zahlen aus einer Quelle (dieselben wie im Dashboard) ---------------------------------------
@@ -142,8 +138,19 @@ def projekt(daten, lang: str) -> dict:
 
 # --- Dashboard „Datenmonitoring“ ---------------------------------------------------------------------------------
 
+def _zeit(x) -> datetime | None:
+    """Zeitpunkt aus einer Datei (ISO-Text) ohne Zeitzone; unlesbar → None (seit 0.48: vorher 503 der ganzen Seite)."""
+    try:
+        return datetime.fromisoformat(str(x)).replace(tzinfo=None)
+    except ValueError:
+        return None
+
+
 def _laeufe(import_dir: Path, jetzt: datetime, lang: str) -> tuple[list[dict], str]:
-    """Die letzten fünf Läufe (Datum, Zeit, Anlass, Ergebnis) und die Zeile „Diese Woche: …“."""
+    """Die letzten fünf Läufe (Datum, Zeit, Anlass, Ergebnis) und die Zeile „Diese Woche: …“.
+
+    Zeilen, die kein lesbares Ereignis mit lesbarer Zeit sind (z. B. halb geschrieben), werden übersprungen.
+    """
     ev = []
     try:
         for zeile in (import_dir / "ereignisse.jsonl").read_text(encoding="utf-8").splitlines():
@@ -151,11 +158,11 @@ def _laeufe(import_dir: Path, jetzt: datetime, lang: str) -> tuple[list[dict], s
                 e = json.loads(zeile)
             except ValueError:
                 continue
-            if e.get("lauf") and e.get("anlass") in ANLASS and e.get("zeit"):
-                ev.append(e)
+            if isinstance(e, dict) and e.get("lauf") and e.get("anlass") in ANLASS and _zeit(e.get("zeit")):
+                ev.append(dict(e, _z=_zeit(e["zeit"])))
     except OSError:
         pass
-    ev.sort(key=lambda e: e["zeit"], reverse=True)
+    ev.sort(key=lambda e: e["_z"], reverse=True)
 
     def art(status) -> str:
         s = str(status or "")
@@ -163,12 +170,12 @@ def _laeufe(import_dir: Path, jetzt: datetime, lang: str) -> tuple[list[dict], s
 
     zeilen = []
     for e in ev[:5]:
-        z = datetime.fromisoformat(e["zeit"]).replace(tzinfo=None)
+        z = e["_z"]
         a = art(e.get("status"))
         zeilen.append({"datum": datum(z.date(), lang, True), "zeit": f"{z:%H:%M}", "art": a,
                        "anlass": t(f"showcase.daten.anlass_{e['anlass']}", lang),
                        "ergebnis": t(f"showcase.daten.ergebnis_{a}", lang)})
-    woche = [e for e in ev if datetime.fromisoformat(e["zeit"]).replace(tzinfo=None) >= jetzt - timedelta(days=7)]
+    woche = [e for e in ev if e["_z"] >= jetzt - timedelta(days=7)]
     ok = sum(1 for e in woche if art(e.get("status")) == "ok")
     if not woche:
         text = t("showcase.daten.woche_keine", lang)
@@ -191,9 +198,9 @@ def naechster_lauf(daten, import_dir: Path, jetzt: datetime) -> datetime:
                 kandidaten += [z for z in laufplan.plan(fx, tag) if z > jetzt]
         except Exception:  # noqa: BLE001 - Spielplan nicht lesbar: nur der Kontrolllauf
             pass
-    w = ((_json(import_dir / "zustand.json") or {}).get("wiederholung") or {}).get("um")
-    if w and datetime.fromisoformat(w) > jetzt:
-        kandidaten.append(datetime.fromisoformat(w))
+    w = _zeit(((_json(import_dir / "zustand.json") or {}).get("wiederholung") or {}).get("um"))
+    if w and w > jetzt:
+        kandidaten.append(w)
     return min(kandidaten)
 
 
@@ -274,7 +281,7 @@ def _server(import_dir: Path, kz: dict, jetzt: datetime, lang: str) -> dict:
         z = alarme.laden(import_dir / name)
         aktiv += len(z.get("aktiv") or {})
         woche += sum(1 for v in z.get("verlauf") or []
-                     if datetime.fromisoformat(v["bis"]).replace(tzinfo=None) >= jetzt - timedelta(days=7))
+                     if isinstance(v, dict) and (_zeit(v.get("bis")) or datetime.min) >= jetzt - timedelta(days=7))
     out["alarme"] = tx("keine") if aktiv == 0 else str(aktiv)
     out["alarme_woche"] = tx("alarme_woche", n=aktiv + woche)
     # Verfügbarkeit der Website (30 Tage, Prüfung jede Minute; Aufzeichnung seit 0.30)

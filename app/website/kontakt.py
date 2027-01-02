@@ -58,6 +58,9 @@ class Formular:
     ereignis: bool = False                            # seit 0.32: frischer Erfolg -> Merkmal für contact_form_success
 
 
+ANTWORT_RE = re.compile(r"-?\d{1,4}")
+
+
 def _signatur(idx: int, ts: int) -> str:
     return hmac.new(_GEHEIM, f"{idx}.{ts}".encode(), hashlib.sha256).hexdigest()[:20]
 
@@ -192,7 +195,8 @@ def pruefen(form: dict, jetzt: float | None = None) -> tuple[dict, dict]:
         fehler["einverstanden"] = "einwilligung"
     idx = aufgabe_aus(_eins(form, "aufgabe"), jetzt)
     antwort = _eins(form, "antwort").replace(" ", "")
-    if idx is None or not antwort.lstrip("-").isdigit() or int(antwort) != AUFGABEN[idx][1]:
+    # seit 0.48: nur Ziffern (\d = Dezimalziffern); isdigit() liess auch „²“ zu, int() brach dann ab (503 statt Hinweis)
+    if idx is None or not ANTWORT_RE.fullmatch(antwort) or int(antwort) != AUFGABEN[idx][1]:
         fehler["antwort"] = "antwort"
     return werte, fehler
 

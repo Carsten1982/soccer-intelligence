@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 import threading
 import tomllib
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
@@ -129,7 +130,8 @@ class Daten:
         self._lock = threading.RLock()
         self._schluessel = None
         self._bestand: Bestand | None = None
-        self._cache: dict = {}
+        self._cache: OrderedDict = OrderedDict()
+        self._rechnend: dict = {}                      # Schlüssel -> Sperre der laufenden Rechnung (seit 0.48)
 
     def _dateien(self) -> tuple:
         return tuple(file_key(f) for f in (settings.DATABASE_FILE, settings.FIXTURES_FILE, settings.THRESHOLDS_FILE,
@@ -171,14 +173,37 @@ class Daten:
         return Zeitpunkt(jetzt_echt(), letzter_import(self.import_dir), None)
 
     def _merken(self, key, rechnen):
+        """Ergebnis je Schlüssel einmal rechnen und behalten.
+
+        Seit 0.48 (Code-Review 02.01.2027, B2): Fragen mehrere Seiten gleichzeitig nach demselben Schlüssel (z. B. zwei
+        Spiele desselben Spieltags nach einem neuen Datenstand), rechnet nur die erste; die übrigen warten auf ihr
+        Ergebnis. Verschiedene Schlüssel rechnen weiter nebeneinander. Scheitert die Rechnung, rechnet die nächste
+        Anfrage neu. Ist der Speicher voll, fallen die am längsten nicht genutzten Einträge weg (bis 0.47: alle).
+        """
         with self._lock:
             if key in self._cache:
+                self._cache.move_to_end(key)
                 return self._cache[key]
-        wert = rechnen()
-        with self._lock:
-            if len(self._cache) >= self.MAX_EINTRAEGE:
-                self._cache.clear()
-            self._cache[key] = wert
+            sperre = self._rechnend.setdefault(key, threading.Lock())
+        with sperre:
+            with self._lock:
+                if key in self._cache:                 # inzwischen von einer anderen Anfrage gerechnet
+                    self._cache.move_to_end(key)
+                    return self._cache[key]
+            try:
+                wert = rechnen()
+            except BaseException:
+                with self._lock:
+                    if self._rechnend.get(key) is sperre:
+                        del self._rechnend[key]
+                raise
+            with self._lock:
+                self._cache[key] = wert
+                self._cache.move_to_end(key)
+                while len(self._cache) > self.MAX_EINTRAEGE:
+                    self._cache.popitem(last=False)
+                if self._rechnend.get(key) is sperre:
+                    del self._rechnend[key]
         return wert
 
     def spielplan(self, liga: str) -> pd.DataFrame | None:

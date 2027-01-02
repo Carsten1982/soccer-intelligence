@@ -5,6 +5,13 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 02.01.2027 – Version 0.48: Robustheit und Effizienz
+
+- **ChatGPT** · Code-Review zu doppeltem Code, Effizienz und Ladezeit (Paket mit Prompt und Briefing von Claude): Gesamturteil solide (Doppelter Code 8/10, Backend-Effizienz 7/10, Ladezeit 8/10); drei Vorschläge B1 (Spielplan im Import-Dienst zwischenspeichern), B2 (eine Rechnung je Schlüssel im Datenspeicher der Website), A1 (gemeinsame JSON-Lesehilfe); ausdrücklich nicht empfohlen: Rechenkern vektorisieren, CSS aufteilen, Schriften ersetzen, Formatierer und Prozess-Starter zusammenlegen.
+- **Claude** · Vorschläge am Code geprüft (alle drei zutreffend; bei B2 zusätzlich: Speicher wurde bei 400 Einträgen ganz geleert) und mit den offenen Listen zu einer Prio-Liste abgeglichen.
+- **Carsten** · Freigabe Teil A (Befunde 11–15 der Code-Prüfung Paket 2) und Teil B (B1, B2, A1, requests).
+- **Claude** · Teil A: Antwort der Rechenaufgabe nur mit Ziffern (`4²` führte zu einer Fehlerseite), Laufzeiten mit Datum in Anführungszeichen und ohne Abbruch bei unlesbaren Einträgen, Daten-Alarme ohne Abbruch bei fehlender Spiel-ID oder beschädigter Datei, Datenmonitoring und Statusmail übergehen beschädigte Zeilen im Ereignisprotokoll, Statusmail wird in derselben Woche nachgeholt. Teil B: Spielplan in `importer/laufplan.py` nur bei neuem Dateistand gelesen (Vergleich alte/neue Fassung über 300 Tage aus den echten Spiellisten der vier Ligen: 0 Abweichungen; `faellig()` lokal 214 ms → 0,05 ms, bei zwei Aufrufen pro Minute); `website/daten.py` rechnet jeden Schlüssel nur einmal und verdrängt die ältesten Einträge; `core/jsonio.py` ersetzt vier gleiche Lesehilfen (Website Besucher, Showcase, SEO-Seite, Daten-Prüfungen; die Varianten in `alarme.py`, `seo_agent/lauf.py`, `betrieb/prognose.py`, `betrieb/besucher.py` bleiben vorerst: anderer Ersatzwert, und `alarme.py` lädt die Server-Überwachung als root, darum nur mit Anlass ändern); requests 2.34.2 (Dependabot, behoben ab 2.33.0). Tests `tests/test_release_048.py`; angepasst `test_betrieb_023.py` B5 (Statusmail am Dienstag nachgeholt), `test_release_0401.py` (Nachbau der Datenklasse).
+
 ## 02.01.2027 – Version 0.47 eingespielt
 
 - **Carsten** · Eingespielt `a8fce71` (Rückfrage zu den Steuerdateien mit `j` bestätigt): Tests auf dem Server bestanden (1’195, 24 übersprungen); Container, Adressen, Testmails, GA4 und alle Zugänge des SEO-Agenten in Ordnung; Browser-Prüfung bestätigt. Server und GitHub gleich.

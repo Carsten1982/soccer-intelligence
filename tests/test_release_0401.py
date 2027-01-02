@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import re
 import threading
+from collections import OrderedDict
 from datetime import date
 
 import pytest
@@ -72,7 +73,8 @@ class MitFenster(FakeDaten):
 
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
-        self._lock, self._cache, self._schluessel = threading.RLock(), {}, ("probe",)
+        self._lock, self._schluessel = threading.RLock(), ("probe",)
+        self._cache, self._rechnend = OrderedDict(), {}                        # seit 0.48 (test_release_048 B2)
 
 
 @pytest.fixture

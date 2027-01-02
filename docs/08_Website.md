@@ -210,7 +210,9 @@ Regeln:
   vier Rechnungen laufen zugleich. Höchstens 500 Seiten; ist der Speicher voll, fallen die am längsten nicht genutzten
   weg (bis 0.46 wurde er ganz geleert). Die Excel-Datei der Methodik liegt seit 0.47 ebenfalls darin (je Sprache und
   Stand der Schwellendatei einmal erzeugt). Während des Datentauschs (`import/uebergabe.json`) bleibt der bisherige
-  Datenstand. Zusätzlich: `Permissions-Policy`, Zeitlimit 20 s
+  Datenstand. Darunter hält `website/daten.py` Zwischenergebnisse je Datenstand (Spielplan je Liga, KPIs je Spieltag,
+  Ergebnisse); seit 0.48 rechnet auch dort jeder Schlüssel nur einmal, wenn mehrere Seiten gleichzeitig danach fragen,
+  und bei 400 Einträgen fallen die ältesten weg statt aller (Code-Review 02.01.2027). Zusätzlich: `Permissions-Policy`, Zeitlimit 20 s
   je Verbindung, strenge Prüfung von `Content-Length`; Komprimierung und HSTS per Traefik-Label.
 - **Web-App-Manifest und Browserfarbe (seit 0.24, Entscheide Carsten 24.11.2026):** `/manifest.webmanifest` mit Name
   „Soccer Intelligence“, Kurzname „Soccer Intel“, `display: browser` (Zurück-Knopf des Browsers bleibt), Start `/`,
@@ -760,7 +762,7 @@ je Stil – die Sicherheitsrichtlinie erlaubt keine eingebetteten Stile).
 | Spiele in der Datenbank, je Liga (Ring), Ligen; Datenprüfung (Fehler, Warnungen, Hinweise in Datenbank und Spielplan); letzter Datenstand (Änderung der Datenbank) | geladener Bestand der Website |
 | Zeitraum unter „Spiele je Liga“ (seit 0.46): „Saison {älteste} bis heute“ / „Season … to date“ | älteste Saison der gezählten Spiele (alle Ligen, Referenzsaison eingeschlossen; heute 2018/19) |
 | Letzter Import | letzter erfolgreicher Lauf (Importstand) |
-| Letzte Importe (Tabelle, fünf Läufe), „Diese Woche: …“ | `import/ereignisse.jsonl` |
+| Letzte Importe (Tabelle, fünf Läufe), „Diese Woche: …“ | `import/ereignisse.jsonl` (seit 0.48: unlesbare Zeilen werden übersprungen, statt die Seite lahmzulegen) |
 | Nächster geplanter Lauf | Spielplan (Anpfiff + 2¼ h), Wiederholung aus dem Zustand, sonst Kontrolllauf 04:00 |
 | Hinweise im Verlauf (7 Tage), Datensicherung | `import/kennzahlen.json` (Import-Dienst, täglich, ab 0.30) |
 | Systemstatus, offene Alarme, Alarme der Woche | `import/alarme.json`, `import/ueberwachung.json` |

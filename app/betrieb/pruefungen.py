@@ -10,6 +10,7 @@ import json
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from core import jsonio
 from importer import einstellungen as E
 from importer.client import used_today
 from importer.schnappschuss import load_status
@@ -52,11 +53,7 @@ def spam_hinweis(base: Path, now: datetime) -> str | None:
 DATEIFEHLER = "mit Fehlern"           # Text des Schnappschuss-Laufs, wenn die gültigen Dateien Fehler haben
 
 
-def _json(p: Path):
-    try:
-        return json.loads(Path(p).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
+_json = jsonio.lesen                 # seit 0.48 gemeinsame Lesehilfe (core/jsonio.py, Code-Review A1)
 
 
 def berichte(base: Path, anzahl: int = 40) -> list[dict]:
@@ -64,7 +61,7 @@ def berichte(base: Path, anzahl: int = 40) -> list[dict]:
     out = []
     for p in sorted((Path(base) / "laeufe").glob("*/bericht.json"), reverse=True)[:anzahl]:
         rep = _json(p)
-        if rep:
+        if rep and isinstance(rep, dict):
             out.append(rep)
     return out
 
@@ -73,25 +70,40 @@ def _uebernommen(rep: dict) -> bool:
     return str(rep.get("status", "")).startswith("übernommen")
 
 
+def _id(x) -> int | None:
+    """Spiel-ID als Zahl; fehlend oder unlesbar → None (seit 0.48: vorher stoppte ein Eintrag alle Daten-Alarme)."""
+    try:
+        return int(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def _eintraege(daten) -> list[dict]:
+    """Nur Einträge, die ein Objekt sind (eine beschädigte Datei darf die Prüfung nicht stoppen)."""
+    return [e for e in daten if isinstance(e, dict)] if isinstance(daten, list) else []
+
+
 def offene_entscheide(base: Path, reps: list[dict]) -> list[str]:
-    """Zurückgehaltene Spiele und späte Korrekturen ohne Entscheid (wie der Kasten „Ihre Entscheidung“)."""
+    """Zurückgehaltene Spiele und späte Korrekturen ohne Entscheid (wie der Kasten „Ihre Entscheidung“).
+
+    Entscheide ohne lesbare ID zählen nicht; offene Punkte ohne lesbare ID bleiben offen (lieber melden als verschweigen).
+    """
     erledigt = set()
-    for e in _json(Path(base) / E.DECISIONS_FILE) or []:
-        erledigt.add((e.get("art"), int(e.get("id", -1)), e.get("spalte")))
-    for p in (Path(base) / "anfragen").glob("*.json"):
-        r = _json(p) or {}
-        if r.get("aktion") == "entscheid":
-            erledigt.add((r.get("art"), int(r.get("id", -1)), r.get("spalte")))
+    anfragen = [_json(p) for p in (Path(base) / "anfragen").glob("*.json")]
+    for e in _eintraege(_json(Path(base) / E.DECISIONS_FILE)) + [r for r in _eintraege(anfragen)
+                                                                if r.get("aktion") == "entscheid"]:
+        if _id(e.get("id")) is not None:
+            erledigt.add((e.get("art"), _id(e.get("id")), e.get("spalte")))
     letzter = next((r for r in reps if _uebernommen(r) or r.get("status") == "wartet"), None)
     kontrolle = next((r for r in reps if (_uebernommen(r) or r.get("status") == "wartet")
                       and r.get("anlass", "kontrolle") == "kontrolle"), None)
     out = []
-    for k in (letzter or {}).get("kritisch") or []:
-        if k.get("art") == "endstand" and ("endstand", int(k["id"]), None) not in erledigt:
+    for k in _eintraege((letzter or {}).get("kritisch")):
+        if k.get("art") == "endstand" and ("endstand", _id(k.get("id")), None) not in erledigt:
             out.append(f"{k.get('liga')}: {k.get('spiel')} – Endstand der API {k.get('api')}, laut Tor-Ereignissen "
                        f"{k.get('ereignisse')}")
-    for k in (kontrolle or {}).get("spaete_korrekturen") or []:
-        if ("korrektur", int(k["id"]), k.get("spalte")) not in erledigt:
+    for k in _eintraege((kontrolle or {}).get("spaete_korrekturen")):
+        if ("korrektur", _id(k.get("id")), k.get("spalte")) not in erledigt:
             out.append(f"{k.get('liga')}: {k.get('spiel')} – späte Korrektur {k.get('spalte')} {k.get('alt')} → {k.get('neu')}")
     return out
 
