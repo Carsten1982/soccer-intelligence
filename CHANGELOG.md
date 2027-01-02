@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 02.01.2027 – Version 0.47 eingespielt
+
+- **Carsten** · Eingespielt `a8fce71` (Rückfrage zu den Steuerdateien mit `j` bestätigt): Tests auf dem Server bestanden (1’195, 24 übersprungen); Container, Adressen, Testmails, GA4 und alle Zugänge des SEO-Agenten in Ordnung; Browser-Prüfung bestätigt. Server und GitHub gleich.
+- **Claude** · Paket für ein Code-Review durch ChatGPT erstellt (Prompt mit Rolle und Prüf-Checklisten, Briefing, Code und Tests ohne Daten, Namen und Zugangsdaten).
+
 ## 02.01.2027 – Entscheid Karte 04
 
 - **Carsten** · Karte 04 „Prognose-Controlling“ und die Projekt-Kachel bleiben „Im Betrieb“ (Release_29 schlug «vorerst In Entwicklung» vor).
