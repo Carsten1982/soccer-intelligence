@@ -5,6 +5,11 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 
 ---
 
+## 02.01.2027 – Version 0.48 eingespielt
+
+- **Carsten** · Eingespielt `4784f95` (Rückfrage zu `requirements.txt` mit `j` bestätigt): Tests auf dem Server bestanden (1’226, 24 übersprungen); Container, Adressen, Testmails, GA4 und alle Zugänge des SEO-Agenten in Ordnung; Browser-Prüfung mit `j` bestätigt. Das Skript meldete trotzdem „Nicht bestätigt“, weil während Schritt 5 gedrückte Pfeiltasten Teil der Antwort wurden; ohne Folgen (die Marke `EINSPIELEN_OFFEN` ist nach Schritt 5 entfernt, Schritt 6 bestätigt nur). Server und GitHub gleich.
+- **Claude** · PageSpeed-Werte aus dem SEO-Agenten nachgetragen (mobil und Desktop je Ø 100, Lauf 27.12.2026).
+
 ## 02.01.2027 – Version 0.48: Robustheit und Effizienz
 
 - **ChatGPT** · Code-Review zu doppeltem Code, Effizienz und Ladezeit (Paket mit Prompt und Briefing von Claude): Gesamturteil solide (Doppelter Code 8/10, Backend-Effizienz 7/10, Ladezeit 8/10); drei Vorschläge B1 (Spielplan im Import-Dienst zwischenspeichern), B2 (eine Rechnung je Schlüssel im Datenspeicher der Website), A1 (gemeinsame JSON-Lesehilfe); ausdrücklich nicht empfohlen: Rechenkern vektorisieren, CSS aufteilen, Schriften ersetzen, Formatierer und Prozess-Starter zusammenlegen.
