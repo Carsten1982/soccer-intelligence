@@ -205,8 +205,12 @@ Regeln:
 - **Seitenspeicher (seit 0.24, Frontend- und Backend-Review):** Der Dienst speichert jede fertige Seite (nur Status 200,
   nicht das Kontaktformular) je Adresse, Datenstand der Dateien, Importstand und **Minute**. Ein Statuswechsel (z. B.
   „Gespielt“ nach Anpfiff + 2 h) erscheint dadurch höchstens eine Minute später. Gleichzeitige Aufrufe derselben neuen
-  Seite rechnen nur einmal. Startseite: 0,37 s → 0,001 s; 10 gleichzeitige 7,6 s → 0,01 s (lokal gemessen). Während des
-  Datentauschs (`import/uebergabe.json`) bleibt der bisherige Datenstand. Zusätzlich: `Permissions-Policy`, Zeitlimit 20 s
+  Seite rechnen nur einmal. Startseite: 0,37 s → 0,001 s; 10 gleichzeitige 7,6 s → 0,01 s (lokal gemessen). Seit 0.47
+  (Code-Prüfung Paket 2) gilt die Sperre je Seite statt für alle: Eine langsame Seite hält keine andere auf; höchstens
+  vier Rechnungen laufen zugleich. Höchstens 500 Seiten; ist der Speicher voll, fallen die am längsten nicht genutzten
+  weg (bis 0.46 wurde er ganz geleert). Die Excel-Datei der Methodik liegt seit 0.47 ebenfalls darin (je Sprache und
+  Stand der Schwellendatei einmal erzeugt). Während des Datentauschs (`import/uebergabe.json`) bleibt der bisherige
+  Datenstand. Zusätzlich: `Permissions-Policy`, Zeitlimit 20 s
   je Verbindung, strenge Prüfung von `Content-Length`; Komprimierung und HSTS per Traefik-Label.
 - **Web-App-Manifest und Browserfarbe (seit 0.24, Entscheide Carsten 24.11.2026):** `/manifest.webmanifest` mit Name
   „Soccer Intelligence“, Kurzname „Soccer Intel“, `display: browser` (Zurück-Knopf des Browsers bleibt), Start `/`,
@@ -686,6 +690,7 @@ Computer einzeilig, bis 520 px höchstens 300 px breit mit festem Umbruch nach d
 | 0.37 | Showcase KI und Projekt: Zurück-Link zur Übersichtsseite (Release_23) |
 | 0.42 | Showcase-Seite „SEO-Agent“ (DE/EN, `10_SEO_Agent.md`, Abschnitt 9.3), Karte 03 verlinkt; Methodik: zweiter Satz unter „Wann gilt ein Wert als auffällig?“ entfernt (Release_26) |
 | 0.45 | UX-Review Release_27: „Nicht eingestuft“ auf der Spielseite grau (`#6B7B71`) mit schraffiertem Balken; Legende „Nicht auffällig“ in Chip-Form; Teamnamen `hyphens: manual`, weiche Trennstellen nur aus `website.toml` (`[trennstellen]`, nur sichtbarer Text, nie Title/JSON-LD/Adresse); Auswertung unter 1100 px untereinander. Sicherheit: Datensätze `/daten/` nur in der Vorschau, Zwischenspeicher nur nach genutzten Angaben, POST nur von der eigenen Website (403), Anfragebremse 10/50 |
+| 0.47 | Showcase-Texte nach Release_29 (Einleitung Start und Projekt, Produkt, Prognose-Controlling mit Saison aus den Daten, Einwilligungssatz), Zurück-Link des Prognose-Controllings zur KI-Seite, Codezeilen und Testfälle neu gezählt; Seitenspeicher mit Sperre je Seite und Verdrängung der ältesten Seiten, Excel der Methodik im Speicher; SEO-Seite nur mit Adressen und Seitenzahlen aus dem Bericht; Besucher-Abruf als eigener Prozess (Abschnitte 3, 12–14) |
 | 0.44 | Spielseite mit `WebPage` im JSON-LD (Abschnitt 4.2); Code des SEO-Agenten und der Showcase-Seite vereinfacht, Zahlen der Showcase-Seite kaufmännisch gerundet (`10_SEO_Agent.md`, Abschnitt 3) |
 | 0.43 | `lastmod` in der Sitemap, gemessen über einen Fingerabdruck des Hauptinhalts im stündlichen Lauf von `soccer-import` (Abschnitte 4.2 und 10); Prüfungen hreflang und strukturierte Daten im SEO-Agenten (`10_SEO_Agent.md`, Abschnitt 14) |
 | später | Besuchermonitoring Teil 2 (Abruf und Dashboard), Rückblick für Fans |
@@ -742,8 +747,8 @@ je Stil – die Sicherheitsrichtlinie erlaubt keine eingebetteten Stile).
   Showcase-Startseite und den Dashboards (dort Link zur KI-Seite).
 - **Seite „Projekt“:** Version aus `APP_VERSION` (eine Quelle), Spiele live aus der Datenbank (gleiche Zahl wie im
   Dashboard), 23 Kombinationen live aus der Schwellendatei (wie die Methodik), Ligen 4. Feste Zahlen nach Entscheid
-  Carsten 26.11.2026: 7’524 Codezeilen Backend, 4’621 Frontend, „> 800 Testfälle“ (gezählt am 26.11.2026: rund 5’200
-  Rechenkern/Import/Betrieb + 2’200 internes Dashboard, 4’500 Website; 810 Testfälle). Karte „Wettbewerbsmonitoring“ mit
+  Carsten 26.11.2026 (damals 7’524 Codezeilen Backend, 4’621 Frontend, „> 800 Testfälle“); der aktuelle Stand und wie
+  gezählt wird, steht in `01`, Abschnitt 8.1 („Showcase-Zahlen nachführen“). Karte „Wettbewerbsmonitoring“ mit
   Chip „In Entwicklung“; n8n bleibt. Seit 0.46 heisst die Agenten-Kachel „Prognose-Controlling (Qualität der
   Voraussagen)“ / „Forecast controlling (Forecast quality)“, mit dem Symbol der Karte 04 und demselben Status wie dort
   („Im Betrieb“).
@@ -800,7 +805,7 @@ zeigt. Umsetzung in zwei Teilen: **Teil 1 (0.32) Messung**, **Teil 2 Abruf und D
 | Geringe Fallzahl (Basis unter 50) | Geringe Fallzahl – Veränderung als absolute Zahl. | Small sample – change shown as an absolute number. |
 | Vorzeitraum unvollständig | Kein Vergleich: Für den Vorzeitraum liegen nicht genügend Daten vor. | No comparison: not enough data for the previous period. |
 | Leerzustand | Für diesen Zeitraum liegen noch keine Daten vor. Die Messung läuft seit dem 26.11.2026. | No data available for this period yet. Measurement started on 26 Nov 2026. |
-| Einwilligung (unter den KPIs) | Gezählt werden nur Besuche mit Zustimmung zur Analyse. Kontaktanfragen zählt der Server vollständig. | Only visits with analytics consent are counted. Contact requests are counted in full by the server. |
+| Einwilligung (unter den KPIs; seit 0.47 nach Release_29 B4) | Gezählt werden nur Besucher, die der Verwendung von Analyse-Cookies zugestimmt haben. Kontaktanfragen zählt der Server vollständig. | Only visitors who have agreed to the use of analytics cookies are counted. Contact requests are counted in full by the server. |
 
 Regel geringe Fallzahl: Prozentveränderung nur, wenn die Basis im Vorzeitraum mindestens 50 beträgt; sonst absolute
 Veränderung mit dem Text oben. Anteile (Herkunft, Geräte …) bei einer Gesamtbasis unter 50 als absolute Zahlen.
@@ -836,8 +841,11 @@ Code: `app/betrieb/besucher.py` (in 0.32 nur der Verbindungstest; Anmeldung mit 
 
 ### 13.3 Abruf und Dashboard (Teil 2, seit 0.33)
 
-**Abruf** (`app/betrieb/besucher.py`, `aktualisieren`): Der Import-Dienst ruft ihn jede Minute auf; fällig einmal am
-Tag ab 05:30 (nach dem Kontrolllauf 04:00), nach einem Fehlversuch frühestens eine Stunde später. Für jeden Zeitraum
+**Abruf** (`app/betrieb/besucher.py`, `aktualisieren`): Der Import-Dienst prüft jede Minute, ob er fällig ist, und
+startet ihn seit 0.47 als eigenen Prozess (`python -m betrieb.besucher taeglich`, `starten`; vorher lief er im Dienst mit
+und konnte ihn bei langsamer Antwort von Google aufhalten); fällig einmal am Tag ab 05:30 (nach dem Kontrolllauf 04:00),
+nach einem Fehlversuch frühestens eine Stunde später (auch wenn der Prozess hart beendet wurde). `SI_BESUCHER=0` schaltet
+ihn ab (Tests). Für jeden Zeitraum
 (30 Tage, 90 Tage, 12 Monate bis gestern) zehn Abfragen `runReport` (30 je Tag, Kontingent unkritisch):
 
 | Bereich | GA4 | Hinweis |
@@ -924,7 +932,8 @@ Stile `statisch/showcase-prognose.css` (Klassen `pc-…`, nur auf dieser Seite g
 - **Aufbau (wie der Entwurf):** Kopf mit Statuspille („Letzte Berechnung: …“) und Datenstand; zwei Kacheln
   (Trefferquote der Saison mit Abweichung in Pp., Durchschnitt der Vorjahre); „Der Stand in Kürze“ (eine Zeile je Status
   mit Treffern, Reihenfolge Handlungsbedarf, beobachten, über den Vorjahren, im Rahmen, zu wenige Daten); Warnhinweis je
-  Liga unter 12 Spieltagen; „Ergebnisse je Liga“ mit Reitern, Tabelle (Kennzahl/Richtung, Stufe, Voraussagen,
+  Liga unter 12 Spieltagen; „Trefferquote der Prognosen je Liga“ (bis 0.46 „Ergebnisse je Liga“; Einleitung mit der
+  laufenden Saison aus der Datei, Release_29 B3) mit Reitern, Tabelle (Kennzahl/Richtung, Stufe, Voraussagen,
   Trefferquote mit einer Nachkommastelle, Ø Vorjahre, schwächstes Vorjahr, Abweichung, Status, Vergleichsstreifen),
   Satz zur Spanne und zwei Diagrammen der gewählten Zeile (Trefferquote je Saison, Verlauf der laufenden Saison), Liste
   „Kein Signal“; Handlungsempfehlungen (Handlungsbedarf mit Vorschlag nach R2, beobachten mit Hinweis, „Läuft gut“,
@@ -943,4 +952,8 @@ Stile `statisch/showcase-prognose.css` (Klassen `pc-…`, nur auf dieser Seite g
   Diagramm hell und gestrichelt, im Streifen ohne Punkt (R1); Saisons aus den Daten; Reiter und Zeilen als Links statt
   Schaltflächen, Info als `<details>`; Tabelle als `<table>` statt Gitter mit Rollen; unter 1340 px Tabellenbreite
   scrollt nur die Tabelle waagerecht.
+- **Texte nach Release_29 (seit 0.47, Design-Chat 02.01.2027, Teil B3):** Untertitel „Der Stand in Kürze“ und
+  Einleitung der Liga-Auswertung neu; Zurück-Link oben „KI-Agenten & Automatisierung“ / „AI agents & automation“ (wie
+  die übrigen Dashboards, Ziel KI-Seite). Der Untertitel nennt die laufende Saison aus `prognose.json` (Platzhalter
+  `{saison}` im Schlüssel `showcase.prognose.dSub`), nie eine feste Saison.
 - **Sichtbarkeit wie die übrigen Showcase-Seiten:** noindex, nicht in der Sitemap, nicht von der Plattform verlinkt.

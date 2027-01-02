@@ -9,6 +9,7 @@ B6 Marke eines abgebrochenen Einspielens verschwindet nach dem Rückweg bzw. bei
 B7 Hart beendete Rechnung des Prognose-Controllings startet nicht jede Minute neu.
 B8 GA4-Abruf des Besuchermonitorings als eigener Prozess (hält den Import-Dienst nicht auf).
 B9 Seitenspeicher: eine Sperre je Seite, die ältesten Seiten fallen weg statt aller.
+R29 Texte des Design-Chats vom 02.01.2027 (Release_29, Teil B) und Zurück-Link des Prognose-Controllings (Teil A).
 """
 
 from __future__ import annotations
@@ -458,6 +459,53 @@ def test_b9_hoechstens_vier_rechnungen_zugleich():
     for f in faeden:
         f.join(5)
     assert spitze[0] == Seitenspeicher.GLEICHZEITIG == 4
+
+
+# --- R29 Texte (Release_29) ----------------------------------------------------------------------------------------
+
+def _showcase(d, pfad: str) -> str:
+    vorschau.SEITEN.leeren()
+    a = vorschau.beantworten("/vorschau" + pfad, "", d)
+    assert a.status == 200
+    return a.inhalt.decode()
+
+
+@pytest.mark.parametrize("pfad, lang", [("/showcase", "de"), ("/showcase/project", "de"), ("/en/showcase", "en"),
+                                        ("/en/showcase/project", "en")])
+def test_r29_b1_einleitung(dienst, pfad, lang):  # noqa: F811
+    html = _showcase(dienst, pfad)
+    satz = {"de": "um statistische Auffälligkeiten zu erkennen und daraus mögliche Spielverläufe zu prognostizieren.",
+            "en": "to identify standout statistics and forecast possible match developments."}[lang]
+    assert satz in html and "besser einzuschätzen" not in html and "gain a better understanding" not in html
+
+
+def test_r29_b2_produkt(dienst):  # noqa: F811
+    de, en = _showcase(dienst, "/showcase/project"), _showcase(dienst, "/en/showcase/project")
+    assert "Fussballspiele analysieren. Statistische Auffälligkeiten erkennen. Mögliche Spielverläufe prognostizieren." in de
+    assert "Daraus entstehen datenbasierte Einschätzungen" in de
+    assert "Analyse matches. Identify standout statistics. Forecast possible match developments." in en
+    assert "This produces data-based assessments" in en
+
+
+def test_r29_b3_prognose_saison_aus_den_daten(dienst, tmp_path):  # noqa: F811
+    from test_release_046 import _prognose
+    _prognose(tmp_path, saison="2027/2028")
+    dienst.import_dir = tmp_path
+    de = _showcase(dienst, "/showcase/ki-automation/forecast")
+    en = _showcase(dienst, "/en/showcase/ai-automation/forecast")
+    assert "Hier sehen Sie, wie erfolgreich die Prognosen der einzelnen Kennzahlen bisher waren" in de
+    assert "Trefferquote der Prognosen je Liga" in de and "in der laufenden Saison 2027/28 eingetroffen sind" in de
+    assert "12 von 21" not in de and "2026/27 eingetroffen" not in de                  # keine feste Saison im Text
+    assert "in the current 2027/28 season" in en and "Success rate of the forecasts by league" in en
+    assert '<span>KI-Agenten &amp; Automatisierung</span>' in de and '<span>AI agents &amp; automation</span>' in en
+    assert "Zurück zur Übersichtsseite" not in de
+
+
+def test_r29_b4_einwilligung(dienst):  # noqa: F811
+    de = _showcase(dienst, "/showcase/ki-automation/visitors")
+    en = _showcase(dienst, "/en/showcase/ai-automation/visitors")
+    assert "Gezählt werden nur Besucher, die der Verwendung von Analyse-Cookies zugestimmt haben." in de
+    assert "Only visitors who have agreed to the use of analytics cookies are counted." in en
 
 
 def test_doku_erwaehnt_0_47():

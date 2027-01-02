@@ -1,42 +1,55 @@
-# Release: Version 0.46 – Prognose-Controlling und Release 27/28
+# Release: Version 0.47 – Code-Prüfung Paket 2, Release 29
 
-**Stand:** 31.12.2026 · Version 0.46 · freigegeben von Carsten 31.12.2026 (Entwürfe Release_27_28_Final, Entscheide
-E1–E4, Testfälle bestätigt mit „R1 Vorschlag passt, R2 passt“)
-(Einzelheiten: Regeln `docs/03_KPI_Regelwerk.md`, Abschnitt 11.6, Testfälle `docs/tests/test_prognose_controlling.md`;
-Seite `docs/08_Website.md`, Abschnitt 14; Betrieb `docs/09_Betrieb_EMail.md`, Abschnitt 4.2)
+**Stand:** 02.01.2027 · Version 0.47 · freigegeben von Carsten 02.01.2027 („Bitte Punkte 1–9 beheben plus die hier
+hochgeladenen Änderungen im Showcase“; Paket Release_29_Textaenderungen vom 02.01.2027)
+(Einzelheiten: Website `docs/08_Website.md`, Abschnitte 3, 13.3 und 14; Alarme und Prognose `docs/09_Betrieb_EMail.md`,
+Abschnitte 3.3 und 4.2; SEO-Seite `docs/10_SEO_Agent.md`, Abschnitt 9.3; Einspielen `docs/01_Technisches_Setup.md`,
+Abschnitt 6.1; Codezeilen `01`, Abschnitt 8.1)
 
-**Commit:** Version 0.46: Prognose-Controlling und Release 27/28
+**Commit:** Version 0.47: Code-Prüfung Paket 2 (Befunde 1–9), Showcase-Texte Release 29, Codezeilen neu gezählt
 
 ## Was ändert sich?
 
-**Neue Showcase-Seite „Prognose-Controlling“** unter `/showcase/ki-automation/forecast` (Englisch
-`/en/showcase/ai-automation/forecast`), nach dem Entwurf des Design-Chats (Release_28). Sie zeigt, wie oft die
-Voraussagen der Plattform (Spiele mit Signal stark/mittel/gering) in der laufenden Saison eingetroffen sind, je Liga und
-Kennzahl, verglichen mit den Vorjahren 2019/20 bis 2025/26. Status, Empfehlungen und Vorschläge folgen festen Regeln
-(Regelwerk 11.6). Die Plattform ändert nie selbst Schwellen oder Stufen.
-- **Rechnung im Hintergrund:** Der Import-Dienst rechnet neu, sobald sich Datenbank, Schwellen- oder Ligendatei ändern
-  (also nach jedem Spiel), in einem eigenen Prozess, und schreibt `import/prognose.json`. Die Website liest nur diese
-  Datei. Scheitert die Rechnung, bleibt der letzte Stand stehen (Hinweis auf der Seite, kein Alarm-Mail).
+**Code-Prüfung Paket 2 (Website, Betrieb, Werkzeuge), Befunde 1–9.** Sichtbar ändert sich dabei fast nichts; die
+Plattform wird robuster:
+1. **SEO-Seite:** Nur Adressen (`?url=…`) und Seitenzahlen, die es im Bericht gibt, erzeugen eigene Ansichten. Erfundene
+   Adressen füllten bisher den Zwischenspeicher der Website. Eine unbekannte Adresse zeigt jetzt die Seite ohne
+   Detailspalte, eine zu hohe Seitenzahl die letzte Seite.
+2. **Einspielen:** Das Skript fragt auch nach, wenn sich die Module ändern, die die Server-Überwachung jede Minute als
+   root lädt (`app/betrieb/alarme.py`, `mail.py`, `__init__.py`). Gilt ab dem nächsten Einspielen.
+3. **Excel der Methodik:** wird nur noch einmal je Sprache und Stand der Schwellendatei erzeugt, nicht bei jedem Abruf.
+4. **Alarm-Mail bei höherer Stufe** (Warnung → Kritisch): Scheitert der Versand, wird sie nachgeholt. Bisher kam erst
+   die Erinnerung nach 24 Stunden.
+5. **Entwarnung „BEHOBEN“:** Scheitert der Versand, wird sie nachgeholt (höchstens 7 Tage; entfällt, wenn der Alarm
+   wiederkommt). Die Dauer in der Mail ist jetzt die echte Dauer bis zur Behebung.
+6. **Marke eines abgebrochenen Einspielens** (`backup/EINSPIELEN_OFFEN`): Der Rückweg (`zurueck.sh`) entfernt sie, und
+   eine veraltete Marke verschwindet beim nächsten „Nichts Neues“. Sonst verschob die Server-Überwachung den Neustart am
+   Dienstag bis zum nächsten Release.
+7. **Prognose-Controlling:** Wird die Rechnung hart beendet (z. B. Speicher voll), trägt der Import-Dienst einen Fehler
+   ein und versucht es erst nach einer Stunde wieder, nicht jede Minute.
+8. **Besuchermonitoring:** Der tägliche Abruf aus Google Analytics läuft als eigener Prozess wie das
+   Prognose-Controlling. Eine langsame Antwort von Google hält den Import-Dienst nicht mehr auf.
+9. **Zwischenspeicher der Website:** Eine langsame Seite hält keine andere mehr auf (Sperre je Seite statt für alle,
+   höchstens vier Rechnungen zugleich). Ist der Speicher voll, fallen die am längsten nicht genutzten Seiten weg, statt
+   dass er ganz geleert wird.
 
-**Weitere Änderungen am Showcase (Release 27/28):**
-- **KI-Seite:** neue Reihenfolge: 01 Besuchermonitoring, 02 Datenmonitoring, 03 SEO-Agent, 04 Prognose-Controlling.
-  Karte 04 ersetzt den „Competitor Intelligence Agent“, ist verlinkt und steht auf **„Im Betrieb“** (im Entwurf noch „In
-  Entwicklung“ als Annahme; die Seite läuft mit echten Daten. Zurücknehmen ginge mit einer Zeile in `showcase.py`).
-- **Projekt:** Die Agenten-Kachel heisst „Prognose-Controlling (Qualität der Voraussagen)“, mit neuem Symbol und „Im Betrieb“.
-- **Datenmonitoring:** Unter „Spiele je Liga“ steht der Zeitraum, aus den Daten gelesen: „Saison 2018/19 bis heute“
-  (nicht 2019/20 wie im Entwurf: die Karte zählt auch die Referenzsaison).
-- **Besuchermonitoring:** Die y-Achse von „Besucher im Verlauf“ ist beschriftet. Sie reicht bis zum Doppelten des
-  höchsten Werts, in runden Schritten und nur mit ganzen Besuchern. **Abweichung vom Entwurf:** Der Titel heisst bei 90
-  Tagen „Besucher pro Woche“ und bei 12 Monaten „Besucher pro Monat“, nicht „Besucher pro Tag (Ø)“, denn GA4 liefert dort
-  eindeutige Besucher je Woche bzw. Monat. Diese lassen sich nicht in Tageswerte umrechnen.
-- **Spielseite, Rückbau aus 0.45:** Bei „Nicht eingestuft“ sind Wert, Pfeil und Balken wieder hellgrün/hellrot wie
-  „Keine Auffälligkeit“. Chip „Nicht eingestuft“ und der Hinweis darunter bleiben.
+**Showcase-Texte nach Release_29** (Design-Chat, 02.01.2027, Teil B), Deutsch und Englisch:
+- **Start und Projekt, Einleitung (B1):** „Soccer Intelligence nutzt historische Fussballdaten, um statistische
+  Auffälligkeiten zu erkennen und daraus mögliche Spielverläufe zu prognostizieren.“
+- **Projekt, Produkt (B2):** „Fussballspiele analysieren. Statistische Auffälligkeiten erkennen. Mögliche Spielverläufe
+  prognostizieren.“ und der neue Absatz darunter.
+- **Prognose-Controlling (B3):** neuer Untertitel unter „Der Stand in Kürze“; „Trefferquote der Prognosen je Liga“ statt
+  „Ergebnisse je Liga“, mit neuer Einleitung. Die Saison darin kommt aus den Daten (heute 2026/27), nicht fest aus
+  dem Text.
+- **Prognose-Controlling, Zurück-Link oben (Teil A):** „KI-Agenten & Automatisierung“ statt „Zurück zur Übersichtsseite“,
+  wie auf den übrigen Dashboards. Das Ziel bleibt die KI-Seite.
+- **Besuchermonitoring (B4):** „Gezählt werden nur Besucher, die der Verwendung von Analyse-Cookies zugestimmt haben.“
+- Übrige Punkte des Pakets waren schon so umgesetzt (Datenmonitoring „Saison 2018/19 bis heute“ aus den Daten,
+  y-Achse beim Besuchermonitoring).
 
-**Abweichungen der neuen Seite vom Entwurf** (`08`, Abschnitt 14; gehen als Rückmeldung an den Design-Chat): keine
-Prototyp-Leiste und kein Entwurfsband; die Statuspille zeigt die Zeit der Berechnung statt „nach Spieltag …“; Vorjahre
-mit weniger als 20 Voraussagen sind im Diagramm hell und gestrichelt und im Streifen ohne Punkt; Reiter und Zeilen sind
-Links (ohne Skript), „Was bedeutet «Spanne»?“ klappt ohne Skript auf; ist das Fenster schmaler als die Tabelle, scrollt
-nur die Tabelle seitlich.
+**Projekt in Zahlen neu gezählt** (02.01.2027, gleiche Regeln wie am 01.12.2026; ohne Leerzeilen und reine
+Kommentarzeilen, nur Dateien in Git): **13’925 Codezeilen Backend** (vorher 9’771), **7’678 Frontend** (vorher 5’938),
+**„> 1’200 Testfälle“** (1’242 gesammelt; vorher „> 950“). Aufteilung in `01`, Abschnitt 8.1.
 
 ## Einspielen
 
@@ -45,39 +58,45 @@ bash /docker/football-dashboard/tools/einspielen.sh github
 ```
 
 (Am besten in `screen -S einspielen`.) Keine neuen Schlüssel, keine Änderung an `.env`, `docker-compose.yml` oder
-`tools/einspielen.sh`.
+`Dockerfile`.
+
+**Rückfrage „Übernehmen? (j/n)“ mit `j` beantworten.** Dieses Release ändert Dateien, die den Server steuern, und
+ist darum hier angekündigt: `tools/einspielen.sh` (Befunde 2 und 6), `tools/zurueck.sh` (Befund 6) und
+`app/betrieb/alarme.py` (Befunde 4 und 5; die Server-Überwachung nutzt die neue Fassung ab der nächsten Minute nach
+der Übernahme). Die neue Fassung von `einspielen.sh` gilt erst ab dem nächsten Aufruf.
 
 ## Erwartungswerte
 
-- Alle Tests bestanden, keine Fehler (lokal 1191 bestanden, 18 übersprungen, ganze Suite wie auf GitHub; auf dem Server wie gewohnt etwas
-  weniger). Dashboard-Fusszeile: „Version 0.46 – Prognose-Controlling, Release 27/28“.
-- Zugangsprüfung wie bei 0.45: fünf Zeilen „… in Ordnung“.
-- Spätestens eine Minute nach dem Neustart von `soccer-import` startet die Rechnung des Prognose-Controllings. Etwa
-  eine Minute später steht im Protokoll „Prognose-Controlling: berechnet“:
+- Alle Tests bestanden, keine Fehler (lokal 1’224 bestanden, 18 übersprungen, ganze Suite wie auf GitHub;
+  auf dem Server wie gewohnt etwas weniger). Dashboard-Fusszeile: „Version 0.47 – Code-Prüfung Paket 2, Release 29“.
+- Zugangsprüfung wie bei 0.46: fünf Zeilen „… in Ordnung“.
+- Spätestens eine Minute nach dem Neustart von `soccer-import` rechnet das Prognose-Controlling wie gewohnt, wenn sich
+  der Datenstand geändert hat; sonst bleibt die Datei, wie sie ist.
+- Besuchermonitoring: am nächsten Morgen ab 05:30 im Protokoll wie bisher „Besuchermonitoring: Werte bis … gespeichert“
+  (jetzt aus dem eigenen Prozess):
 
   ```bash
-  docker logs soccer-import --since 15m 2>&1 | grep Prognose
+  docker logs soccer-import --since 24h 2>&1 | grep Besuchermonitoring
   ```
 
-- Auf der Seite: **23 Kennzahlen** mit Signal (Summe der Zahlen in „Der Stand in Kürze“), 41 ohne Signal. Die Kachel
-  „Durchschnitt der Vorjahre (Saison 2019/20 bis 2025/26)“ zeigt voraussichtlich **60 %** mit „4’749 von 7’882
-  Voraussagen eingetroffen“ wie im bestätigten Testfall, denn die Vorjahre ändern sich nicht. Weicht das ab, bitte
-  melden. Die laufende Saison hat auf dem Server mehr Spieltage als die Referenz-Datenbank, darum andere Zahlen.
-- Die nächste Zeile „lastmod: …“ im Protokoll meldet einmalig mehr geänderte Adressen als sonst: die Spielseiten mit
-  „Nicht eingestuft“ (Rückbau).
+- Keine Alarm-Mail wegen des Einspielens. Die Testmails nach dem Einspielen kommen wie gewohnt.
 
 ## Im Browser prüfen
 
-1. `https://soccer-intelligence.com/showcase/ki-automation` → Reihenfolge 01 Besuchermonitoring, 02 Datenmonitoring,
-   03 SEO, 04 Prognose-Controlling. Alle vier „Im Betrieb“, Karte 04 führt auf die neue Seite.
-2. Neue Seite `https://soccer-intelligence.com/showcase/ki-automation/forecast`:
-   - oben „Letzte Berechnung: … Uhr“;
-   - zwei Kacheln und „Der Stand in Kürze“;
-   - Reiter der vier Ligen. Ein Klick auf eine Zeile zeigt darunter den Satz zur Spanne und die zwei Diagramme;
-   - Handlungsempfehlungen und Auswertung je Signalstufe;
-   - ein gelber Warnhinweis nur bei Ligen mit weniger als 12 Spieltagen.
-3. Dieselbe Seite auf Englisch (Sprachauswahl oben) → gewählte Liga bleibt, Zahlen mit Punkt und „pp“.
-4. `https://soccer-intelligence.com/showcase/project` → Kachel „Prognose-Controlling (Qualität der Voraussagen)“, „Im Betrieb“.
-5. Datenmonitoring → unter „Spiele je Liga“ „Saison 2018/19 bis heute“.
-6. Besuchermonitoring → links am Diagramm Zahlen und oben „Besucher pro Tag“. Bei „90 Tage“ steht „Besucher pro Woche“.
-7. Eine Spielseite mit einer Karte „Nicht eingestuft“ → Wert und Balken wieder hellgrün/hellrot, Chip und Hinweis bleiben.
+1. `https://soccer-intelligence.com/showcase` → Einleitung „… um statistische Auffälligkeiten zu erkennen und daraus
+   mögliche Spielverläufe zu prognostizieren.“
+2. `https://soccer-intelligence.com/showcase/project` → gleiche Einleitung; Produkt „Fussballspiele analysieren.
+   Statistische Auffälligkeiten erkennen. Mögliche Spielverläufe prognostizieren.“; in „Projekt in Zahlen“ 13’925 und
+   7’678 Codezeilen und „> 1’200“ Testfälle.
+3. `https://soccer-intelligence.com/showcase/ki-automation/forecast` → oben der Link „KI-Agenten & Automatisierung“
+   (führt zur KI-Seite); unter „Der Stand in Kürze“ der neue Untertitel; „Trefferquote der Prognosen je Liga“ mit
+   „… in der laufenden Saison 2026/27 eingetroffen sind …“.
+4. Dieselbe Seite auf Englisch → „AI agents & automation“, „Success rate of the forecasts by league“, „… in the current
+   2026/27 season …“.
+5. Besuchermonitoring → unter den Kennzahlen „Gezählt werden nur Besucher, die der Verwendung von Analyse-Cookies
+   zugestimmt haben. …“
+6. SEO-Seite mit erfundener Adresse:
+   `https://soccer-intelligence.com/showcase/ki-automation/seo-agent?url=/de/gibt-es-nicht/` → Seite ohne Detailspalte
+   rechts (vorher der Hinweis „Diese Adresse gehört nicht zu den geprüften Seiten.“). Ein Klick auf eine Adresse in
+   einer Liste zeigt die Detailspalte wie bisher.
+7. Methodik → Excel-Datei herunterladen → öffnet sich wie bisher.
