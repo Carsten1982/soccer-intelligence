@@ -73,7 +73,7 @@ der Mailversand noch nicht eingerichtet, sagt das Skript das und schickt nichts.
 | Schnappschuss fehlt | Schnappschuss-Lauf mit Fehler oder seit über 2 Stunden nicht gelaufen, oder ein Spiel hat angepfiffen, ohne dass sein Schnappschuss besteht (`07`, 4.9) | Kritisch |
 | Datei-Prüfung gescheitert | Die gültigen Dateien in `data/` haben Fehler der Prüfregeln (dieselbe Prüfung, nach der die Website „Daten werden geprüft“ zeigt). Geprüft beim stündlichen Schnappschuss-Lauf und nach jedem Tausch | Kritisch |
 | Fassung wartet auf Freigabe *(Frage F4)* | Eine Fassung mit Fehlern oder neuen Warnungen wartet im Reiter (`06`, 10.2, Regel 3) | Warnung |
-| Entscheid offen *(Frage F4)* | Ein Spiel wird zurückgehalten und wartet auf den Entscheid (`06`, 10.2, Regel 4) | Warnung |
+| Entscheid offen *(Frage F4)* | Ein Spiel wird zurückgehalten und wartet auf den Entscheid (`06`, 10.2, Regel 4). Seit 0.48 stoppt ein Eintrag ohne lesbare Spiel-ID die Prüfung nicht mehr; ein offener Punkt ohne ID bleibt gemeldet | Warnung |
 | Statistik fehlt dauerhaft | Ein Spiel hat 7 Tage nach dem Spiel noch fehlende Werte (`06`, Abschnitt 10) | Warnung |
 | Laufzeit endet | Ohne automatische Verlängerung (API-Abo): 30 Tage vorher Warnung, 7 Tage vorher Kritisch. Mit automatischer Verlängerung (VPS, Domain, Postfach): 14 Tage vorher Warnung „Bitte prüfen, ob verlängert wurde, und das neue Datum in `laufzeiten.toml` nachtragen“ (die Datei kennt eine Verlängerung nicht von selbst) | Warnung / Kritisch |
 | Besuchermonitoring: Abruf gescheitert *(seit 0.33)* | Der tägliche Abruf aus Google Analytics scheitert, und die letzten gültigen Werte sind älter als ein Tag (oder es gibt noch keine). Der Text nennt die Ursache (`08`, 13.3; Prüfung `01`, 6.8) | Warnung |
@@ -121,6 +121,8 @@ der Mailversand noch nicht eingerichtet, sagt das Skript das und schickt nichts.
 ## 4. Wöchentliche Statusmail (M2)
 
 **Jeden Montag um 06:00** (F7) von `soccer-import` an `alert@`, Betreff `[Soccer Intelligence] Wochenstatus KW 48`.
+Läuft der Import-Dienst am Montag nicht (Neustart, abgebrochenes Einspielen), geht die Mail seit 0.48 bei der nächsten
+Gelegenheit in derselben Woche, einmal je Kalenderwoche (vorher fiel sie für diese Woche aus).
 
 1. **Gesamturteil** in der ersten Zeile: „Alles in Ordnung“ oder „n offene Alarme“.
 2. **Läufe der Woche:** Anzahl je Anlass (Kontrolllauf, nach dem Spiel, Wiederholung), davon übernommen, wartend,
@@ -175,6 +177,9 @@ schreibt der Import-Dienst `import/prognose.json` (`betrieb/prognose.py`). Die W
   automatische Verlängerung ja/nein. Einträge (Carsten 20.11.2026, alle mit automatischer Verlängerung): **VPS KVM 1
   bis 22.06.2027** (frühester Ablauf, auf ihm läuft alles), Domain `soccer-intelligence.com` bis 23.10.2027,
   E-Mail-Postfach bis 20.11.2028. Das API-Abo kommt wie heute aus der API.
+- Das Datum steht ohne Anführungszeichen (`bis = 2027-06-22`). Seit 0.48 wird auch ein Datum in Anführungszeichen
+  gelesen; ein Eintrag ohne lesbaren Namen oder Datum wird übersprungen und im Protokoll von `soccer-import` gemeldet
+  (vorher stoppte er Daten-Alarme, Statusmail und den Block im Dashboard).
 - Dashboard, Reiter Datenimport/API: Block **„Laufzeiten“** neben der Statusleiste: Datum, Resttage, Farbe (grün,
   ab 30 Tagen gelb, ab 7 Tagen oder abgelaufen rot).
 - Alarme nach 3.1, Zeile in der Statusmail.
@@ -187,7 +192,8 @@ schreibt der Import-Dienst `import/prognose.json` (`betrieb/prognose.py`). Die W
 - **Prüfung auf dem Server** (ohne JavaScript nutzbar): Pflichtfelder, gültige E-Mail-Adresse, Nachricht 10 bis 5'000
   Zeichen, Name höchstens 100 Zeichen, Einwilligung gesetzt, Sicherheitsfrage richtig, verstecktes Feld leer. Bei
   Fehlern bleibt die Eingabe stehen, die Fehler stehen je Feld (Texte Abschnitt 6.1).
-- **Sicherheitsfrage:** zufällig aus 10 einfachen Rechenaufgaben (z. B. „Was ergibt 4 + 3?“); welche gestellt wurde,
+- **Sicherheitsfrage:** zufällig aus 10 einfachen Rechenaufgaben (z. B. „Was ergibt 4 + 3?“). Als Antwort zählen nur
+  Ziffern (seit 0.48: „4²“ oder hochgestellte Ziffern ergeben den Feldhinweis statt einer Fehlerseite); welche gestellt wurde,
   steht in einem versteckten Feld mit Prüfsumme (das Geheimnis entsteht beim Start des Dienstes, die Aufgabe gilt
   2 Stunden – keine Konfiguration nötig), damit niemand die Antwort mitschicken kann.
 - **Anfragebremse:** höchstens 3 gesendete Nachrichten pro Stunde je Absender-Adresse (IP), danach Hinweis

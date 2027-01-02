@@ -20,6 +20,8 @@ import math
 from datetime import date, timedelta
 from pathlib import Path
 
+from core import jsonio
+
 from .texte import t
 
 BASIS = 50
@@ -44,11 +46,7 @@ MONATE = {"de": ("Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep",
           "en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")}
 
 
-def _json(p: Path):
-    try:
-        return json.loads(Path(p).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
+_json = jsonio.lesen                 # seit 0.48 gemeinsame Lesehilfe (core/jsonio.py, Code-Review A1)
 
 
 def _zahl(n: float | None, lang: str) -> str:

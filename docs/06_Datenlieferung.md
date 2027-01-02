@@ -275,7 +275,7 @@ und Prüfregeln aus `app/core/`. Kein Eingriff in Traefik oder andere Container;
 
 | Nr. | Thema | Beschluss |
 |---|---|---|
-| B1 | Lauf nach jedem Spiel | Je Anstosszeit ein Lauf bei **Anpfiff + 2¼ Stunden**. Er holt **Endstand, Status und alle Statistiken** der beendeten Spiele und schreibt sie in die Datenbank und den Spielplan. |
+| B1 | Lauf nach jedem Spiel | Je Anstosszeit ein Lauf bei **Anpfiff + 2¼ Stunden**. Er holt **Endstand, Status und alle Statistiken** der beendeten Spiele und schreibt sie in die Datenbank und den Spielplan. Die Anstosszeiten liest der Dienst seit 0.48 nur neu aus `Spielplan.xlsx`, wenn sich die Datei ändert (vorher bei jeder Prüfung alle 30 Sekunden; Ergebnis gleich, 300 Tage verglichen). |
 | B2 | Keine Freigabe mehr | Jede fehlerfreie Fassung wird **sofort übernommen**, auch die des Laufs um 04:00. Der Knopf „Übernehmen“ im Reiter Datenimport/API entfällt. |
 | B3 | Kontrolllauf | Der tägliche Lauf um **04:00** bleibt (Abschnitt 10, montags die ganze Saison) und gleicht alles nochmals ab. Kein zusätzlicher Lauf um 01:00. |
 | B4 | Wiederholung | Scheitert ein Lauf, läuft ein Spiel noch (Verlängerung, Unterbrechung) bzw. hat es trotz Anstosszeit vor über 2 Stunden nicht begonnen, oder fehlen nach ihm noch Werte eines Spiels, folgt **1 Stunde später** eine Wiederholung, höchstens zwei. Danach übernimmt der Kontrolllauf; ab 0.23 kommt eine Alarm-Mail. |

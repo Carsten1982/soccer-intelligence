@@ -219,7 +219,10 @@ def test_b4_runtimes_file_and_levels():
 def test_b5_status_mail_monday_6_once_per_week(tmp_path):
     mo = datetime(2026, 11, 23, 6, 0)
     assert status.faellig({}, mo) and not status.faellig({}, mo.replace(hour=5, minute=59))
-    assert not status.faellig({"letzte_statusmail": "2026-48"}, mo) and not status.faellig({}, mo + timedelta(days=1))
+    assert not status.faellig({"letzte_statusmail": "2026-48"}, mo)
+    # seit 0.48: am Montag verpasst → später in derselben Woche nachholen, aber nur einmal (Befund 15, test_release_048)
+    assert status.faellig({"letzte_statusmail": "2026-47"}, mo + timedelta(days=1))
+    assert not status.faellig({"letzte_statusmail": "2026-48"}, mo + timedelta(days=1))
     alarme.ereignis(tmp_path / "ereignisse.jsonl", {"zeit": "2026-11-21T22:45:00", "lauf": "x", "anlass": "spiel",
                                                     "status": "übernommen (automatisch)", "neue_spiele": 2,
                                                     "korrekturen": 0, "abfragen": 20})

@@ -61,9 +61,21 @@ def sitemap_zeile(holen=_laden, url: str = SITEMAP) -> str:
 
 
 def faellig(state: dict, now: datetime) -> bool:
-    """Montag ab 06:00, einmal je Kalenderwoche."""
+    """Ab Montag 06:00, einmal je Kalenderwoche.
+
+    Seit 0.48 auch später in der Woche, wenn sie am Montag nicht ging (Dienst gestoppt, Neustart); vorher fiel sie dann
+    für die ganze Woche ohne Hinweis aus.
+    """
     kw = "{}-{:02d}".format(*now.isocalendar()[:2])
-    return now.weekday() == 0 and now.hour >= STUNDE and state.get("letzte_statusmail") != kw
+    return (now.weekday() > 0 or now.hour >= STUNDE) and state.get("letzte_statusmail") != kw
+
+
+def _zeit(x) -> datetime | None:
+    """Zeitpunkt aus dem Ereignisprotokoll ohne Zeitzone; unlesbar → None (seit 0.48)."""
+    try:
+        return datetime.fromisoformat(str(x)).replace(tzinfo=None) if x else None
+    except ValueError:
+        return None
 
 
 def _ereignisse(base: Path, seit: datetime) -> list[dict]:
@@ -74,7 +86,7 @@ def _ereignisse(base: Path, seit: datetime) -> list[dict]:
                 e = json.loads(zeile)
             except ValueError:
                 continue
-            if e.get("zeit") and datetime.fromisoformat(e["zeit"]).replace(tzinfo=None) >= seit:
+            if isinstance(e, dict) and (_zeit(e.get("zeit")) or datetime.min) >= seit:   # unlesbare Zeile: übergehen
                 out.append(e)
     except OSError:
         pass
