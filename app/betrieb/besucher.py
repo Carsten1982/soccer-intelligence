@@ -2,7 +2,8 @@
 
 Teil 1 (0.32): Verbindungstest. Teil 2 (0.33): täglicher Abruf für das Dashboard „Besuchermonitoring“ im Showcase.
 
-Abruf (aktualisieren, vom Import-Dienst jede Minute aufgerufen, fällig einmal am Tag ab 05:30): Für die drei Zeiträume
+Abruf (aktualisieren, fällig einmal am Tag ab 05:30; seit 0.47 als eigener Prozess, den der Import-Dienst jede Minute
+bei Bedarf startet – starten –, damit ein langsames GA4 den Dienst nicht aufhält): Für die drei Zeiträume
 30 Tage, 90 Tage und 12 Monate (jeweils bis gestern) und ihre gleich langen Vorzeiträume fragt er GA4 direkt nach den
 Summen des ganzen Zeitraums – so sind Besucher und Wiederkehrende exakt (sie lassen sich nicht aus Tageswerten
 addieren). Dazu Verlauf, Herkunft, Geräte, Länder, Sprachen, Seiten, Ligen und Nutzung. Ergebnis: nur zusammengefasste
@@ -26,6 +27,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
 import tomllib
 from datetime import date, datetime, time, timedelta
@@ -336,7 +338,47 @@ def aktualisieren(base: Path, jetzt: datetime, env=None, sitzung_bauen=None, erz
     return True
 
 
+_PROZESS: dict = {"p": None, "start": None}      # laufender Abruf und Zeit seines Starts (seit 0.47)
+
+
+def _stand(base: Path) -> dict:
+    try:
+        return json.loads((Path(base) / DATEI).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def starten(base: Path, jetzt: datetime, popen=None, env=None) -> bool:
+    """Seit 0.47 (Code-Prüfung Paket 2, Befund 8): vom Import-Dienst jede Minute aufgerufen; ist der Abruf fällig,
+    läuft er als eigener Prozess (python -m betrieb.besucher taeglich), wie Prognose-Controlling und SEO-Agent. Vorher
+    lief er in der Minutenschleife des Dienstes mit (rund 33 Anfragen mit je 30 s Zeitlimit) und konnte ihn bei einem
+    langsamen GA4 bis etwa eine Viertelstunde aufhalten. Nie doppelt; nach einem Start frühestens nach einer Stunde
+    erneut (auch wenn der Prozess hart beendet wurde und keinen Fehler schreiben konnte). SI_BESUCHER=0 schaltet ab."""
+    env = os.environ if env is None else env
+    if (env.get("SI_BESUCHER") or "1").strip() == "0":
+        return False
+    p = _PROZESS["p"]
+    if p is not None and p.poll() is None:            # läuft noch; poll() holt einen beendeten Prozess ab
+        return False
+    _PROZESS["p"] = None
+    if _PROZESS["start"] is not None and jetzt - _PROZESS["start"] < NEUER_VERSUCH:
+        return False
+    if not faellig(_stand(base), jetzt):
+        return False
+    _PROZESS["start"] = jetzt
+    _PROZESS["p"] = (popen or subprocess.Popen)(
+        [sys.executable, "-m", "betrieb.besucher", "taeglich"], cwd=str(Path(__file__).resolve().parents[1]),
+        env={**os.environ, "SI_IMPORT_DIR": str(base)})
+    return True
+
+
 def main(argv: list[str]) -> int:
+    if argv[:1] == ["taeglich"]:                      # seit 0.47: vom Import-Dienst gestartet (starten), nach Zeitplan
+        from zoneinfo import ZoneInfo
+
+        from importer.einstellungen import IMPORT_DIR
+        jetzt = datetime.now(ZoneInfo(settings.TIMEZONE)).replace(tzinfo=None, microsecond=0)
+        return 0 if aktualisieren(Path(os.environ.get("SI_IMPORT_DIR") or IMPORT_DIR), jetzt) else 1
     if argv[:1] == ["abrufen"]:                       # von Hand: sofort abrufen (z. B. nach dem Einspielen)
         from zoneinfo import ZoneInfo
 
@@ -350,7 +392,7 @@ def main(argv: list[str]) -> int:
         print(f"Abruf in Ordnung: Werte bis {stand.get('bis')}." if ok else f"FEHLER: {stand.get('fehler') or 'kein Abruf'}")
         return 0 if ok else 1
     if argv[:1] != ["pruefen"]:
-        print("Aufruf: python -m betrieb.besucher pruefen | abrufen")
+        print("Aufruf: python -m betrieb.besucher pruefen | abrufen | taeglich")
         return 2
     pid = property_id()
     if not pid:

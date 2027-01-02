@@ -275,7 +275,7 @@ def test_w5_stildatei_nur_hier(dienst):
 
 def test_w6_dienst_texte_konfiguration():
     dienst_py = (ROOT / "app" / "importer" / "dienst.py").read_text(encoding="utf-8")
-    assert "besucher.aktualisieren(base, local)" in dienst_py
+    assert "besucher.starten(base, local)" in dienst_py                  # seit 0.47 eigener Prozess (Befund 8)
     de = json.loads((ROOT / "app" / "website" / "texte" / "de.json").read_text(encoding="utf-8"))["showcase"]["besucher"]
     en = json.loads((ROOT / "app" / "website" / "texte" / "en.json").read_text(encoding="utf-8"))["showcase"]["besucher"]
     assert set(de) == set(en) and all(de.values()) and all(en.values())

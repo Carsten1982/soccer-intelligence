@@ -90,5 +90,8 @@ done
 # / = 200 (Platzhalterseite) bzw. 301 (Website bis 0.33) bzw. 302 (seit 0.34: Weiterleitung nach Browsersprache)
 { [ "$P" = 200 ] || [ "$P" = 301 ] || [ "$P" = 302 ]; } && { [ "$D" = 200 ] || [ "$D" = 401 ]; } || stopp "Nach dem Rückweg: / = $P, /dashboard/ = $D (erwartet 200, 301 oder 302 und 200 bzw. 401)."
 ok "Alter Stand läuft · / = $P · /dashboard/ = $D"
+# Seit 0.47 (Code-Prüfung Paket 2, Befund 6): Die Marke eines abgebrochenen Einspielens gilt nach dem Rückweg nicht
+# mehr – sonst verschiebt die Server-Überwachung den Neustart am Dienstag bis zum nächsten Release.
+rm -f backup/EINSPIELEN_OFFEN
 exit 0
 }

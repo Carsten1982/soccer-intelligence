@@ -200,7 +200,9 @@ def test_s5_detail(dienst, agent):  # noqa: F811
     # Schliessen: dieselbe Ansicht ohne url
     assert 'href="/vorschau/showcase/ki-automation/seo-agent?bereich=technik" aria-label="Details schließen"' in html
     fremd = _html(dienst, DE, "url=/de/gibt-es-nicht/")
-    assert t("showcase.seo.detail_fehlt", "de") in fremd
+    # seit 0.47 (Befund 1): unbekannte Adressen fallen auf die Ansicht ohne Detailspalte zurück (kein eigener Eintrag
+    # im Seitenspeicher); bis 0.46 stand hier der Hinweis „gehört nicht zu den geprüften Seiten“
+    assert '<aside class="sq-detail"' not in fremd and t("showcase.seo.detail_fehlt", "de") not in fremd
     en = _html(dienst, EN, "url=/de/methodik/")
     assert "Images without alt text" in en and "Close details" in en
 
