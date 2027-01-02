@@ -13,6 +13,7 @@ Wer: **Carsten**, **ChatGPT**, **Claude**
 ## 02.01.2027 – Entscheid Karte 04
 
 - **Carsten** · Karte 04 „Prognose-Controlling“ und die Projekt-Kachel bleiben „Im Betrieb“ (Release_29 schlug «vorerst In Entwicklung» vor).
+- **Carsten** · Auf der Seite Prognose-Controlling bleibt «Prognosen» (Release_29, B5.1; der Design-Chat empfahl «Voraussagen»).
 
 ## 02.01.2027 – Version 0.47: Code-Prüfung Paket 2, Release 29
 
